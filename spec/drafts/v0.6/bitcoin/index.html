@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin recovery · oap.bitcoin-opreturn@0.6 · OAP</title>
+<meta name="description" content="Bitcoin recovery · oap.bitcoin-opreturn@0.6 · v0.6 proposal of the Open Archive Protocol.">
+<link rel="icon" href="../../../../mark.svg">
+<link rel="stylesheet" href="../../../../style.css">
+</head>
+<body class="docs" id="top">
+<header>
+  <a class="brand" href="../../../../index.html" aria-label="Open Archive Protocol home"><img src="../../../../mark.svg" width="36" height="36" alt="">OAP</a>
+  <nav aria-label="Main"><a href="../../../../index.html">Overview</a>
+    <a href="../../../../ecosystem.html">Ecosystem</a>
+    <a href="../../../../reference.html" aria-current="page">Specification</a>
+    <a href="../../../../start.html">Get started</a></nav>
+</header>
+<main class="reader">
+  <nav class="rail" aria-label="Documents"><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core changes</a>
+<a href="../../../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
+<a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
+<a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/drafts/v0.6/bitcoin/index.html" aria-current="page">Bitcoin recovery</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
+<a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
+<a href="../../../../spec/profiles/distribution/blossom/index.html">Blossom</a>
+<a href="../../../../spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchors</a>
+<a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
+<a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
+  <article>
+    <div class="doc-meta"><span class="status">v0.6 proposal · oap.bitcoin-opreturn@0.6</span>
+      <div class="sources"><a href="../../../../spec/drafts/v0.6/bitcoin.md">Raw Markdown</a>
+      <a href="../../../../spec-v0.6.zip" download>Source ZIP</a></div>
+    </div>
+    <details class="mobile-docs"><summary>All documents</summary><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core changes</a>
+<a href="../../../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
+<a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
+<a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/drafts/v0.6/bitcoin/index.html" aria-current="page">Bitcoin recovery</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
+<a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
+<a href="../../../../spec/profiles/distribution/blossom/index.html">Blossom</a>
+<a href="../../../../spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchors</a>
+<a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
+<a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></details>
+    <details class="mobile-toc"><summary>On this page</summary><a href="#1-envelope">1. Envelope</a>
+<a href="#2-bundle-and-locator">2. Bundle and locator</a>
+<a href="#3-restore">3. Restore</a>
+<a href="#4-explorer-integration">4. Explorer integration</a></details>
+    <h1 id="bitcoin-recovery-and-independent-discovery">Bitcoin recovery and independent discovery</h1>
+<p><strong>Profile ID:</strong> <code>oap.bitcoin-opreturn@0.6</code><br>
+<strong>Status:</strong> v0.6 proposal</p>
+<p>Proposed wire change for testing before genesis. No production deployment is implied. The v0.5 anchoring profile supplies the base layout, baton spend rule and recursive digest.</p>
+<h2 id="1-envelope">1. Envelope <a class="anchor" href="#1-envelope" aria-label="Link to 1. Envelope">#</a></h2>
+<p>Dispatch by the first four bytes. Decode <code>4f415005</code> only as v0.5. The new magic <code>4f415006</code> selects the following rules. Never reinterpret an old slug as a locator.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–3</td>
+<td>New magic and envelope version</td>
+</tr>
+<tr>
+<td>4–22</td>
+<td>Inherit v0.5 mode, domain, namespace tag, sequence, count and hash selector</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Preserve bits 0, 2 and 3. Bit 1 now signals a locator. Bits 4–7 MUST be zero.</td>
+</tr>
+<tr>
+<td>24–55</td>
+<td>Unchanged v0.5 recursive commitment, including its original domain separator</td>
+</tr>
+<tr>
+<td>56–59</td>
+<td>With a locator, four ASCII bytes <code>BTIH</code></td>
+</tr>
+<tr>
+<td>60–79</td>
+<td>Raw 20-byte BitTorrent v1 infohash, in displayed hex order</td>
+</tr>
+</tbody>
+</table></div>
+<p>Modes 1 and 2 MUST set bit 1 and carry exactly 80 bytes. Modes 3 and 4 MUST clear it and carry exactly 56 bytes. Other modes, lengths and locator tags are unsupported and MUST NOT advance a verified tip. This first encoding supports BitTorrent only. A full CID does not fit this field. Never truncate a CID.</p>
+<h2 id="2-bundle-and-locator">2. Bundle and locator <a class="anchor" href="#2-bundle-and-locator" aria-label="Link to 2. Bundle and locator">#</a></h2>
+<p>For each full or incremental checkpoint, package exactly one file named <code>checkpoint.oap.cbor</code> using the canonical BitTorrent 1.1 hybrid directory layout with root name <code>oap-checkpoint</code>. Virtual padding is excluded from the file count. Compute the locator from the final bencoded info dictionary. The bundle MUST NOT include its own torrent locator or current transaction ID.</p>
+<p>Obtain metadata via the swarm using the v1 infohash. Verify that the info dictionary matches the locator and enforce the expected layout and size budget. The locator assists discovery only. It does not authorize content. Alternative HTTPS or IPFS sources MAY supply the identical bundle bytes.</p>
+<h2 id="3-restore">3. Restore <a class="anchor" href="#3-restore" aria-label="Link to 3. Restore">#</a></h2>
+<ol>
+<li>Begin with a trusted genesis transaction, namespace and publisher authority. Follow confirmed baton spends on the selected chain. Reject sequence gaps and unapproved resets.</li>
+<li>Locate the latest full checkpoint on that lineage and all later increments. Require a new full snapshot after at most eleven increments. Stop if any required bundle is unavailable.</li>
+<li>For each bundle in order, check its bytes against the corresponding commitment using the previous on-chain digest and transaction ID, with zero predecessors at genesis. Validate the checkpoint signatures, key history, namespace, sequence and computed catalog roots. A snapshot with insufficient authority history requires a separately trusted key history.</li>
+<li>Apply only to staged state. Publish the restored catalog after the final root matches. This recovers catalog records. Model files still need reachable mirrors.</li>
+</ol>
+<h2 id="4-explorer-integration">4. Explorer integration <a class="anchor" href="#4-explorer-integration" aria-label="Link to 4. Explorer integration">#</a></h2>
+<p>An observer such as opreturn.xyz can index block hash, height, transaction ID, first input outpoint, baton output, header and locator. Validate the transaction layout before checking the v0.5 baton rule. Track tips by network and trusted genesis, never by the short namespace tag alone. Roll back orphaned records and replay the replacement branch on reorganization.</p>
+<p>Expose chain continuity separately from bundle verification. An unfamiliar genesis is a candidate. A reset is a claim until independently authorized. A chain-only observer MUST NOT report a verified catalog or post-quantum signature based solely on flags. Suppress automatic recovery links for untrusted lineages.</p>
+
+    <a href="#top">Back to top ↑</a>
+  </article>
+  <nav class="rail toc" aria-label="On this page"><small>On this page</small><a href="#1-envelope">1. Envelope</a>
+<a href="#2-bundle-and-locator">2. Bundle and locator</a>
+<a href="#3-restore">3. Restore</a>
+<a href="#4-explorer-integration">4. Explorer integration</a></nav>
+</main><footer><span>Open Archive Protocol · v0.6 draft / v0.5 implementation</span><a href="../../../../reference.html#schemas">JSON schemas</a><a href="../../../../reference.html#vectors">Test vectors</a><a href="../../../../spec/LICENSE">Spec license</a></footer>
+</body>
+</html>

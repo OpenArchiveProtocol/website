@@ -1,135 +1,75 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Open Archive Protocol (OAP)</title>
-  <meta name="description" content="Transport-agnostic, quantum-resilient catalog interoperability protocol for AI models, digital libraries, academic archives, and open software.">
-  <style>
-    :root {
-      color-scheme: light dark;
-      --bg: #fafafa;
-      --fg: #141414;
-      --muted: #555;
-      --border: #d8d8d8;
-      --code-bg: #f0f0f0;
-      --accent: #0b57d0;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0f1115;
-        --fg: #e8eaed;
-        --muted: #9aa0a6;
-        --border: #2a2e37;
-        --code-bg: #1a1d24;
-        --accent: #8ab4f8;
-      }
-    }
-    body {
-      margin: 0 auto;
-      max-width: 52rem;
-      padding: 2.5rem 1.25rem 4rem;
-      background: var(--bg);
-      color: var(--fg);
-      font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, sans-serif;
-    }
-    h1, h2, h3 { line-height: 1.25; }
-    h1 { font-size: 1.9rem; margin-bottom: 0.25rem; }
-    .sub { color: var(--muted); margin-top: 0; font-size: 1.05rem; }
-    code, pre {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      background: var(--code-bg);
-    }
-    code { padding: 0.15rem 0.35rem; border-radius: 4px; font-size: 0.9em; }
-    pre { padding: 1rem; border-radius: 6px; overflow-x: auto; border: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 0.94rem; }
-    th, td { text-align: left; padding: 0.55rem 0.65rem; border-bottom: 1px solid var(--border); }
-    blockquote {
-      margin: 2rem 0 0;
-      padding: 0.75rem 1rem;
-      border-left: 3px solid var(--accent);
-      color: var(--muted);
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · Open Archive Protocol</title>
+<meta name="description" content="Use signed, portable catalogs to verify files, follow publishers and find mirrors across independent archives.">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>Open Archive Protocol (OAP)</h1>
-    <p class="sub">Working Draft <code>v0.5</code> · Modular Core + Pluggable Profiles · Zero Mandatory Tokens or Central Authorities</p>
-  </header>
-
-  <main>
-    <p>
-      <strong>Open Archive Protocol (OAP)</strong> is a transport-agnostic, post-quantum resilient standard for
-      describing, signing, discovering, syncing, and recovering catalogs of digital artifacts—from multi-shard AI models
-      and datasets to digital book libraries and scientific repositories.
-    </p>
-
-    <h2>Reference Identifiers</h2>
-    <ul>
-      <li><strong>Core Profile:</strong> <code>oap.core@0.5</code></li>
-      <li><strong>Go Module Path:</strong> <code>openarchiveprotocol.org/oap</code></li>
-      <li><strong>HTTP Well-Known Sync Prefix:</strong> <code>/.well-known/open-archive/v0.5/</code></li>
-      <li><strong>Bitcoin <code>OP_RETURN</code> Magic:</strong> <code>"OAP\x05"</code> (<code>0x4f 0x41 0x50 0x05</code>, 56–80 bytes + <code>vout[1]</code> UTXO baton)</li>
-    </ul>
-
-    <h2>Modular Specification Profiles</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Profile ID</th>
-          <th>Layer</th>
-          <th>Summary</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><code>oap.core@0.5</code></td>
-          <td>Core</td>
-          <td><code>oap:blob</code> &amp; <code>oap:tree</code> IDs, strict integer-only RFC 8785 JCS, Deterministic CBOR, <code>ed25519</code> + <code>ml-dsa-65</code> hybrid &amp; bridge keysets, <code>slh-dsa-sha2-128s</code> cold recovery, checkpoints</td>
-        </tr>
-        <tr>
-          <td><code>oap.nostr@1.0</code></td>
-          <td>Discovery</td>
-          <td>Append-only <code>Kind 13420</code> records (<code>inline</code> / <code>oap-ref</code>), replaceable <code>Kind 33420</code> <code>location</code> heartbeats, zero-download <code>kind:2003</code> bridge</td>
-        </tr>
-        <tr>
-          <td><code>oap.http-sync@0.5</code></td>
-          <td>Discovery</td>
-          <td>Stateless topological NDJSON delta-sync and JCS/CBOR object resolution under <code>/.well-known/open-archive/v0.5/</code></td>
-        </tr>
-        <tr>
-          <td><code>oap.bt-canonical@1.1</code></td>
-          <td>Distribution</td>
-          <td>Single-pass byte-for-byte alignment with Canonical Packing Standard v1.1 hybrid BitTorrent v1+v2 swarms</td>
-        </tr>
-        <tr>
-          <td><code>oap.blossom@1.0</code></td>
-          <td>Distribution</td>
-          <td>Content-addressed SHA-256 blob, cover preview, and slice mirrors via Blossom (<code>BUD-01</code>)</td>
-        </tr>
-        <tr>
-          <td><code>oap.bitcoin-opreturn@0.5</code></td>
-          <td>Anchoring</td>
-          <td>56–80 byte self-describing <code>OP_RETURN</code> header, consensus-enforced <code>vout[1]</code> UTXO baton chaining, and recursive <code>Commitment Digest</code></td>
-        </tr>
-        <tr>
-          <td><code>oap.ai-models@0.5</code></td>
-          <td>Domain</td>
-          <td>Model/dataset metadata, upstream commit provenance, quantization <code>slices</code>, lineage <code>relations</code>, and deserialization safety flags</td>
-        </tr>
-        <tr>
-          <td><code>oap.library@0.5</code></td>
-          <td>Domain</td>
-          <td>Books, periodicals &amp; papers (<code>isbn</code>, <code>doi</code>, <code>issn</code>, <code>edition_of</code>, <code>translation_of</code>, MARC21/BibTeX/OPF crosswalk)</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <blockquote>
-      Applications may disappear. Packers and relays may evolve. Classical cryptography may fall.
-      The protocol and its verifiable records are built to outlive them all.
-    </blockquote>
-  </main>
+<header>
+  <a class="brand" href="index.html" aria-label="Open Archive Protocol home"><img src="mark.svg" width="36" height="36" alt="">OAP</a>
+  <nav aria-label="Main"><a href="index.html" aria-current="page">Overview</a>
+    <a href="ecosystem.html">Ecosystem</a>
+    <a href="reference.html">Specification</a>
+    <a href="start.html">Get started</a></nav>
+</header>
+<main>
+<section class="hero">
+  <div>
+    <span class="status">v0.6 working draft</span>
+    <h1>Open Archive Protocol</h1>
+    <p class="lead">Sign a digital catalog once. Anyone can find a copy on an independent mirror and verify it against the publisher’s original record.</p>
+    <div class="actions"><a class="button primary" href="start.html">Get started →</a><a class="button" href="reference.html">Read specification</a></div>
+  </div>
+  <figure>
+    <img src="topology.jpg" width="1200" height="896" alt="Blueprint of a signed manifest linked to file indexes and mirrored archives.">
+    <figcaption>Fig. 01 &nbsp; Catalog distribution <span>OAP / 0.6</span></figcaption>
+  </figure>
+</section>
+<section>
+  <div class="intro">
+    <div><small>Section 01 / Architecture</small><h2>How it works</h2></div>
+    <p>A research group publishes a model in 12 files. A university mirrors it. A year later, the original link breaks.</p>
+  </div>
+  <div class="grid">
+    <div><small>01 / Publish<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 3h9l5 5v6M14 3v6h5M5 3v18h7M9 13h4M15 18l2 2 5-6"/></svg></small><h3>Sign the release</h3><p>The group signs a manifest that ties its publisher identity to a content ID for the whole directory. Changing a weight file changes that ID.</p></div>
+    <div><small>02 / Discover<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6 7a3 3 0 1 0 0-6 3 3 0 1 0 0 6M18 14a3 3 0 1 0 0-6 3 3 0 1 0 0 6M6 23a3 3 0 1 0 0-6 3 3 0 1 0 0 6M9 5l6 4M9 18l6-5"/></svg></small><h3>Find another copy</h3><p>The university announces a new location for the same ID. An independent catalog can share the mirror without asking the group to sign the release again.</p></div>
+    <div><small>03 / Verify<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2l9 4v5q0 7-9 11-9-4-9-11V6zM8 11l3 3 5-6"/></svg></small><h3>Check the files</h3><p>A reader checks the publisher’s signature and recomputes the directory ID. A match confirms the mirror delivered the release described in the manifest.</p></div>
+  </div>
+</section>
+<section>
+  <div class="intro">
+    <div><small>Section 02 / Specification</small><h2>Core and optional profiles</h2></div>
+    <p>The core defines how to identify content and verify records. Choose the profiles that fit your archive.</p>
+  </div>
+  <dl class="matrix">
+    <dt>Core <span>Required</span></dt><dd><a href="spec/core/index.html">Core specification</a></dd>
+    <dt>Discovery</dt><dd><a href="spec/profiles/discovery/nostr/index.html">Nostr</a><a href="spec/profiles/discovery/http-sync/index.html">HTTP sync</a></dd>
+    <dt>Distribution</dt><dd><a href="spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a><a href="spec/profiles/distribution/blossom/index.html">Blossom</a></dd>
+    <dt>Distribution <span>Proposed</span></dt><dd><a href="spec/drafts/v0.6/ipfs/index.html">IPFS</a><a href="spec/drafts/v0.6/https/index.html">HTTPS</a></dd>
+    <dt>Anchoring</dt><dd><a href="spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin OP_RETURN</a></dd>
+    <dt>Domains</dt><dd><a href="spec/profiles/domains/ai-models/index.html">AI models</a><a href="spec/profiles/domains/library/index.html">Digital libraries</a></dd>
+    <dt>v0.6 proposal</dt><dd><a href="spec/drafts/v0.6/core/index.html">Core changes</a><a href="spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a><a href="spec/drafts/v0.6/nostrface/index.html">NostrFace</a></dd>
+  </dl>
+  <a href="reference.html">Browse the specification, schemas and test vectors →</a>
+</section>
+<section class="split">
+  <div><small>Section 03 / Adoption</small><h2>Starting with NostrFace</h2></div>
+  <div><p>The Go bridge already reads signed NostrFace torrent announcements. The next step is to bring the catalog onto OAP while existing clients and seeders keep working. Bitcoin discovery through opreturn.xyz is planned to follow.</p><a href="ecosystem.html">Follow the migration plan →</a></div>
+</section>
+<section class="split">
+  <div><small>Section 04 / FAQ</small><h2>Common questions</h2></div>
+  <div>
+    <details open><summary>Does OAP store my files?</summary><p>OAP describes the files and where to find them. Recovery still requires a reachable copy of the catalog and someone hosting or seeding the files.</p></details>
+    <details><summary>Do I need Bitcoin or Nostr?</summary><p>No. Both are optional. Two independent nodes can exchange signed catalog records over HTTP alone.</p></details>
+    <details><summary>What does a valid signature establish?</summary><p>It ties a record to a signing key. You still decide which publishers to trust, whether a claim is accurate and whether a file is safe to open.</p></details>
+    <details><summary>Can I keep my existing signing key?</summary><p>The Nostr bridge accepts existing Schnorr signatures. Publishers can adopt hybrid or post-quantum signing later. <a href="ecosystem.html#keys">Compare the verification policies</a>.</p></details>
+  </div>
+</section>
+</main>
+<footer><span>Open Archive Protocol · v0.6 working draft</span><a href="reference.html#schemas">JSON schemas</a><a href="reference.html#vectors">Test vectors</a><a href="spec/LICENSE">Spec license</a></footer>
 </body>
 </html>

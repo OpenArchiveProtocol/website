@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core specification · oap.core@0.5 · OAP</title>
+<meta name="description" content="Core specification · oap.core@0.5 · Working Draft of the Open Archive Protocol.">
+<link rel="icon" href="../../mark.svg">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="docs" id="top">
+<header>
+  <a class="brand" href="../../index.html" aria-label="Open Archive Protocol home"><img src="../../mark.svg" width="36" height="36" alt="">OAP</a>
+  <nav aria-label="Main"><a href="../../index.html">Overview</a>
+    <a href="../../ecosystem.html">Ecosystem</a>
+    <a href="../../reference.html" aria-current="page">Specification</a>
+    <a href="../../start.html">Get started</a></nav>
+</header>
+<main class="reader">
+  <nav class="rail" aria-label="Documents"><small>v0.6 proposal</small><a href="../../spec/drafts/v0.6/core/index.html">Core changes</a>
+<a href="../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
+<a href="../../spec/drafts/v0.6/https/index.html">HTTPS</a>
+<a href="../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
+<a href="../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
+<a href="../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../spec/core/index.html" aria-current="page">Core specification</a>
+<a href="../../spec/profiles/discovery/nostr/index.html">Nostr</a>
+<a href="../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
+<a href="../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
+<a href="../../spec/profiles/distribution/blossom/index.html">Blossom</a>
+<a href="../../spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchors</a>
+<a href="../../spec/profiles/domains/ai-models/index.html">AI models</a>
+<a href="../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
+  <article>
+    <div class="doc-meta"><span class="status">Working Draft · oap.core@0.5</span>
+      <div class="sources"><a href="../../spec/core.md">Raw Markdown</a>
+      <a href="../../spec.zip" download>Source ZIP</a></div>
+    </div>
+    <details class="mobile-docs"><summary>All documents</summary><small>v0.6 proposal</small><a href="../../spec/drafts/v0.6/core/index.html">Core changes</a>
+<a href="../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
+<a href="../../spec/drafts/v0.6/https/index.html">HTTPS</a>
+<a href="../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
+<a href="../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
+<a href="../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../spec/core/index.html" aria-current="page">Core specification</a>
+<a href="../../spec/profiles/discovery/nostr/index.html">Nostr</a>
+<a href="../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
+<a href="../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
+<a href="../../spec/profiles/distribution/blossom/index.html">Blossom</a>
+<a href="../../spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchors</a>
+<a href="../../spec/profiles/domains/ai-models/index.html">AI models</a>
+<a href="../../spec/profiles/domains/library/index.html">Digital libraries</a></details>
+    <details class="mobile-toc"><summary>On this page</summary><a href="#1-abstract">1. Abstract</a>
+<a href="#2-goals-non-goals-and-profile-guardrails">2. Goals, Non-Goals, and Profile Guardrails</a>
+<a href="#3-core-data-model">3. Core Data Model</a>
+<a href="#4-content-identity-blob-tree-and-detached-oap-treeobj">4. Content Identity: blob, tree, and Detached oap-treeobj</a>
+<a href="#5-publisher-identity-and-cryptography">5. Publisher Identity and Cryptography</a>
+<a href="#6-core-record-structures">6. Core Record Structures</a>
+<a href="#7-canonical-serialization-and-wire-containers">7. Canonical Serialization and Wire Containers</a>
+<a href="#8-lifecycle-events-and-deterministic-state-resolution">8. Lifecycle Events and Deterministic State Resolution</a>
+<a href="#9-portable-catalog-checkpoints-type-checkpoint">9. Portable Catalog Checkpoints (type: &quot;checkpoint&quot;)</a>
+<a href="#10-security-rights-and-governance-boundaries">10. Security, Rights, and Governance Boundaries</a>
+<a href="#11-reference-go-module-layout-openarchiveprotocol-org-oap">11. Reference Go Module Layout (openarchiveprotocol.org/oap)</a>
+<a href="#12-core-conformance-test-requirements">12. Core Conformance Test Requirements</a></details>
+    <h1 id="open-archive-protocol-oap-core-specification">Open Archive Protocol (OAP) — Core Specification</h1>
+<p><strong>Profile ID:</strong> <code>oap.core@0.5</code><br>
+<strong>Status:</strong> Working Draft<br>
+<strong>Version:</strong> <code>0.5</code><br>
+<strong>Date:</strong> <code>2026-12-17</code><br>
+<strong>Author:</strong> <code>@xbtoshi</code><br>
+<strong>Canonical Namespace:</strong> <code>https://openarchiveprotocol.org</code><br>
+<strong>Go Module Path:</strong> <code>openarchiveprotocol.org/oap</code><br>
+<strong>Normative Language:</strong> The key words <strong>MUST</strong>, <strong>MUST NOT</strong>, <strong>REQUIRED</strong>, <strong>SHALL</strong>, <strong>SHALL NOT</strong>, <strong>SHOULD</strong>, <strong>SHOULD NOT</strong>, <strong>RECOMMENDED</strong>, <strong>MAY</strong>, and <strong>OPTIONAL</strong> in this document are to be interpreted as described in BCP 14 (RFC 2119, RFC 8174).</p>
+<hr>
+<h2 id="1-abstract">1. Abstract <a class="anchor" href="#1-abstract" aria-label="Link to 1. Abstract">#</a></h2>
+<p>Open Archive Protocol (OAP) is a transport-agnostic, quantum-resilient standard for describing, publishing, discovering, indexing, verifying, and locating digital artifacts and multi-file repositories across independently operated applications and infrastructure.</p>
+<p>OAP strictly separates:</p>
+<ol>
+<li><strong>OAP Core (<code>oap.core@0.5</code>, this document):</strong> Canonical data structures, single-file (<code>blob</code>) and directory (<code>tree</code>) cryptographic identifiers, JCS and Deterministic CBOR serialization, hybrid post-quantum and classical bridge keysets, lifecycle state machines, and portable catalog checkpoints.</li>
+<li><strong>Pluggable Profiles (<code>profiles/*</code>):</strong> Independently versioned extension specifications for discovery (Nostr, HTTP NDJSON delta-sync), distribution (Canonical Packing v1.1 BitTorrent, Blossom, IPFS, HTTPS), durable anchoring (Bitcoin <code>OP_RETURN</code>), and vertical catalog domains (AI models, digital libraries).</li>
+<li><strong>Applications:</strong> End-user catalogs, institutional repositories, witnesses, and search indexers composed by combining <code>oap.core@0.5</code> with zero or more profiles.</li>
+</ol>
+<p>Nostr, BitTorrent, Blossom, Bitcoin, Ethereum, IPFS, and specific HTTP topologies are never mandatory dependencies of <code>oap.core@0.5</code>.</p>
+<hr>
+<h2 id="2-goals-non-goals-and-profile-guardrails">2. Goals, Non-Goals, and Profile Guardrails <a class="anchor" href="#2-goals-non-goals-and-profile-guardrails" aria-label="Link to 2. Goals, Non-Goals, and Profile Guardrails">#</a></h2>
+<h3 id="2-1-goals">2.1 Goals <a class="anchor" href="#2-1-goals" aria-label="Link to 2.1 Goals">#</a></h3>
+<ul>
+<li>Define a stable, open, versioned format for immutable catalog manifests covering both single files (<code>blob</code>) and multi-file directory hierarchies (<code>tree</code>).</li>
+<li>Define deterministic <code>FileTree</code> path validation, filtering, component-wise raw UTF-8 sorting, and binary Merkle hashing so single-pass directory walkers produce identical identities across operating systems and filesystems.</li>
+<li>Provide day-one quantum resistance via hybrid classical + NIST FIPS 204/205 post-quantum signatures (<code>ed25519</code> + <code>ml-dsa-65</code>, with cold <code>slh-dsa-sha2-128s</code> recovery commitments), while supporting explicit bridge verification tiers for existing <code>ed25519</code>, <code>secp256k1-schnorr</code>, and <code>sha256</code> archives.</li>
+<li>Separate immutable artifact metadata (<code>manifest</code>) from mutable mirror endpoints (<code>location</code>) and lifecycle transitions (<code>event</code>).</li>
+<li>Support lossless binary wire transport (<code>application/oap+cbor</code>), compact channel pointers (<code>oap-ref</code>), sub-tree <code>slices</code>, and post-quantum signed catalog <code>checkpoint</code> bundles.</li>
+</ul>
+<h3 id="2-2-non-goals">2.2 Non-Goals <a class="anchor" href="#2-2-non-goals" aria-label="Link to 2.2 Non-Goals">#</a></h3>
+<p>OAP Core does not:</p>
+<ul>
+<li>Host, store, or transmit the underlying artifact bytes.</li>
+<li>Embed raw binary media or Base64-encoded thumbnails inside core JSON metadata records.</li>
+<li>Attest to publisher honesty, content safety, or copyright/distribution licensing validity.</li>
+<li>Mandate any global search engine, central registry, account system, native token, blockchain, or P2P transport.</li>
+</ul>
+<h3 id="2-3-normative-guardrails-for-pluggable-profiles">2.3 Normative Guardrails for Pluggable Profiles <a class="anchor" href="#2-3-normative-guardrails-for-pluggable-profiles" aria-label="Link to 2.3 Normative Guardrails for Pluggable Profiles">#</a></h3>
+<p>All optional OAP profiles MUST obey three rules:</p>
+<ol>
+<li><strong>Extend, Never Redefine:</strong> A profile MAY define transport bindings, on-chain anchor layouts, or namespaced fields under <code>metadata.extensions</code> or <code>location.endpoints</code>, but MUST NOT alter <code>content_id</code>, <code>publisher_id</code>, <code>manifest_id</code>, <code>event_id</code>, <code>checkpoint_id</code>, canonical JCS byte generation, or signature verification defined in this specification.</li>
+<li><strong>Explicit Profile Declaration:</strong> Implementations exposing sync endpoints or publishing multi-profile bundles SHOULD advertise their active profile list using canonical <code>&lt;id&gt;@&lt;version&gt;</code> strings (e.g., <code>[&quot;oap.core@0.5&quot;, &quot;oap.http-sync@0.5&quot;, &quot;oap.library@0.5&quot;]</code>).</li>
+<li><strong>Graceful Ignore:</strong> A conforming core parser or indexer MUST successfully parse, validate signatures on, and persist any valid <code>oap.core@0.5</code> record containing unrecognized <code>metadata.extensions</code>, <code>relations</code>, or <code>location</code> transport types, preserving unknown fields verbatim inside canonical JCS signing payloads.</li>
+</ol>
+<hr>
+<h2 id="3-core-data-model">3. Core Data Model <a class="anchor" href="#3-core-data-model" aria-label="Link to 3. Core Data Model">#</a></h2>
+<p>OAP defines seven distinct logical concepts that MUST NOT be conflated:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">Object</th>
+<th style="text-align:left"><code>type</code> Token</th>
+<th style="text-align:left">Mutability</th>
+<th style="text-align:left">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Artifact</strong></td>
+<td style="text-align:left"><em>(raw bytes)</em></td>
+<td style="text-align:left">Immutable</td>
+<td style="text-align:left">Underlying bytes of a single file (<code>blob</code>) or directory snapshot (<code>tree</code>).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Publisher Keyset</strong></td>
+<td style="text-align:left"><code>&quot;keyset&quot;</code></td>
+<td style="text-align:left">Append-only sequence</td>
+<td style="text-align:left">Self-authenticating declaration of signing keys, verification policy, and cold PQ recovery commitments.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Detached File Tree</strong></td>
+<td style="text-align:left"><code>&quot;tree&quot;</code></td>
+<td style="text-align:left">Immutable</td>
+<td style="text-align:left">Standalone content-addressed directory entry list (<code>oap-treeobj:...</code>) referenced when a tree is too large to inline.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Content Manifest</strong></td>
+<td style="text-align:left"><code>&quot;manifest&quot;</code></td>
+<td style="text-align:left">Immutable</td>
+<td style="text-align:left">Signed record binding a <code>content_id</code> (<code>blob</code> or <code>tree</code>) to core metadata, previews, slices, and lineage relations.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Publication Event</strong></td>
+<td style="text-align:left"><code>&quot;event&quot;</code></td>
+<td style="text-align:left">Append-only causal</td>
+<td style="text-align:left">Signed lifecycle transition (<code>publish</code>, <code>update</code>, <code>new_version</code>, <code>supersede</code>, <code>revoke</code>, <code>tombstone</code>, <code>rotate_keys</code>).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Location Announcement</strong></td>
+<td style="text-align:left"><code>&quot;location&quot;</code></td>
+<td style="text-align:left">Ephemeral / Replaceable</td>
+<td style="text-align:left">Signed advertisement by the publisher or any third-party mirror mapping a <code>content_id</code> to retrieval endpoints.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Catalog Checkpoint</strong></td>
+<td style="text-align:left"><code>&quot;checkpoint&quot;</code></td>
+<td style="text-align:left">Append-only sequence</td>
+<td style="text-align:left">Post-quantum signed incremental delta or consolidated full Merkle snapshot of catalog state.</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="4-content-identity-blob-tree-and-detached-oap-treeobj">4. Content Identity: <code>blob</code>, <code>tree</code>, and Detached <code>oap-treeobj</code> <a class="anchor" href="#4-content-identity-blob-tree-and-detached-oap-treeobj" aria-label="Link to 4. Content Identity: blob, tree, and Detached oap-treeobj">#</a></h2>
+<h3 id="4-1-content-uri-grammar">4.1 Content URI Grammar <a class="anchor" href="#4-1-content-uri-grammar" aria-label="Link to 4.1 Content URI Grammar">#</a></h3>
+<pre><code class="language-text">oap:blob:&lt;alg&gt;:&lt;64-char-lowercase-hex-digest&gt;
+oap:tree:&lt;alg&gt;:&lt;64-char-lowercase-hex-digest&gt;
+</code></pre>
+<h3 id="4-2-tier-1-hash-algorithms-alg">4.2 Tier-1 Hash Algorithms (<code>&lt;alg&gt;</code>) <a class="anchor" href="#4-2-tier-1-hash-algorithms-alg" aria-label="Link to 4.2 Tier-1 Hash Algorithms (&lt;alg&gt;)">#</a></h3>
+<p>Conforming <code>oap.core@0.5</code> implementations MUST support verifying all three Tier-1 hash algorithms:</p>
+<ul>
+<li><strong><code>blake3</code> (RECOMMENDED Default for Native Releases):</strong> High-throughput SIMD/tree hashing with 256-bit output and 128-bit post-quantum preimage resistance.</li>
+<li><strong><code>sha256</code> (Permitted Tier-1 Primary Hash for Ecosystem Parity):</strong> Enables existing archives with precomputed SHA-256 digests (Git-LFS, Hugging Face, Blossom, BitTorrent v2, institutional digital libraries) to emit valid <code>oap.core@0.5</code> manifests without re-downloading historical bytes.</li>
+<li><strong><code>sha3-256</code> (Secondary Structural Diversity):</strong> Required for dual-root checkpoint commitments and cold recovery key commitments to hedge against algebraic structural breaks in a single hash family.</li>
+</ul>
+<p>Hex digests MUST be 64 lowercase ASCII hexadecimal characters (<code>[0-9a-f]{64}</code>). Uppercase hex MUST be rejected during strict validation.</p>
+<h3 id="4-3-computing-a-single-file-blob-digest">4.3 Computing a Single-File <code>blob</code> Digest <a class="anchor" href="#4-3-computing-a-single-file-blob-digest" aria-label="Link to 4.3 Computing a Single-File blob Digest">#</a></h3>
+<p>When <code>content.kind == &quot;blob&quot;</code>, the digest is <code>H(raw_file_bytes)</code> over the exact file byte stream with no framing prefix.</p>
+<h3 id="4-4-computing-a-multi-file-tree-digest">4.4 Computing a Multi-File <code>tree</code> Digest <a class="anchor" href="#4-4-computing-a-multi-file-tree-digest" aria-label="Link to 4.4 Computing a Multi-File tree Digest">#</a></h3>
+<p>When <code>content.kind == &quot;tree&quot;</code>, the directory snapshot MUST be walked and hashed according to the following deterministic rules:</p>
+<ol>
+<li><strong>Relative POSIX UTF-8 Paths (Zero Unicode Normalization):</strong>
+<ul>
+<li>Paths MUST be valid UTF-8 strings using <code>/</code> (<code>0x2F</code>) as the directory separator.</li>
+<li>Implementations MUST NOT apply Unicode normalization (neither NFC nor NFD); raw UTF-8 code unit sequences from the source filesystem entry names are preserved verbatim.</li>
+<li>Paths MUST NOT start or end with <code>/</code>, MUST NOT contain empty segments (<code>//</code>), MUST NOT contain NUL bytes (<code>0x00</code>), and MUST NOT contain <code>.</code> or <code>..</code> path segments.</li>
+</ul>
+</li>
+<li><strong>Symlinks, Special Files, and Empty Directories:</strong>
+<ul>
+<li>Symbolic links pointing to regular files or directories <em>strictly within</em> the logical root directory MUST be dereferenced and hashed as regular files/directories at the link's relative path.</li>
+<li>Any symbolic link whose resolved target escapes the root directory, or forms a cycle, MUST cause directory packing to fail with an explicit error.</li>
+<li>FIFOs, sockets, device nodes, and empty directories are omitted. Zero-byte regular files (<code>size == 0</code>) MUST be retained.</li>
+</ul>
+</li>
+<li><strong>Standard Exclusion List (<code>.gitattributes</code> Preserved):</strong>
+<ul>
+<li>Directory traversal MUST exclude:
+<ul>
+<li>Directory names (at any depth): <code>.git</code>, <code>.pad</code>, <code>.huggingface</code>, <code>.cache</code>, <code>__pycache__</code></li>
+<li>Exact filenames (at any depth): <code>.DS_Store</code>, <code>Thumbs.db</code>, <code>desktop.ini</code>, <code>.env</code></li>
+<li>Filename patterns (at any depth): <code>.env.*</code>, <code>*.lock</code>, <code>*.tmp</code>, <code>*.part</code>, <code>*.partial</code>, <code>*.aria2</code>, <code>*.crdownload</code></li>
+</ul>
+</li>
+<li><code>.gitattributes</code> MUST NOT be excluded and MUST be hashed like any other regular file if present.</li>
+</ul>
+</li>
+<li><strong>Component-Wise Raw UTF-8 Byte Sorting:</strong>
+<ul>
+<li>Each relative path is split on <code>/</code> into path components <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><msub><mi>c</mi><mn>0</mn></msub><mo separator="true">,</mo><msub><mi>c</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>c</mi><mi>k</mi></msub><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[c_0, c_1, \dots, c_k]</annotation></semantics></math></span>.</li>
+<li>Two paths <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span> are compared component-by-component (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">c_0</annotation></semantics></math></span>, then <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">c_1</annotation></semantics></math></span>, ...) using unsigned lexicographical byte comparison (<code>memcmp</code>) on the raw UTF-8 bytes of each component.</li>
+<li>Note: Component-wise sorting differs from flat whole-string ASCII sorting (<code>'/'</code> is <code>0x2F</code> while <code>'.'</code> is <code>0x2E</code> and <code>'-'</code> is <code>0x2D</code>). Under component-wise comparison, <code>&quot;a/b&quot;</code> (<code>[&quot;a&quot;, &quot;b&quot;]</code>) sorts <strong>before</strong> <code>&quot;a.txt&quot;</code> (<code>[&quot;a.txt&quot;]</code>) because <code>&quot;a&quot;</code> &lt; <code>&quot;a.txt&quot;</code> at component index <code>0</code>.</li>
+<li>Duplicate byte-identical paths MUST be rejected.</li>
+</ul>
+</li>
+<li><strong>Binary Merkle Tree Construction:</strong>
+<ul>
+<li>Let <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span> be the chosen Tier-1 hash algorithm (<code>blake3</code>, <code>sha256</code>, or <code>sha3-256</code>), outputting 32 raw bytes.</li>
+<li>For each sorted file entry <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>∈</mo><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">i \in [0, n-1]</annotation></semantics></math></span> with UTF-8 path <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>path</mtext><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\text{path}_i</annotation></semantics></math></span>, unsigned base-10 ASCII byte length <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>size</mtext><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\text{size}_i</annotation></semantics></math></span> (e.g., <code>&quot;0&quot;</code>, <code>&quot;477&quot;</code> with no leading zeros), and 32-byte raw file digest <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>file_hash_bytes</mtext><mi>i</mi></msub><mo>=</mo><mi>H</mi><mo stretchy="false">(</mo><msub><mtext>file_bytes</mtext><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\text{file\_hash\_bytes}_i = H(\text{file\_bytes}_i)</annotation></semantics></math></span>:
+<span class="equation" tabindex="0"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mtext>leaf</mtext><mi>i</mi></msub><mo>=</mo><mi>H</mi><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mrow><mtext>&quot;OAP-TREE-LEAF-v0.5\</mtext><mrow></mrow><mtext>x00&quot;</mtext></mrow><mo>∥</mo><mtext>utf8</mtext><mo stretchy="false">(</mo><msub><mtext>path</mtext><mi>i</mi></msub><mo stretchy="false">)</mo><mo>∥</mo><mrow><mtext>&quot;\</mtext><mrow></mrow><mtext>x00&quot;</mtext></mrow><mo>∥</mo><mtext>ascii_dec</mtext><mo stretchy="false">(</mo><msub><mtext>size</mtext><mi>i</mi></msub><mo stretchy="false">)</mo><mo>∥</mo><mrow><mtext>&quot;\</mtext><mrow></mrow><mtext>x00&quot;</mtext></mrow><mo>∥</mo><msub><mtext>file_hash_bytes</mtext><mi>i</mi></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">\text{leaf}_i = H\big(\text{&quot;OAP-TREE-LEAF-v0.5\textbackslash{}x00&quot;} \parallel \text{utf8}(\text{path}_i) \parallel \text{&quot;\textbackslash{}x00&quot;} \parallel \text{ascii\_dec}(\text{size}_i) \parallel \text{&quot;\textbackslash{}x00&quot;} \parallel \text{file\_hash\_bytes}_i\big)</annotation></semantics></math></span></span></li>
+<li>Internal nodes combine adjacent pairs at each level from left to right:
+<span class="equation" tabindex="0"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>node</mtext><mo>=</mo><mi>H</mi><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mrow><mtext>&quot;OAP-TREE-NODE-v0.5\</mtext><mrow></mrow><mtext>x00&quot;</mtext></mrow><mo>∥</mo><msub><mtext>left</mtext><mn>32</mn></msub><mo>∥</mo><msub><mtext>right</mtext><mn>32</mn></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">\text{node} = H\big(\text{&quot;OAP-TREE-NODE-v0.5\textbackslash{}x00&quot;} \parallel \text{left}_{32} \parallel \text{right}_{32}\big)</annotation></semantics></math></span></span></li>
+<li><strong>Odd-Node Promotion:</strong> If a tree level has an odd number of nodes (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2k + 1</annotation></semantics></math></span>), the trailing node at index <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>k</mi></mrow><annotation encoding="application/x-tex">2k</annotation></semantics></math></span> is promoted unchanged to the next level <strong>without duplication</strong> (preventing CVE-2012-2459 duplicate-leaf second-preimage ambiguity).</li>
+<li><strong>Single-File &amp; Empty Edge Cases:</strong> If <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n == 1</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>root</mtext><mo>=</mo><msub><mtext>leaf</mtext><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\text{root} = \text{leaf}_0</annotation></semantics></math></span>. An empty <code>tree</code> (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n == 0</annotation></semantics></math></span>) is invalid and MUST be rejected.</li>
+</ul>
+</li>
+</ol>
+<h3 id="4-5-inline-vs-detached-file-trees-oap-treeobj-and-slices">4.5 Inline vs. Detached File Trees (<code>oap-treeobj</code>) and <code>slices</code> <a class="anchor" href="#4-5-inline-vs-detached-file-trees-oap-treeobj-and-slices" aria-label="Link to 4.5 Inline vs. Detached File Trees (oap-treeobj) and slices">#</a></h3>
+<ul>
+<li><strong><code>tree_mode: &quot;inline&quot;</code>:</strong> <code>content.entries</code> carries the complete sorted list of <code>{ &quot;path&quot;, &quot;size&quot;, &quot;hash&quot; }</code> objects inside the manifest (RECOMMENDED when <code>file_count &lt;= 64</code>).</li>
+<li><strong><code>tree_mode: &quot;detached&quot;</code>:</strong> <code>content.entries</code> is omitted from the manifest; instead <code>content.tree_object_id</code> references a standalone <code>&quot;type&quot;: &quot;tree&quot;</code> object identified by <code>oap-treeobj:blake3:&lt;digest&gt;</code> (the BLAKE3 hash of <code>&quot;OAP-TREEOBJ-v0.5\x00&quot; || jcs_bytes(tree_object)</code>), keeping discovery manifests under <code>8 KiB</code> even for 100,000-file repositories. Manifests using <code>&quot;detached&quot;</code> mode MAY include <code>content.preview_entries</code> (up to 32 notable entries, e.g., primary entrypoints or executable files requiring safety inspection).</li>
+<li><strong>Named Sub-Tree <code>slices</code>:</strong> Manifests MAY declare <code>content.slices</code>—named subsets of <code>entries</code> matched by exact paths or directory prefixes (<code>include_paths</code>), recording <code>slice_id</code>, <code>file_count</code>, and <code>slice_size</code> so clients can fetch and verify partial subsets against the detached or inline <code>FileTree</code>.</li>
+</ul>
+<hr>
+<h2 id="5-publisher-identity-and-cryptography">5. Publisher Identity and Cryptography <a class="anchor" href="#5-publisher-identity-and-cryptography" aria-label="Link to 5. Publisher Identity and Cryptography">#</a></h2>
+<h3 id="5-1-cryptographic-algorithm-registry-v0-5">5.1 Cryptographic Algorithm Registry (<code>v0.5</code>) <a class="anchor" href="#5-1-cryptographic-algorithm-registry-v0-5" aria-label="Link to 5.1 Cryptographic Algorithm Registry (v0.5)">#</a></h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">Algorithm ID</th>
+<th style="text-align:left">Standard</th>
+<th style="text-align:left">Role</th>
+<th style="text-align:left">Key / Sig Bytes</th>
+<th style="text-align:left"><code>v0.5</code> Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>blake3</code></td>
+<td style="text-align:left">BLAKE3 (256-bit)</td>
+<td style="text-align:left">Default hash &amp; ID digest</td>
+<td style="text-align:left">32 B digest</td>
+<td style="text-align:left"><strong>REQUIRED</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>sha256</code></td>
+<td style="text-align:left">FIPS 180-4</td>
+<td style="text-align:left">Tier-1 parity content hash</td>
+<td style="text-align:left">32 B digest</td>
+<td style="text-align:left"><strong>REQUIRED</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>sha3-256</code></td>
+<td style="text-align:left">FIPS 202</td>
+<td style="text-align:left">Dual-root &amp; cold commitment hash</td>
+<td style="text-align:left">32 B digest</td>
+<td style="text-align:left"><strong>REQUIRED</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>ed25519</code></td>
+<td style="text-align:left">RFC 8032 (strict / ZIP-215 clean)</td>
+<td style="text-align:left">Classical primary / hybrid leg</td>
+<td style="text-align:left">32 B pub / 64 B sig</td>
+<td style="text-align:left"><strong>REQUIRED</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>ml-dsa-65</code></td>
+<td style="text-align:left">NIST FIPS 204</td>
+<td style="text-align:left">Post-quantum primary / hybrid leg</td>
+<td style="text-align:left">1,952 B pub / 3,309 B sig</td>
+<td style="text-align:left"><strong>REQUIRED</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>slh-dsa-sha2-128s</code></td>
+<td style="text-align:left">NIST FIPS 205</td>
+<td style="text-align:left">Cold recovery &amp; high-assurance PQ</td>
+<td style="text-align:left">32 B pub / 7,856 B sig</td>
+<td style="text-align:left"><strong>REQUIRED</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>secp256k1-schnorr</code></td>
+<td style="text-align:left">BIP-340 (32-byte x-only pubkey)</td>
+<td style="text-align:left">Classical witness / Nostr bridge</td>
+<td style="text-align:left">32 B pub / 64 B sig</td>
+<td style="text-align:left"><strong>REQUIRED</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>fn-dsa-512</code></td>
+<td style="text-align:left">Draft FIPS 206 (Falcon-512)</td>
+<td style="text-align:left">Reserved compact PQ</td>
+<td style="text-align:left">897 B pub / ~666 B sig</td>
+<td style="text-align:left"><strong>RESERVED (Emission Forbidden)</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Implementations MUST enforce exact byte-length checks on all public keys and signatures before invoking cryptographic verification routines.</p>
+<h3 id="5-2-publisher-id-oap-pub-and-genesis-keyset-sequence-0">5.2 Publisher ID (<code>oap-pub</code>) and Genesis Keyset (<code>sequence == 0</code>) <a class="anchor" href="#5-2-publisher-id-oap-pub-and-genesis-keyset-sequence-0" aria-label="Link to 5.2 Publisher ID (oap-pub) and Genesis Keyset (sequence == 0)">#</a></h3>
+<p>A publisher's permanent identifier is derived from their unsigned canonical Genesis Keyset Descriptor (<code>sequence == 0</code>, excluding the top-level <code>&quot;signatures&quot;</code> field):</p>
+<p><span class="equation" tabindex="0"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>publisher_id</mtext><mo>=</mo><mtext>&quot;oap-pub:blake3:&quot;</mtext><mo>∥</mo><mtext>hex</mtext><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mtext>BLAKE3</mtext><mo stretchy="false">(</mo><mrow><mtext>&quot;OAP-KEYSET-ID-v0.5\</mtext><mrow></mrow><mtext>x00&quot;</mtext></mrow><mo>∥</mo><mtext>jcs</mtext><mo stretchy="false">(</mo><mtext>unsigned_genesis_keyset</mtext><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">\text{publisher\_id} = \text{&quot;oap-pub:blake3:&quot;} \parallel \text{hex}\big(\text{BLAKE3}(\text{&quot;OAP-KEYSET-ID-v0.5\textbackslash{}x00&quot;} \parallel \text{jcs}(\text{unsigned\_genesis\_keyset}))\big)</annotation></semantics></math></span></span></p>
+<p>On genesis (<code>sequence == 0</code>), the keyset's <code>&quot;publisher_id&quot;</code> field MUST equal this computed identifier, and <code>&quot;signatures&quot;</code> MUST satisfy the genesis keyset's declared <code>policy</code>.</p>
+<h3 id="5-3-keyset-policies-verification-tiers-and-strict-no-downgrade-rule">5.3 Keyset Policies, Verification Tiers, and Strict No-Downgrade Rule <a class="anchor" href="#5-3-keyset-policies-verification-tiers-and-strict-no-downgrade-rule" aria-label="Link to 5.3 Keyset Policies, Verification Tiers, and Strict No-Downgrade Rule">#</a></h3>
+<p>Every <code>keyset</code> declares one <code>policy</code>:</p>
+<ol>
+<li><strong><code>&quot;hybrid_required&quot;</code> (RECOMMENDED Default):</strong> Every manifest, lifecycle event, or keyset rotation MUST carry valid signatures from <strong>both</strong> an active classical key (<code>ed25519</code> or <code>secp256k1-schnorr</code>) <strong>and</strong> an active post-quantum key (<code>ml-dsa-65</code> or <code>slh-dsa-sha2-128s</code>). Resulting records achieve verification tier <code>hybrid_pq</code>.</li>
+<li><strong><code>&quot;pq_only&quot;</code>:</strong> Requires at least one active post-quantum signature (<code>ml-dsa-65</code> or <code>slh-dsa-sha2-128s</code>). Verification tier: <code>pq_native</code>.</li>
+<li><strong><code>&quot;classical_witness&quot;</code>:</strong> Requires an active <code>ed25519</code> or <code>secp256k1-schnorr</code> signature. Designed for bridging existing classical witnesses and Nostr publishers without blocking onboarding. Verification tier: <code>classical_verified</code> (upgraded to <code>pq_checkpointed</code> once anchored inside a finalized PQ-signed <code>checkpoint</code>).</li>
+<li><strong><code>&quot;classical_ephemeral&quot;</code>:</strong> Permitted <strong>only</strong> for signing replaceable <code>location</code> mirror announcements (<code>type == &quot;location&quot;</code>). MUST NOT issue <code>manifest</code> or <code>event</code> records.</li>
+</ol>
+<p><strong>Strict No-Downgrade Rule:</strong> Once a <code>publisher_id</code> establishes or rotates into <code>&quot;hybrid_required&quot;</code> or <code>&quot;pq_only&quot;</code>, no subsequent <code>keyset</code> rotation (<code>sequence &gt; prev.sequence</code>) MAY downgrade the policy to <code>&quot;classical_witness&quot;</code> or <code>&quot;classical_ephemeral&quot;</code>, even if signed by active keys. Any attempted downgrade MUST be rejected as invalid.</p>
+<h3 id="5-4-pre-committed-cold-post-quantum-recovery-next-recovery-commitments">5.4 Pre-Committed Cold Post-Quantum Recovery (<code>next_recovery_commitments</code>) <a class="anchor" href="#5-4-pre-committed-cold-post-quantum-recovery-next-recovery-commitments" aria-label="Link to 5.4 Pre-Committed Cold Post-Quantum Recovery (next_recovery_commitments)">#</a></h3>
+<p>A <code>keyset</code> SHOULD include <code>next_recovery_commitments</code>, committing to an unexposed offline <code>slh-dsa-sha2-128s</code> public key via dual hashes:</p>
+<pre><code class="language-json"><span class="hljs-attr">&quot;next_recovery_commitments&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;alg&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;slh-dsa-sha2-128s&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;blake3&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;64-char-hex-of-BLAKE3(&#x27;OAP-REC-KEY-v0.5\\x00&#x27; || raw_pubkey)&gt;&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;sha3_256&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;64-char-hex-of-SHA3-256(&#x27;OAP-REC-KEY-v0.5\\x00&#x27; || raw_pubkey)&gt;&quot;</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+<p>Revealing the pre-committed <code>slh-dsa-sha2-128s</code> public key and signing a <code>rotate_keys</code> event + replacement <code>keyset</code> (which commits to a fresh unexposed recovery key) supersedes a compromised hot keyset at the same or higher sequence number.</p>
+<hr>
+<h2 id="6-core-record-structures">6. Core Record Structures <a class="anchor" href="#6-core-record-structures" aria-label="Link to 6. Core Record Structures">#</a></h2>
+<h3 id="6-1-common-envelope-fields">6.1 Common Envelope Fields <a class="anchor" href="#6-1-common-envelope-fields" aria-label="Link to 6.1 Common Envelope Fields">#</a></h3>
+<p>All signed OAP Core objects (<code>keyset</code>, <code>manifest</code>, <code>event</code>, <code>location</code>, <code>checkpoint</code>) are JSON objects (or lossless CBOR equivalents) containing:</p>
+<ul>
+<li><code>&quot;oap_version&quot;</code>: <code>&quot;0.5&quot;</code></li>
+<li><code>&quot;type&quot;</code>: <code>&quot;keyset&quot;</code> | <code>&quot;tree&quot;</code> | <code>&quot;manifest&quot;</code> | <code>&quot;event&quot;</code> | <code>&quot;location&quot;</code> | <code>&quot;checkpoint&quot;</code></li>
+<li><code>&quot;created_at&quot;</code>: Unsigned 64-bit Unix epoch timestamp in integer seconds (no fractional floats).</li>
+<li>Object-specific deterministic ID (<code>&quot;publisher_id&quot;</code>, <code>&quot;tree_object_id&quot;</code>, <code>&quot;manifest_id&quot;</code>, <code>&quot;event_id&quot;</code>, <code>&quot;location_id&quot;</code>, <code>&quot;checkpoint_id&quot;</code>).</li>
+<li><code>&quot;signatures&quot;</code> (omitted on unsigned content-addressed <code>&quot;tree&quot;</code> objects): Array of <code>{ &quot;key_id&quot;, &quot;alg&quot;, &quot;sig&quot; }</code> entries where <code>&quot;sig&quot;</code> is lowercase hex in JSON and raw <code>bstr</code> in CBOR (<code>&quot;sig_mode&quot;: &quot;batch_aggregated&quot;</code> MAY replace <code>&quot;signatures&quot;</code> inside signed Payload Batches; see Section 7.4).</li>
+</ul>
+<h3 id="6-2-content-manifest-type-manifest">6.2 Content Manifest (<code>type: &quot;manifest&quot;</code>) <a class="anchor" href="#6-2-content-manifest-type-manifest" aria-label="Link to 6.2 Content Manifest (type: &quot;manifest&quot;)">#</a></h3>
+<pre><code class="language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;oap_version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;0.5&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;manifest&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;manifest_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;oap-manifest:blake3:&lt;64-char-hex&gt;&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;publisher_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;oap-pub:blake3:&lt;64-char-hex&gt;&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;keyset_sequence&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;logical_item_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;oap-item:&lt;namespace&gt;:&lt;owner-or-collection&gt;/&lt;slug&gt;&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;created_at&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1797500000</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;content&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;oap:tree:blake3:&lt;64-char-hex&gt;&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;kind&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;tree&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;hash_alg&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;blake3&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;total_size&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">4829104128</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;file_count&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">14</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;tree_mode&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;inline&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;entries&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;path&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;.gitattributes&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;size&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">152</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;hash&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;blake3:&lt;64-char-hex&gt;&quot;</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;slices&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;metadata&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Example Artifact Title&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;summary&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Concise human-readable description.&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;license&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Apache-2.0&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;tags&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;example&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;external_ids&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;previews&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;cover&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;mime_type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;image/webp&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;width&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">600</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;height&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">900</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;inline_blurhash&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;LEHV6nWB2yk8pyo0adR*.7kCMdnj&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;blob_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;oap:blob:sha256:&lt;64-char-hex&gt;&quot;</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;extensions&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;provenance&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;relations&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;signatures&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;key_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;k-ed-0&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;alg&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ed25519&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;sig&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;hex&gt;&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;key_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;k-pq-0&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;alg&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ml-dsa-65&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;sig&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;hex&gt;&quot;</span> <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+<ul>
+<li><strong><code>manifest_id</code> Derivation:</strong> <code>&quot;oap-manifest:blake3:&quot; || hex(BLAKE3(&quot;OAP-MANIFEST-ID-v0.5\x00&quot; || jcs(manifest_without_manifest_id_and_signatures)))</code>.</li>
+<li><strong><code>metadata.previews</code> Rule:</strong> Core manifests MUST NOT embed raw Base64 image data. Previews pair a compact <code>inline_blurhash</code> (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">\le 64</annotation></semantics></math></span> printable ASCII characters) with either <code>&quot;blob_id&quot;</code> (<code>oap:blob:&lt;alg&gt;:&lt;hex&gt;</code>) or <code>&quot;tree_path&quot;</code> (relative path inside <code>content</code>).</li>
+<li><strong>Extensible <code>relations</code>:</strong> Array of <code>{ &quot;rel&quot;: &quot;&lt;verb&gt;&quot;, &quot;target_id&quot;: &quot;&lt;oap:... | oap-manifest:... | oap-item:...&gt;&quot;, &quot;note&quot;: &quot;...&quot; }</code>. Core defines <code>&quot;part_of_collection&quot;</code> and <code>&quot;derived_from&quot;</code>; domain profiles define specialized verbs (such as <code>&quot;quantization_of&quot;</code> or <code>&quot;edition_of&quot;</code>).</li>
+</ul>
+<h3 id="6-3-location-announcement-type-location">6.3 Location Announcement (<code>type: &quot;location&quot;</code>) <a class="anchor" href="#6-3-location-announcement-type-location" aria-label="Link to 6.3 Location Announcement (type: &quot;location&quot;)">#</a></h3>
+<p><code>location</code> records decouple mutable distribution URLs and swarm identifiers from immutable manifests. Any publisher or third-party mirror MAY emit a <code>location</code> announcement for any <code>content_id</code>:</p>
+<ul>
+<li>Binds <code>&quot;content_id&quot;</code> (and optional <code>&quot;manifest_id&quot;</code> / <code>&quot;available_slices&quot;</code>) to <code>&quot;announcer_id&quot;</code> (<code>oap-pub:...</code>), <code>&quot;created_at&quot;</code>, <code>&quot;expires_at&quot;</code>, and <code>&quot;endpoints&quot;</code> (e.g., <code>&quot;https&quot;</code>, <code>&quot;bittorrent&quot;</code>, <code>&quot;blossom&quot;</code>, <code>&quot;ipfs&quot;</code>).</li>
+</ul>
+<hr>
+<h2 id="7-canonical-serialization-and-wire-containers">7. Canonical Serialization and Wire Containers <a class="anchor" href="#7-canonical-serialization-and-wire-containers" aria-label="Link to 7. Canonical Serialization and Wire Containers">#</a></h2>
+<h3 id="7-1-authoritative-signing-serialization-strict-integer-only-rfc-8785-jcs">7.1 Authoritative Signing Serialization: Strict Integer-Only RFC 8785 JCS <a class="anchor" href="#7-1-authoritative-signing-serialization-strict-integer-only-rfc-8785-jcs" aria-label="Link to 7.1 Authoritative Signing Serialization: Strict Integer-Only RFC 8785 JCS">#</a></h3>
+<p>All cryptographic IDs and signatures in OAP are computed over <strong>RFC 8785 JSON Canonicalization Scheme (JCS)</strong> UTF-8 bytes subject to three strict profile constraints:</p>
+<ol>
+<li><strong>Integers Only (No Floating-Point Numbers):</strong> All numeric values in OAP Core objects MUST be exact integers within signed 64-bit (<code>int64</code>) or unsigned 64-bit (<code>uint64</code> &lt;= <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>53</mn></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^{53}-1</annotation></semantics></math></span> for IEEE-754 JS compatibility, or string-encoded if larger) bounds. Any JSON number containing a decimal point (<code>.</code>) or exponent (<code>e</code>/<code>E</code>) in core fields MUST be rejected during canonicalization (domain extensions needing decimals MUST use strings or scaled integer micro-units).</li>
+<li><strong>Duplicate Key Rejection:</strong> Parsers MUST reject any JSON object containing duplicate member names at the same object level prior to canonicalization.</li>
+<li><strong>Valid Lone-Surrogate-Free UTF-8:</strong> Strings MUST be valid Unicode scalar sequences without unpaired UTF-16 surrogates.</li>
+</ol>
+<h3 id="7-2-domain-separated-signing-input">7.2 Domain-Separated Signing Input <a class="anchor" href="#7-2-domain-separated-signing-input" aria-label="Link to 7.2 Domain-Separated Signing Input">#</a></h3>
+<p>To compute or verify signatures on a signed record (<code>keyset</code>, <code>manifest</code>, <code>event</code>, <code>location</code>, <code>checkpoint</code>, <code>batch</code>):</p>
+<ol>
+<li>Construct a shallow copy of the object omitting the top-level <code>&quot;signatures&quot;</code> field (and <code>&quot;batch_proof&quot;</code>, if present).</li>
+<li>Serialize the stripped object to strict RFC 8785 JCS bytes <code>canonical_bytes</code>.</li>
+<li>Prepend the NUL-terminated ASCII domain tag corresponding to <code>UPPER(type)</code>:
+<span class="equation" tabindex="0"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>signing_input</mtext><mo>=</mo><mtext>&quot;OAP-&quot;</mtext><mo>∥</mo><mtext>UPPER</mtext><mo stretchy="false">(</mo><mtext>type</mtext><mo stretchy="false">)</mo><mo>∥</mo><mrow><mtext>&quot;-v0.5\</mtext><mrow></mrow><mtext>x00&quot;</mtext></mrow><mo>∥</mo><mtext>canonical_bytes</mtext></mrow><annotation encoding="application/x-tex">\text{signing\_input} = \text{&quot;OAP-&quot;} \parallel \text{UPPER}(\text{type}) \parallel \text{&quot;-v0.5\textbackslash{}x00&quot;} \parallel \text{canonical\_bytes}</annotation></semantics></math></span></span>
+Specifically:
+<ul>
+<li><code>&quot;OAP-KEYSET-v0.5\x00&quot;</code></li>
+<li><code>&quot;OAP-MANIFEST-v0.5\x00&quot;</code></li>
+<li><code>&quot;OAP-EVENT-v0.5\x00&quot;</code></li>
+<li><code>&quot;OAP-LOCATION-v0.5\x00&quot;</code></li>
+<li><code>&quot;OAP-CHECKPOINT-v0.5\x00&quot;</code></li>
+<li><code>&quot;OAP-BATCH-v0.5\x00&quot;</code></li>
+</ul>
+</li>
+</ol>
+<h3 id="7-3-lossless-binary-wire-container-application-oap-cbor">7.3 Lossless Binary Wire Container (<code>application/oap+cbor</code>) <a class="anchor" href="#7-3-lossless-binary-wire-container-application-oap-cbor" aria-label="Link to 7.3 Lossless Binary Wire Container (application/oap+cbor)">#</a></h3>
+<p>For storage snapshots, HTTP sync, and post-quantum signature bundles, OAP defines a lossless <strong>RFC 8949 Section 4.2 Deterministic CBOR</strong> representation (<code>application/oap+cbor</code>):</p>
+<ul>
+<li>Known hex-encoded binary fields (<code>sig</code>, <code>pubkey</code>, raw hash digests inside binary maps) are encoded as native CBOR byte strings (<code>bstr</code>, major type 2), reducing wire size by ~45% (e.g., shrinking a 6,618-char hex <code>ml-dsa-65</code> signature to 3,309 bytes).</li>
+<li>Decoding <code>application/oap+cbor</code> deterministically restores the exact JSON data model so signature verification always runs against the single RFC 8785 JCS signing rule in Section 7.2.</li>
+</ul>
+<h3 id="7-4-batch-witness-aggregation-sig-mode-batch-aggregated">7.4 Batch Witness Aggregation (<code>sig_mode: &quot;batch_aggregated&quot;</code>) <a class="anchor" href="#7-4-batch-witness-aggregation-sig-mode-batch-aggregated" aria-label="Link to 7.4 Batch Witness Aggregation (sig_mode: &quot;batch_aggregated&quot;)">#</a></h3>
+<p>When a single <code>publisher_id</code> packages <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span> of its own manifests and/or events into a compact archival or recovery batch (<code>type: &quot;batch&quot;</code>):</p>
+<ul>
+<li>Individual member records MAY set <code>&quot;sig_mode&quot;: &quot;batch_aggregated&quot;</code> and omit per-record 3.3 KB <code>&quot;signatures&quot;</code>.</li>
+<li>Each member leaf is hashed as <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>j</mi></msub><mo>=</mo><mtext>BLAKE3</mtext><mo stretchy="false">(</mo><mrow><mtext>&quot;OAP-BATCH-LEAF-v0.5\</mtext><mrow></mrow><mtext>x00&quot;</mtext></mrow><mo>∥</mo><msub><mtext>signing_input</mtext><mi>j</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">L_j = \text{BLAKE3}(\text{&quot;OAP-BATCH-LEAF-v0.5\textbackslash{}x00&quot;} \parallel \text{signing\_input}_j)</annotation></semantics></math></span> into a binary Merkle tree (using <code>&quot;OAP-BATCH-NODE-v0.5\x00&quot;</code> and odd-node promotion).</li>
+<li>The publisher signs the batch header (committing to <code>publisher_id</code>, <code>keyset_sequence</code>, <code>item_count</code>, and <code>batch_merkle_root</code>) once using their active <code>hybrid_required</code> or <code>pq_only</code> keyset.</li>
+<li>Any individual record extracted from the batch remains independently verifiable offline by attaching its compact <code>batch_proof</code> (batch header + publisher signature + <code>32 * ceil(log2(N))</code>-byte Merkle inclusion branch).</li>
+</ul>
+<h3 id="7-5-compact-reference-pointer-envelope-oap-ref-512-bytes">7.5 Compact Reference Pointer Envelope (<code>oap-ref</code>, <code>&lt; 512 Bytes</code>) <a class="anchor" href="#7-5-compact-reference-pointer-envelope-oap-ref-512-bytes" aria-label="Link to 7.5 Compact Reference Pointer Envelope (oap-ref, &lt; 512 Bytes)">#</a></h3>
+<p>When a discovery transport imposes tight message size limits (e.g., relay frame caps), adapters MAY transmit an unsigned or transport-signed <code>oap-ref</code> pointer (<code>&lt;= 512</code> bytes) specifying <code>&quot;target_type&quot;</code>, <code>&quot;target_id&quot;</code> (e.g., <code>oap-manifest:blake3:...</code>), <code>&quot;content_id&quot;</code>, <code>&quot;size&quot;</code>, and <code>&quot;hints&quot;</code> (HTTPS/Blossom/IPFS retrieval URLs). Clients fetch the target bytes and verify the inner OAP object's cryptographic ID and publisher signatures identically to inline delivery.</p>
+<hr>
+<h2 id="8-lifecycle-events-and-deterministic-state-resolution">8. Lifecycle Events and Deterministic State Resolution <a class="anchor" href="#8-lifecycle-events-and-deterministic-state-resolution" aria-label="Link to 8. Lifecycle Events and Deterministic State Resolution">#</a></h2>
+<h3 id="8-1-event-kinds-type-event">8.1 Event Kinds (<code>type: &quot;event&quot;</code>) <a class="anchor" href="#8-1-event-kinds-type-event" aria-label="Link to 8.1 Event Kinds (type: &quot;event&quot;)">#</a></h3>
+<p>Each <code>event</code> references <code>publisher_id</code>, monotonic integer <code>sequence</code>, <code>prev_event_id</code> (<code>null</code> on initial event <code>sequence == 0</code> for a logical stream), <code>logical_item_id</code>, <code>event_kind</code>, and target IDs:</p>
+<ul>
+<li><code>&quot;publish&quot;</code> — Initial publication of a <code>manifest_id</code> for <code>logical_item_id</code>.</li>
+<li><code>&quot;update&quot;</code> — Metadata revision referencing the same underlying <code>content_id</code>.</li>
+<li><code>&quot;new_version&quot;</code> — Appends a new release (<code>manifest_id</code> with new <code>content_id</code>) to <code>logical_item_id</code>'s version history while keeping prior versions active.</li>
+<li><code>&quot;supersede&quot;</code> — Marks a newer <code>manifest_id</code> as replacing an older deprecated <code>manifest_id</code>.</li>
+<li><code>&quot;revoke&quot;</code> — Publisher attestation that a specific <code>manifest_id</code> or <code>keyset</code> is withdrawn due to compromise, defect, or policy violation (retains audit metadata reason).</li>
+<li><code>&quot;tombstone&quot;</code> — Requests removal of active catalog display for <code>logical_item_id</code> or <code>manifest_id</code>.</li>
+<li><code>&quot;rotate_keys&quot;</code> — Advances <code>publisher_id</code> to a new <code>keyset</code> (<code>new_keyset_sequence</code>), optionally revealing <code>slh-dsa-sha2-128s</code> recovery preimage keys.</li>
+</ul>
+<h3 id="8-2-deterministic-out-of-order-equivocation-resolution">8.2 Deterministic Out-of-Order &amp; Equivocation Resolution <a class="anchor" href="#8-2-deterministic-out-of-order-equivocation-resolution" aria-label="Link to 8.2 Deterministic Out-of-Order &amp; Equivocation Resolution">#</a></h3>
+<p>Given any unordered set of valid records, every conforming indexer MUST converge to the exact same active state for a <code>publisher_id</code> and <code>logical_item_id</code> using this precedence order:</p>
+<ol>
+<li><strong>Cold Recovery Precedence:</strong> A valid <code>rotate_keys</code> event revealing the pre-committed <code>slh-dsa-sha2-128s</code> key matching <code>next_recovery_commitments</code> (<code>blake3</code> <strong>and</strong> <code>sha3_256</code>) of the last uncompromised <code>keyset</code> overrides any competing hot-key rotation or subsequent hot-key events from the superseded keyset sequence.</li>
+<li><strong>Causal Sequence Ordering:</strong> Higher valid <code>sequence</code> with unbroken <code>prev_event_id</code> supersedes lower <code>sequence</code>. Records referencing unknown <code>prev_event_id</code> or future <code>keyset_sequence</code> MUST be held in a bounded quarantine buffer until dependencies arrive.</li>
+<li><strong>Equivocation Tie-Breaking (Same <code>publisher_id</code> and <code>sequence</code>):</strong>
+<ul>
+<li>Higher verification tier wins (<code>pq_native</code> / <code>hybrid_pq</code> &gt; <code>classical_verified</code>).</li>
+<li>Earlier inclusion in a finalized, post-quantum signed <code>checkpoint</code> wins.</li>
+<li>Lexicographically lowest <code>event_id</code> hex string wins deterministically, while flagging an <code>equivocation_detected</code> warning on the publisher state.</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="9-portable-catalog-checkpoints-type-checkpoint">9. Portable Catalog Checkpoints (<code>type: &quot;checkpoint&quot;</code>) <a class="anchor" href="#9-portable-catalog-checkpoints-type-checkpoint" aria-label="Link to 9. Portable Catalog Checkpoints (type: &quot;checkpoint&quot;)">#</a></h2>
+<p>A <code>checkpoint</code> captures a tamper-evident snapshot of an entire catalog (or prefix shard <code>pub-prefix:&lt;bits&gt;:&lt;hex&gt;</code>) so indexers can cold-sync without replaying years of ephemeral transport history and classical witness records gain durable post-quantum timestamping.</p>
+<ul>
+<li><strong>Dual Merkle State Roots:</strong> Every checkpoint header commits to the active catalog state sorted lexicographically by <code>object_id</code> under <strong>both</strong> <code>catalog_super_root_blake3</code> and <code>catalog_super_root_sha3_256</code>.</li>
+<li><strong>Modes:</strong>
+<ul>
+<li><code>&quot;full&quot;</code> — Consolidated baseline CBOR+Zstd snapshot of all active <code>keyset</code>, detached <code>tree</code>, <code>manifest</code>, and latest <code>event</code> records.</li>
+<li><code>&quot;incremental&quot;</code> — Compact CBOR+Zstd delta bundle containing only records added or superseded since <code>prev_checkpoint_id</code>, plus updated shard roots producing the new cumulative Super-Roots.</li>
+</ul>
+</li>
+<li><strong>Post-Quantum Signing Recommendation:</strong> Checkpoint authorities SHOULD use <code>&quot;hybrid_required&quot;</code> (<code>ed25519</code> + <code>ml-dsa-65</code>) or <code>&quot;pq_only&quot;</code> (<code>ml-dsa-65</code> / <code>slh-dsa-sha2-128s</code>). How checkpoints are anchored to public ledgers or served over HTTP is specified by anchoring and discovery profiles (e.g., <code>oap.bitcoin-opreturn@0.5</code> and <code>oap.http-sync@0.5</code>).</li>
+</ul>
+<hr>
+<h2 id="10-security-rights-and-governance-boundaries">10. Security, Rights, and Governance Boundaries <a class="anchor" href="#10-security-rights-and-governance-boundaries" aria-label="Link to 10. Security, Rights, and Governance Boundaries">#</a></h2>
+<h3 id="10-1-mandatory-security-controls">10.1 Mandatory Security Controls <a class="anchor" href="#10-1-mandatory-security-controls" aria-label="Link to 10.1 Mandatory Security Controls">#</a></h3>
+<ul>
+<li><strong>Strict Byte-Length &amp; Downgrade Enforcement:</strong> Reject malformed key/signature lengths prior to crypto verification; enforce the Strict No-Downgrade Rule (Section 5.3).</li>
+<li><strong>Path Traversal &amp; Symlink Containment:</strong> Reject <code>..</code>, leading <code>/</code>, NUL bytes, duplicate paths, and root-escaping symlinks during <code>FileTree</code> walking and extraction.</li>
+<li><strong>Unsafe Executable Artifact Flagging:</strong> Indexers and clients SHOULD inspect <code>content.entries</code> (and <code>preview_entries</code>) before download to warn users when repositories contain arbitrary code execution formats (e.g., <code>.pkl</code>, <code>.pickle</code>, <code>.pt</code> without <code>safetensors</code>, <code>.py</code>, <code>.sh</code>, <code>.exe</code>).</li>
+<li><strong>Decompression &amp; Allocation Caps:</strong> Enforce bounded memory limits when decoding Zstd-compressed CBOR bundles, detached <code>tree</code> objects, and <code>inline_blurhash</code> strings.</li>
+</ul>
+<h3 id="10-2-rights-and-governance-neutrality">10.2 Rights and Governance Neutrality <a class="anchor" href="#10-2-rights-and-governance-neutrality" aria-label="Link to 10.2 Rights and Governance Neutrality">#</a></h3>
+<p>OAP Core is a neutral technical interoperability specification. Publishing or indexing an OAP record conveys no copyright license beyond what the rights-holder lawfully grants in <code>metadata.license</code>. Indexer operators retain full local autonomy over curation, moderation, allowlists/denylists, and honoring <code>revoke</code> / <code>tombstone</code> events.</p>
+<hr>
+<h2 id="11-reference-go-module-layout-openarchiveprotocol-org-oap">11. Reference Go Module Layout (<code>openarchiveprotocol.org/oap</code>) <a class="anchor" href="#11-reference-go-module-layout-openarchiveprotocol-org-oap" aria-label="Link to 11. Reference Go Module Layout (openarchiveprotocol.org/oap)">#</a></h2>
+<pre><code class="language-text">openarchiveprotocol.org/oap/
+├── core/
+│   ├── jcs/          # Strict integer-only RFC 8785 JCS &amp; duplicate-key rejection
+│   ├── cbor/         # Lossless application/oap+cbor &amp; Batch Witness Aggregation
+│   ├── crypto/       # BLAKE3, SHA-256, SHA3-256, Ed25519, ML-DSA-65, SLH-DSA-128s, BIP-340
+│   ├── filetree/     # Component-wise raw UTF-8 walker, exclusion filter &amp; Merkle builder
+│   ├── keyset/       # Genesis ID derivation, Strict No-Downgrade &amp; cold recovery
+│   ├── manifest/     # Manifest validation, slices &amp; detached treeobj binding
+│   ├── lifecycle/    # Deterministic causal &amp; equivocation state resolver
+│   └── checkpoint/   # Dual-hash Super-Root &amp; incremental/full CBOR snapshots
+├── profiles/         # Optional pluggable profile implementations
+│   ├── nostr/        # oap.nostr@1.0
+│   ├── httpsync/     # oap.http-sync@0.5 (/.well-known/open-archive/v0.5/)
+│   ├── btcanonical/  # oap.bt-canonical@1.1
+│   ├── blossom/      # oap.blossom@1.0
+│   ├── bitcoin/      # oap.bitcoin-opreturn@0.5
+│   └── domains/      # oap.ai-models@0.5, oap.library@0.5
+└── cmd/oap/          # Reference CLI &amp; SQLite indexer
+</code></pre>
+<hr>
+<h2 id="12-core-conformance-test-requirements">12. Core Conformance Test Requirements <a class="anchor" href="#12-core-conformance-test-requirements" aria-label="Link to 12. Core Conformance Test Requirements">#</a></h2>
+<p>An implementation claiming conformance to <code>oap.core@0.5</code> MUST pass the golden test vectors under <code>spec/schemas/v0.5/vectors/</code>:</p>
+<ol>
+<li><strong>Strict JCS &amp; CBOR Round-Trip:</strong> Float rejection (<code>1.0</code>, <code>1e5</code>), duplicate-key rejection, Unicode key sorting, and byte-identical CBOR <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↔</mo></mrow><annotation encoding="application/x-tex">\leftrightarrow</annotation></semantics></math></span> JCS restoration.</li>
+<li><strong><code>FileTree</code> Walker &amp; Merkle Root:</strong> Component-wise UTF-8 sorting (<code>&quot;a/b&quot;</code> before <code>&quot;a.txt&quot;</code>), zero Unicode normalization (distinct NFC vs. NFD filenames preserved as distinct byte sequences), <code>.gitattributes</code> retention, <code>.git</code>/<code>.pad</code>/<code>.DS_Store</code> exclusion, and odd-leaf promotion without duplication.</li>
+<li><strong>Keyset &amp; Signature Policies:</strong> Genesis <code>oap-pub</code> derivation, <code>ed25519</code> + <code>ml-dsa-65</code> hybrid verification, <code>classical_witness</code> BIP-340 Schnorr verification, Strict No-Downgrade rejection, and <code>slh-dsa-sha2-128s</code> cold recovery override.</li>
+<li><strong>Batch Witness Aggregation:</strong> Extraction of a single <code>&quot;sig_mode&quot;: &quot;batch_aggregated&quot;</code> manifest with its Merkle branch and standalone offline verification.</li>
+</ol>
+
+    <a href="#top">Back to top ↑</a>
+  </article>
+  <nav class="rail toc" aria-label="On this page"><small>On this page</small><a href="#1-abstract">1. Abstract</a>
+<a href="#2-goals-non-goals-and-profile-guardrails">2. Goals, Non-Goals, and Profile Guardrails</a>
+<a href="#3-core-data-model">3. Core Data Model</a>
+<a href="#4-content-identity-blob-tree-and-detached-oap-treeobj">4. Content Identity: blob, tree, and Detached oap-treeobj</a>
+<a href="#5-publisher-identity-and-cryptography">5. Publisher Identity and Cryptography</a>
+<a href="#6-core-record-structures">6. Core Record Structures</a>
+<a href="#7-canonical-serialization-and-wire-containers">7. Canonical Serialization and Wire Containers</a>
+<a href="#8-lifecycle-events-and-deterministic-state-resolution">8. Lifecycle Events and Deterministic State Resolution</a>
+<a href="#9-portable-catalog-checkpoints-type-checkpoint">9. Portable Catalog Checkpoints (type: &quot;checkpoint&quot;)</a>
+<a href="#10-security-rights-and-governance-boundaries">10. Security, Rights, and Governance Boundaries</a>
+<a href="#11-reference-go-module-layout-openarchiveprotocol-org-oap">11. Reference Go Module Layout (openarchiveprotocol.org/oap)</a>
+<a href="#12-core-conformance-test-requirements">12. Core Conformance Test Requirements</a></nav>
+</main><footer><span>Open Archive Protocol · v0.6 draft / v0.5 implementation</span><a href="../../reference.html#schemas">JSON schemas</a><a href="../../reference.html#vectors">Test vectors</a><a href="../../spec/LICENSE">Spec license</a></footer>
+</body>
+</html>

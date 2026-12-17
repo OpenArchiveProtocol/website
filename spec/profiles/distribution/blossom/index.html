@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blossom · oap.blossom@1.0 · OAP</title>
+<meta name="description" content="Blossom · oap.blossom@1.0 · Working Draft of the Open Archive Protocol.">
+<link rel="icon" href="../../../../mark.svg">
+<link rel="stylesheet" href="../../../../style.css">
+</head>
+<body class="docs" id="top">
+<header>
+  <a class="brand" href="../../../../index.html" aria-label="Open Archive Protocol home"><img src="../../../../mark.svg" width="36" height="36" alt="">OAP</a>
+  <nav aria-label="Main"><a href="../../../../index.html">Overview</a>
+    <a href="../../../../ecosystem.html">Ecosystem</a>
+    <a href="../../../../reference.html" aria-current="page">Specification</a>
+    <a href="../../../../start.html">Get started</a></nav>
+</header>
+<main class="reader">
+  <nav class="rail" aria-label="Documents"><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core changes</a>
+<a href="../../../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
+<a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
+<a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
+<a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
+<a href="../../../../spec/profiles/distribution/blossom/index.html" aria-current="page">Blossom</a>
+<a href="../../../../spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchors</a>
+<a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
+<a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
+  <article>
+    <div class="doc-meta"><span class="status">Working Draft · oap.blossom@1.0</span>
+      <div class="sources"><a href="../../../../spec/profiles/distribution/blossom.md">Raw Markdown</a>
+      <a href="../../../../spec.zip" download>Source ZIP</a></div>
+    </div>
+    <details class="mobile-docs"><summary>All documents</summary><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core changes</a>
+<a href="../../../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
+<a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
+<a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
+<a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
+<a href="../../../../spec/profiles/distribution/blossom/index.html" aria-current="page">Blossom</a>
+<a href="../../../../spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchors</a>
+<a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
+<a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></details>
+    <details class="mobile-toc"><summary>On this page</summary><a href="#1-scope">1. Scope</a>
+<a href="#2-zero-download-sha-256-parity">2. Zero-Download SHA-256 Parity</a>
+<a href="#3-location-endpoint-schema-for-blossom-mirrors">3. location Endpoint Schema for Blossom Mirrors</a>
+<a href="#4-optional-kind-10063-mirror-fallback-discovery">4. Optional kind:10063 Mirror Fallback Discovery</a></details>
+    <h1 id="oap-distribution-profile-blossom-content-addressed-blobs-bud-01-bud-02">OAP Distribution Profile: Blossom Content-Addressed Blobs (<code>BUD-01</code> / <code>BUD-02</code>)</h1>
+<p><strong>Profile ID:</strong> <code>oap.blossom@1.0</code><br>
+<strong>Requires:</strong> <code>oap.core@0.5</code><br>
+<strong>Status:</strong> Working Draft<br>
+<strong>Date:</strong> <code>2026-12-17</code><br>
+<strong>Author:</strong> <code>@xbtoshi</code></p>
+<hr>
+<h2 id="1-scope">1. Scope <a class="anchor" href="#1-scope" aria-label="Link to 1. Scope">#</a></h2>
+<p>This profile binds OAP single-file artifacts (<code>oap:blob</code>), visual cover/thumbnail previews (<code>metadata.previews</code>), detached file trees (<code>oap-treeobj</code>), <code>oap-ref</code> targets, and multi-file sub-tree entries to <strong>Blossom</strong> (<code>BUD-01</code> / <code>BUD-02</code>) content-addressed HTTP blob servers and optional Nostr <code>kind:10063</code> user server lists.</p>
+<hr>
+<h2 id="2-zero-download-sha-256-parity">2. Zero-Download SHA-256 Parity <a class="anchor" href="#2-zero-download-sha-256-parity" aria-label="Link to 2. Zero-Download SHA-256 Parity">#</a></h2>
+<p>Blossom addresses every stored blob strictly by the lowercase hex SHA-256 digest of its raw bytes (<code>/&lt;64-char-sha256-hex&gt;</code>).</p>
+<ol>
+<li><strong>Direct Single-File <code>blob</code> Resolution (<code>hash_alg == &quot;sha256&quot;</code>):</strong>
+<ul>
+<li>Any artifact with <code>content.id == &quot;oap:blob:sha256:&lt;sha256_hex&gt;&quot;</code> maps 1:1 to <code>&lt;blossom_server_origin&gt;/&lt;sha256_hex&gt;</code> (and optional file extension <code>&lt;blossom_server_origin&gt;/&lt;sha256_hex&gt;.epub</code> / <code>.pdf</code> per <code>BUD-01</code>) with zero hash translation or wrapper framing.</li>
+</ul>
+</li>
+<li><strong>Dual-Hash <code>blake3</code> + <code>sha256</code> Manifests:</strong>
+<ul>
+<li>Publishers using <code>blake3</code> as their primary <code>content.id</code> (<code>oap:blob:blake3:&lt;blake3_hex&gt;</code> or <code>oap:tree:blake3:&lt;blake3_hex&gt;</code>) who also distribute via Blossom MUST include <code>&quot;sha256&quot;: &quot;&lt;64-char-sha256-hex&gt;&quot;</code> on <code>content</code> (for <code>blob</code>) or on each file entry in <code>content.entries</code> (for <code>tree</code>).</li>
+<li>Clients downloading from a Blossom mirror MUST verify the primary <code>content.id</code> hash (<code>blake3</code> or <code>sha256</code>) before marking the artifact verified.</li>
+</ul>
+</li>
+<li><strong>Cover &amp; Preview Blobs (<code>metadata.previews</code>):</strong>
+<ul>
+<li>Preview thumbnails referenced via <code>&quot;blob_id&quot;: &quot;oap:blob:sha256:&lt;sha256_hex&gt;&quot;</code> (<code>oap.core@0.5</code> Section 6.2) resolve directly via <code>GET &lt;blossom_server_origin&gt;/&lt;sha256_hex&gt;</code>, keeping core manifests compact while allowing instant progressive UI rendering after <code>inline_blurhash</code>.</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="3-location-endpoint-schema-for-blossom-mirrors">3. <code>location</code> Endpoint Schema for Blossom Mirrors <a class="anchor" href="#3-location-endpoint-schema-for-blossom-mirrors" aria-label="Link to 3. location Endpoint Schema for Blossom Mirrors">#</a></h2>
+<p>Publishers and third-party cache operators advertise Blossom availability inside OAP <code>type: &quot;location&quot;</code> records:</p>
+<pre><code class="language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;transport&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;blossom&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;bud_version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;BUD-01&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;servers&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-string">&quot;nostrface.co&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-string">&quot;openarchiveprotocol.org&quot;</span>
+  <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;blob_map&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;path&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;sha256&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;64-char-sha256-hex&gt;&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;size&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">14829104</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;mime_type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;application/epub+zip&quot;</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;supports_range_requests&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+<ul>
+<li>For single-file <code>oap:blob:sha256:&lt;hex&gt;</code> artifacts, <code>&quot;blob_map&quot;</code> MAY be omitted because the <code>&lt;sha256&gt;</code> is already present in <code>content_id</code>.</li>
+<li>For multi-file <code>oap:tree</code> repositories (or named <code>slices</code> such as a single quantized GGUF weight file or <code>epub/</code> book format slice), <code>&quot;blob_map&quot;</code> enumerates the <code>&lt;sha256&gt;</code> digests hosted on the listed Blossom <code>servers</code> if not already present on <code>content.entries</code>.</li>
+<li>Servers SHOULD support RFC 9110 <code>HEAD /&lt;sha256&gt;</code> existence checks and <code>Range: bytes=&lt;start&gt;-&lt;end&gt;</code> partial fetches (<code>BUD-01</code>) so clients can resume interrupted large file downloads and stripe chunks across multiple Blossom servers and HTTP WebSeeds simultaneously.</li>
+</ul>
+<hr>
+<h2 id="4-optional-kind-10063-mirror-fallback-discovery">4. Optional <code>kind:10063</code> Mirror Fallback Discovery <a class="anchor" href="#4-optional-kind-10063-mirror-fallback-discovery" aria-label="Link to 4. Optional kind:10063 Mirror Fallback Discovery">#</a></h2>
+<p>When <code>oap.blossom@1.0</code> is deployed alongside <code>oap.nostr@1.0</code> and all explicit <code>location</code> endpoints are unreachable, clients MAY query NIP-01 <code>kind:10063</code> (User Blossom Server List) for the Nostr <code>pubkey</code> associated with a <code>classical_witness</code> publisher or <code>location</code> announcer and probe <code>/&lt;sha256&gt;</code> via <code>HEAD</code> across those candidate servers.</p>
+
+    <a href="#top">Back to top ↑</a>
+  </article>
+  <nav class="rail toc" aria-label="On this page"><small>On this page</small><a href="#1-scope">1. Scope</a>
+<a href="#2-zero-download-sha-256-parity">2. Zero-Download SHA-256 Parity</a>
+<a href="#3-location-endpoint-schema-for-blossom-mirrors">3. location Endpoint Schema for Blossom Mirrors</a>
+<a href="#4-optional-kind-10063-mirror-fallback-discovery">4. Optional kind:10063 Mirror Fallback Discovery</a></nav>
+</main><footer><span>Open Archive Protocol · v0.6 draft / v0.5 implementation</span><a href="../../../../reference.html#schemas">JSON schemas</a><a href="../../../../reference.html#vectors">Test vectors</a><a href="../../../../spec/LICENSE">Spec license</a></footer>
+</body>
+</html>

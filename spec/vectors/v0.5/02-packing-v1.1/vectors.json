@@ -1,0 +1,108 @@
+{
+  "oap_version": "0.5",
+  "profile": "oap.bt-canonical@1.1",
+  "suite": "02-packing-v1.1",
+  "vectors": [
+    {
+      "entries": [
+        {
+          "path": "a/b",
+          "size": 16385,
+          "hash": "blake3:8384cdc7ca19f0f961b2356f342e94ee0a8e0b06d36a25c2e57c084c7acf6298",
+          "sha256": "39061532d423f2d385027b9d40fc07e2bedf7bf3151e8f8bdd5ff005cd5136d1",
+          "btmh_pieces_root": "5d7e3b4a9671335a93efe56675ef83c9c3ff053ee0bf575edda7b7af8f7d39b1"
+        },
+        {
+          "path": "a.txt",
+          "size": 5,
+          "hash": "blake3:ea8f163db38682925e4491c5e58d4bb3506ef8c14eb78a86e908c5624a67200f",
+          "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+          "btmh_pieces_root": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+        }
+      ],
+      "expected_btih": "d43217e5af66216a8e48ce8c10d05fd9d2aa1909",
+      "expected_btmh": "d32a8c1e6387e894af6f1edea849b007500cd690e549a847f52abc1355b2df98",
+      "expected_oap_blake3_id": "oap:tree:blake3:05ada3e434d7da475d3c8455b24d651e5cf58a325da47a40e3d944c7e5abd8bc",
+      "expected_oap_sha256_id": "oap:tree:sha256:af27def061b9446adbaf37af63fd72649c1fa5d07f0281c66899efd315445f6b",
+      "info_dict_byte_length": 442,
+      "name": "canonical_v1_1_component_sort_indexed_pads_golden",
+      "pad_last_file": true,
+      "pad_style": "indexed",
+      "piece_length": 262144,
+      "root_name": "golden",
+      "sorted_paths": [
+        "a/b",
+        "a.txt"
+      ]
+    },
+    {
+      "entries": [
+        {
+          "path": ".gitattributes",
+          "size": 50,
+          "hash": "blake3:6636734371c952e33e4e76b8898919cba6b90c537bf445e8b7ab5facea6f748b",
+          "sha256": "ee05350c7fda0af4da116020dd7b976d731de3beed4f5e717d5bcc95ead24550",
+          "btmh_pieces_root": "ee05350c7fda0af4da116020dd7b976d731de3beed4f5e717d5bcc95ead24550"
+        },
+        {
+          "path": "a/b",
+          "size": 22,
+          "hash": "blake3:ed9090823a9d84b03f1e553a54ae2ace56a3348a415bc681c4591f22ab93db67",
+          "sha256": "54594381c6a76ff45d5aeb03792fe3c7b0507d6495797e739aaa68f6665fd902",
+          "btmh_pieces_root": "54594381c6a76ff45d5aeb03792fe3c7b0507d6495797e739aaa68f6665fd902"
+        },
+        {
+          "path": "a.txt",
+          "size": 9,
+          "hash": "blake3:b27d65032cb28ab1f6c185a96f21d6d8925c54c530e980ce7819b61a7b153d47",
+          "sha256": "b3c3d22f7378b7f5de4f0be46a4f3b0e9c6f268c717937f89250dbe8b477033c",
+          "btmh_pieces_root": "b3c3d22f7378b7f5de4f0be46a4f3b0e9c6f268c717937f89250dbe8b477033c"
+        }
+      ],
+      "expected_btih": "8d6511b838f484efb5940b8098aac6fd732e7a36",
+      "expected_btmh": "aabd8562cc7068a9b532af5b121acef344ef76b8f45d733eb490f03f81fc6e7c",
+      "expected_oap_blake3_id": "oap:tree:blake3:a9749f3eb35829e6938eb4333f2ccca6675caba281e738585cb033112c4416df",
+      "info_dict_byte_length": 648,
+      "name": "gitattributes_preserved_three_leaf_odd_promotion",
+      "piece_length": 262144,
+      "root_name": "acme--demo@0123456789ab",
+      "sorted_paths": [
+        ".gitattributes",
+        "a/b",
+        "a.txt"
+      ]
+    },
+    {
+      "entries": [
+        {
+          "path": "a/b",
+          "size": 16385,
+          "hash": "blake3:8384cdc7ca19f0f961b2356f342e94ee0a8e0b06d36a25c2e57c084c7acf6298",
+          "sha256": "39061532d423f2d385027b9d40fc07e2bedf7bf3151e8f8bdd5ff005cd5136d1",
+          "btmh_pieces_root": "5d7e3b4a9671335a93efe56675ef83c9c3ff053ee0bf575edda7b7af8f7d39b1"
+        },
+        {
+          "path": "a.txt",
+          "size": 5,
+          "hash": "blake3:ea8f163db38682925e4491c5e58d4bb3506ef8c14eb78a86e908c5624a67200f",
+          "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+          "btmh_pieces_root": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+        }
+      ],
+      "expected_btih": "74315edc8eadb7c1473b4d10134190175f932a36",
+      "expected_btmh": "d0ec013e7d72f63c5e181f81e1d0defffdb2a0343fb1d72621c678af412d0815",
+      "expected_oap_blake3_id": "oap:tree:blake3:05ada3e434d7da475d3c8455b24d651e5cf58a325da47a40e3d944c7e5abd8bc",
+      "expected_oap_sha256_id": "oap:tree:sha256:af27def061b9446adbaf37af63fd72649c1fa5d07f0281c66899efd315445f6b",
+      "info_dict_byte_length": 477,
+      "name": "canonical_v1_1_477_byte_openface_nostrface_conformance",
+      "pad_last_file": true,
+      "pad_style": "indexed",
+      "piece_length": 262144,
+      "root_name": "unsloth--Qwen4-35B-A3B-GGUF@3ef64303abd0",
+      "sorted_paths": [
+        "a/b",
+        "a.txt"
+      ]
+    }
+  ]
+}

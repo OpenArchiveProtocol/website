@@ -1,0 +1,12 @@
+{
+  "name": "oap-website",
+  "private": true,
+  "scripts": {
+    "build": "node render-docs.mjs"
+  },
+  "devDependencies": {
+    "highlight.js": "11.13.0",
+    "katex": "0.19.1",
+    "markdown-it": "15.1.0"
+  }
+}

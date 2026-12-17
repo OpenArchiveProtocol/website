@@ -1,0 +1,13 @@
+# Open Archive Protocol Specification — Dual License (CC0-1.0 / OWFa-1.0)
+
+Copyright (c) 2026 Open Archive Protocol Contributors (@xbtoshi)
+
+This specification repository (`spec`), including `core.md`, all pluggable
+profile specifications under `profiles/`, JSON Schemas under `schemas/`, and
+conformance test vectors under `vectors/`, is dual-licensed at the recipient's
+option under either or both of:
+
+1. Creative Commons CC0 1.0 Universal Public Domain Dedication (`SPDX: CC0-1.0`)
+2. Open Web Foundation Final Specification Agreement (`OWFa-1.0`), granting
+   irrevocable royalty-free copyright and patent non-assertion commitments to
+   all conforming implementations.

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BitTorrent · oap.bt-canonical@1.1 · OAP</title>
+<meta name="description" content="BitTorrent · oap.bt-canonical@1.1 · Working Draft of the Open Archive Protocol.">
+<link rel="icon" href="../../../../mark.svg">
+<link rel="stylesheet" href="../../../../style.css">
+</head>
+<body class="docs" id="top">
+<header>
+  <a class="brand" href="../../../../index.html" aria-label="Open Archive Protocol home"><img src="../../../../mark.svg" width="36" height="36" alt="">OAP</a>
+  <nav aria-label="Main"><a href="../../../../index.html">Overview</a>
+    <a href="../../../../ecosystem.html">Ecosystem</a>
+    <a href="../../../../reference.html" aria-current="page">Specification</a>
+    <a href="../../../../start.html">Get started</a></nav>
+</header>
+<main class="reader">
+  <nav class="rail" aria-label="Documents"><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core changes</a>
+<a href="../../../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
+<a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
+<a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
+<a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html" aria-current="page">BitTorrent</a>
+<a href="../../../../spec/profiles/distribution/blossom/index.html">Blossom</a>
+<a href="../../../../spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchors</a>
+<a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
+<a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
+  <article>
+    <div class="doc-meta"><span class="status">Working Draft · oap.bt-canonical@1.1</span>
+      <div class="sources"><a href="../../../../spec/profiles/distribution/bittorrent-canonical.md">Raw Markdown</a>
+      <a href="../../../../spec.zip" download>Source ZIP</a></div>
+    </div>
+    <details class="mobile-docs"><summary>All documents</summary><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core changes</a>
+<a href="../../../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
+<a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
+<a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
+<a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html" aria-current="page">BitTorrent</a>
+<a href="../../../../spec/profiles/distribution/blossom/index.html">Blossom</a>
+<a href="../../../../spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchors</a>
+<a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
+<a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></details>
+    <details class="mobile-toc"><summary>On this page</summary><a href="#1-scope">1. Scope</a>
+<a href="#2-byte-for-byte-canonical-packing-standard-v1-1-rules">2. Byte-for-Byte Canonical Packing Standard v1.1 Rules</a>
+<a href="#3-optional-per-file-btmh-pieces-root-extension-in-content-entries">3. Optional Per-File btmh_pieces_root Extension in content.entries</a>
+<a href="#4-location-endpoint-schema-for-bittorrent-swarms">4. location Endpoint Schema for BitTorrent Swarms</a>
+<a href="#5-conformance-parity-vector">5. Conformance Parity Vector</a></details>
+    <h1 id="oap-distribution-profile-bittorrent-canonical-packing-v1-1">OAP Distribution Profile: BitTorrent Canonical Packing v1.1</h1>
+<p><strong>Profile ID:</strong> <code>oap.bt-canonical@1.1</code><br>
+<strong>Requires:</strong> <code>oap.core@0.5</code><br>
+<strong>Status:</strong> Working Draft<br>
+<strong>Date:</strong> <code>2026-12-17</code><br>
+<strong>Author:</strong> <code>@xbtoshi</code></p>
+<hr>
+<h2 id="1-scope">1. Scope <a class="anchor" href="#1-scope" aria-label="Link to 1. Scope">#</a></h2>
+<p>This profile defines OAP's normative BitTorrent distribution binding by aligning <code>oap.core@0.5</code> directory walking byte-for-byte with <strong>Canonical Packing Standard v1.1</strong> (used across PirateFace, OpenFace, and NostrFace).</p>
+<p>Because <code>oap.core@0.5</code> Section 4.4 shares the exact file exclusion list, symlink dereferencing, and component-wise raw UTF-8 byte ordering of Canonical Packing Standard v1.1, a single streaming pass over a local directory computes:</p>
+<ol>
+<li>The OAP <code>oap:tree:&lt;alg&gt;:&lt;digest&gt;</code> Merkle root and entry list;</li>
+<li>The deterministic BitTorrent v1 infohash (<code>btih</code>, SHA-1 over bencoded hybrid <code>info</code> dictionary); and</li>
+<li>The deterministic BitTorrent v2 infohash (<code>btmh</code>, SHA-256 over bencoded hybrid <code>info</code> dictionary) plus per-file BEP-52 16 KiB Merkle roots (<code>btmh_pieces_root</code>).</li>
+</ol>
+<hr>
+<h2 id="2-byte-for-byte-canonical-packing-standard-v1-1-rules">2. Byte-for-Byte Canonical Packing Standard v1.1 Rules <a class="anchor" href="#2-byte-for-byte-canonical-packing-standard-v1-1-rules" aria-label="Link to 2. Byte-for-Byte Canonical Packing Standard v1.1 Rules">#</a></h2>
+<p>When generating a <code>&quot;packing_profile&quot;: &quot;canonical-v1.1&quot;</code> swarm for an OAP <code>tree</code> or <code>blob</code>:</p>
+<ol>
+<li><strong>Logical Root Directory Name (<code>info.name</code>):</strong>
+<ul>
+<li>When upstream repository commit provenance is present (<code>provenance.canonical_root_name</code>), <code>info.name</code> MUST be <code>&lt;owner&gt;--&lt;repo&gt;@&lt;12-char-lowercase-commit-hash&gt;</code>.</li>
+<li>Otherwise, <code>info.name</code> MUST be <code>&lt;slug&gt;@&lt;first-12-hex-chars-of-content-digest&gt;</code>.</li>
+</ul>
+</li>
+<li><strong>Identical Filtering &amp; Component-Wise UTF-8 Ordering:</strong>
+<ul>
+<li>Excludes <code>.git/</code>, <code>.pad/</code>, <code>.huggingface/</code>, <code>.cache/</code>, <code>__pycache__/</code>, <code>.DS_Store</code>, <code>Thumbs.db</code>, <code>desktop.ini</code>, <code>.env</code>, <code>.env.*</code>, <code>*.lock</code>, <code>*.tmp</code>, <code>*.part</code>, <code>*.partial</code>, <code>*.aria2</code>, and <code>*.crdownload</code>, while <strong>retaining <code>.gitattributes</code></strong>.</li>
+<li>Files are ordered component-by-component using raw unsigned UTF-8 byte comparison with <strong>zero Unicode normalization</strong> (<code>&quot;a/b&quot;</code> precedes <code>&quot;a.txt&quot;</code>).</li>
+</ul>
+</li>
+<li><strong>Deterministic Piece-Length Ladder (<code>info.piece length</code>):</strong>
+<ul>
+<li>Computed solely from total unpadded payload byte size <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span> as a power of two between <code>16 KiB</code> (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>14</mn></msup></mrow><annotation encoding="application/x-tex">2^{14}</annotation></semantics></math></span>) and <code>16 MiB</code> (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>24</mn></msup></mrow><annotation encoding="application/x-tex">2^{24}</annotation></semantics></math></span>) targeting ~1,024–2,048 pieces per torrent so two independent packers always choose the exact same <code>piece length</code>.</li>
+</ul>
+</li>
+<li><strong>Virtual BEP-47 Alignment Padding (<code>.pad/&lt;n&gt;-&lt;length&gt;</code>):</strong>
+<ul>
+<li>In hybrid v1+v2 mode (<code>meta version = 2</code>), every non-empty file except the final file whose length is not an exact multiple of <code>piece length</code> is followed in <code>info.files</code> by an indexed virtual BEP-47 padding entry (<code>attr = &quot;p&quot;</code>, path <code>[&quot;.pad&quot;, &quot;&lt;index&gt;-&lt;pad_len&gt;&quot;]</code>, zero-filled bytes synthesized in memory) so every real file starts on a v1 piece boundary matching BEP-52 v2 piece alignment.</li>
+<li>Virtual <code>.pad/*</code> entries exist <strong>only</strong> in the BitTorrent v1 <code>info.files</code> layout and MUST NEVER appear inside OAP <code>content.entries</code>.</li>
+</ul>
+</li>
+<li><strong>6-Key Canonical Hybrid <code>info</code> Dictionary:</strong>
+<ul>
+<li>Bencoded dictionary keys sorted strictly by raw byte order: <code>file tree</code>, <code>files</code>, <code>meta version</code> (<code>2</code>), <code>name</code>, <code>piece length</code>, <code>pieces</code> (with <code>piece layers</code> carried at the top-level <code>.torrent</code> outer dictionary). No non-deterministic <code>creation date</code>, <code>created by</code>, or <code>source</code> keys are placed inside <code>info</code>.</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="3-optional-per-file-btmh-pieces-root-extension-in-content-entries">3. Optional Per-File <code>btmh_pieces_root</code> Extension in <code>content.entries</code> <a class="anchor" href="#3-optional-per-file-btmh-pieces-root-extension-in-content-entries" aria-label="Link to 3. Optional Per-File btmh_pieces_root Extension in content.entries">#</a></h2>
+<p>Producers implementing <code>oap.bt-canonical@1.1</code> MAY attach <code>&quot;btmh_pieces_root&quot;</code> (64-char lowercase hex BEP-52 16 KiB SHA-256 block Merkle root; omitted for 0-byte files) to each entry in <code>content.entries</code> (or inside a detached <code>oap-treeobj</code>):</p>
+<pre><code class="language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;path&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;model-00001-of-00002.safetensors&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;size&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">4982162048</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;hash&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;blake3:&lt;64-char-hex&gt;&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;btmh_pieces_root&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;64-char-be52-sha256-merkle-root-hex&gt;&quot;</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+<p>Per Profile Guardrail #1 (<code>oap.core@0.5</code> Section 2.3), <code>oap:tree</code> leaf hashes (<code>&quot;OAP-TREE-LEAF-v0.5\x00&quot;</code>) continue to hash only <code>(path, size, primary_file_hash_bytes)</code> so <code>content_id</code> remains invariant whether or not <code>btmh_pieces_root</code> is populated, while <code>manifest_id</code> and <code>tree_object_id</code> JCS hashes automatically protect <code>btmh_pieces_root</code> against tampering.</p>
+<hr>
+<h2 id="4-location-endpoint-schema-for-bittorrent-swarms">4. <code>location</code> Endpoint Schema for BitTorrent Swarms <a class="anchor" href="#4-location-endpoint-schema-for-bittorrent-swarms" aria-label="Link to 4. location Endpoint Schema for BitTorrent Swarms">#</a></h2>
+<p>Mutable magnet links, trackers, HTTP WebSeeds (BEP-19), and legacy non-canonical swarms are advertised in <code>type: &quot;location&quot;</code> announcements (<code>oap.core@0.5</code> Section 6.3):</p>
+<pre><code class="language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;transport&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;bittorrent&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;packing_profile&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;canonical-v1.1&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;btih&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;74315edc...&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;btmh&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1220d0ec013e...&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;piece_length&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">4194304</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;root_name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;meta-llama--Llama-3-8B@a1b2c3d4e5f6&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;magnet&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;magnet:?xt=urn:btih:74315edc...&amp;xt=urn:btmh:1220d0ec013e...&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;webseeds&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;slices&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;full&quot;</span><span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+<ul>
+<li><strong><code>&quot;packing_profile&quot;: &quot;canonical-v1.1&quot;</code>:</strong> Guarantees that any peer holding verified local files can regenerate the exact <code>info</code> dictionary locally and immediately join/seed the swarm with zero <code>.torrent</code> download.</li>
+<li><strong><code>&quot;packing_profile&quot;: &quot;legacy&quot;</code>:</strong> Used when bridging pre-existing v1-only or custom-packed torrents whose file bytes match <code>content_id</code> but whose <code>.torrent</code> dictionary used non-canonical piece sizes or ordering (SHOULD include a <code>&quot;torrent_blob_id&quot;</code> or URL hint to fetch the <code>.torrent</code> metadata).</li>
+</ul>
+<hr>
+<h2 id="5-conformance-parity-vector">5. Conformance Parity Vector <a class="anchor" href="#5-conformance-parity-vector" aria-label="Link to 5. Conformance Parity Vector">#</a></h2>
+<p>Conforming <code>oap.bt-canonical@1.1</code> packers MUST reproduce the shared 477-byte Canonical Packing Standard v1.1 multi-file fixture:</p>
+<ul>
+<li><strong>Expected v1 <code>btih</code> prefix:</strong> <code>74315edc...</code></li>
+<li><strong>Expected v2 <code>btmh</code> SHA-256 root prefix:</strong> <code>d0ec013e...</code></li>
+<li><strong>Edge conditions verified:</strong> <code>.gitattributes</code> preserved, <code>.DS_Store</code> / <code>.git</code> / <code>.pad</code> excluded, component-wise UTF-8 ordering (<code>a/b</code> sorted before <code>a.txt</code>), and deterministic virtual BEP-47 <code>.pad/&lt;n&gt;-&lt;len&gt;</code> alignment.</li>
+</ul>
+
+    <a href="#top">Back to top ↑</a>
+  </article>
+  <nav class="rail toc" aria-label="On this page"><small>On this page</small><a href="#1-scope">1. Scope</a>
+<a href="#2-byte-for-byte-canonical-packing-standard-v1-1-rules">2. Byte-for-Byte Canonical Packing Standard v1.1 Rules</a>
+<a href="#3-optional-per-file-btmh-pieces-root-extension-in-content-entries">3. Optional Per-File btmh_pieces_root Extension in content.entries</a>
+<a href="#4-location-endpoint-schema-for-bittorrent-swarms">4. location Endpoint Schema for BitTorrent Swarms</a>
+<a href="#5-conformance-parity-vector">5. Conformance Parity Vector</a></nav>
+</main><footer><span>Open Archive Protocol · v0.6 draft / v0.5 implementation</span><a href="../../../../reference.html#schemas">JSON schemas</a><a href="../../../../reference.html#vectors">Test vectors</a><a href="../../../../spec/LICENSE">Spec license</a></footer>
+</body>
+</html>

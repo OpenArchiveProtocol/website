@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTPS · oap.https@1.0 · OAP</title>
+<meta name="description" content="HTTPS · oap.https@1.0 · v0.6 proposal of the Open Archive Protocol.">
+<link rel="icon" href="../../../../mark.svg">
+<link rel="stylesheet" href="../../../../style.css">
+</head>
+<body class="docs" id="top">
+<header>
+  <a class="brand" href="../../../../index.html" aria-label="Open Archive Protocol home"><img src="../../../../mark.svg" width="36" height="36" alt="">OAP</a>
+  <nav aria-label="Main"><a href="../../../../index.html">Overview</a>
+    <a href="../../../../ecosystem.html">Ecosystem</a>
+    <a href="../../../../reference.html" aria-current="page">Specification</a>
+    <a href="../../../../start.html">Get started</a></nav>
+</header>
+<main class="reader">
+  <nav class="rail" aria-label="Documents"><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core changes</a>
+<a href="../../../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
+<a href="../../../../spec/drafts/v0.6/https/index.html" aria-current="page">HTTPS</a>
+<a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
+<a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
+<a href="../../../../spec/profiles/distribution/blossom/index.html">Blossom</a>
+<a href="../../../../spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchors</a>
+<a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
+<a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
+  <article>
+    <div class="doc-meta"><span class="status">v0.6 proposal · oap.https@1.0</span>
+      <div class="sources"><a href="../../../../spec/drafts/v0.6/https.md">Raw Markdown</a>
+      <a href="../../../../spec-v0.6.zip" download>Source ZIP</a></div>
+    </div>
+    <details class="mobile-docs"><summary>All documents</summary><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core changes</a>
+<a href="../../../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
+<a href="../../../../spec/drafts/v0.6/https/index.html" aria-current="page">HTTPS</a>
+<a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
+<a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
+<a href="../../../../spec/profiles/distribution/blossom/index.html">Blossom</a>
+<a href="../../../../spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchors</a>
+<a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
+<a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></details>
+    <details class="mobile-toc"><summary>On this page</summary><a href="#1-endpoint">1. Endpoint</a>
+<a href="#2-fetch">2. Fetch</a>
+<a href="#3-resume">3. Resume</a>
+<a href="#4-completion">4. Completion</a></details>
+    <h1 id="https-mirrors-and-resumable-downloads">HTTPS mirrors and resumable downloads</h1>
+<p><strong>Profile ID:</strong> <code>oap.https@1.0</code><br>
+<strong>Status:</strong> v0.6 proposal</p>
+<p>This optional distribution profile serves artifact bytes. HTTP sync separately exchanges catalog records.</p>
+<h2 id="1-endpoint">1. Endpoint <a class="anchor" href="#1-endpoint" aria-label="Link to 1. Endpoint">#</a></h2>
+<pre><code class="language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;transport&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;https&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;url&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;https://mirror.example/archive/weights.bin&quot;</span><span class="hljs-punctuation">}</span>
+</code></pre>
+<p>The absolute HTTPS URL selects a blob, or a directory base ending in <code>/</code> for a tree. Reject credentials and fragments. Directory bases MUST omit queries. Resolve only paths from the verified tree, encoding each component independently. Reject traversal, separators within components and NUL. Never depend on a server directory listing.</p>
+<h2 id="2-fetch">2. Fetch <a class="anchor" href="#2-fetch" aria-label="Link to 2. Fetch">#</a></h2>
+<p>Validate the origin certificate. Apply local network restrictions to every target, including redirects. Reject downgrade to HTTP and do not forward credentials across origins. Send <code>Accept-Encoding: identity</code> and reject other content encodings. Bound response size against the manifest when known and enforce local limits otherwise.</p>
+<h2 id="3-resume">3. Resume <a class="anchor" href="#3-resume" aria-label="Link to 3. Resume">#</a></h2>
+<p>Follow <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-range-requests">RFC 9110 range semantics</a>. Keep partial bytes with the final URL, a strong ETag and the expected content ID. For a retained prefix of N bytes, request <code>Range: bytes=N-</code> with <code>If-Range</code> set to the saved strong ETag. Restart when the URL changes or no strong validator exists.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>206</td>
+<td>Require a single matching Content-Range starting at N, the same strong validator, consistent total size and the exact declared byte count before appending.</td>
+</tr>
+<tr>
+<td>200</td>
+<td>Discard the partial prefix and treat the response as a fresh transfer.</td>
+</tr>
+<tr>
+<td>416</td>
+<td>Verify a possibly complete local copy or restart from zero. Never append the error body.</td>
+</tr>
+<tr>
+<td>Other or malformed</td>
+<td>Stop the transfer and try another endpoint within the retry budget.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-completion">4. Completion <a class="anchor" href="#4-completion" aria-label="Link to 4. Completion">#</a></h2>
+<p>Recompute the full blob ID or verify each path, size and digest against the authenticated tree and check its root. Never accept an ETag as the OAP digest. Expose bytes as verified only after the final check. A mismatched mirror does not invalidate other locations.</p>
+
+    <a href="#top">Back to top ↑</a>
+  </article>
+  <nav class="rail toc" aria-label="On this page"><small>On this page</small><a href="#1-endpoint">1. Endpoint</a>
+<a href="#2-fetch">2. Fetch</a>
+<a href="#3-resume">3. Resume</a>
+<a href="#4-completion">4. Completion</a></nav>
+</main><footer><span>Open Archive Protocol · v0.6 draft / v0.5 implementation</span><a href="../../../../reference.html#schemas">JSON schemas</a><a href="../../../../reference.html#vectors">Test vectors</a><a href="../../../../spec/LICENSE">Spec license</a></footer>
+</body>
+</html>

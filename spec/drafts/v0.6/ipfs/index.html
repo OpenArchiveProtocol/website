@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPFS · oap.ipfs@1.0 · OAP</title>
+<meta name="description" content="IPFS · oap.ipfs@1.0 · v0.6 proposal of the Open Archive Protocol.">
+<link rel="icon" href="../../../../mark.svg">
+<link rel="stylesheet" href="../../../../style.css">
+</head>
+<body class="docs" id="top">
+<header>
+  <a class="brand" href="../../../../index.html" aria-label="Open Archive Protocol home"><img src="../../../../mark.svg" width="36" height="36" alt="">OAP</a>
+  <nav aria-label="Main"><a href="../../../../index.html">Overview</a>
+    <a href="../../../../ecosystem.html">Ecosystem</a>
+    <a href="../../../../reference.html" aria-current="page">Specification</a>
+    <a href="../../../../start.html">Get started</a></nav>
+</header>
+<main class="reader">
+  <nav class="rail" aria-label="Documents"><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core changes</a>
+<a href="../../../../spec/drafts/v0.6/ipfs/index.html" aria-current="page">IPFS</a>
+<a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
+<a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
+<a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
+<a href="../../../../spec/profiles/distribution/blossom/index.html">Blossom</a>
+<a href="../../../../spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchors</a>
+<a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
+<a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
+  <article>
+    <div class="doc-meta"><span class="status">v0.6 proposal · oap.ipfs@1.0</span>
+      <div class="sources"><a href="../../../../spec/drafts/v0.6/ipfs.md">Raw Markdown</a>
+      <a href="../../../../spec-v0.6.zip" download>Source ZIP</a></div>
+    </div>
+    <details class="mobile-docs"><summary>All documents</summary><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core changes</a>
+<a href="../../../../spec/drafts/v0.6/ipfs/index.html" aria-current="page">IPFS</a>
+<a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
+<a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
+<a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
+<a href="../../../../spec/profiles/distribution/blossom/index.html">Blossom</a>
+<a href="../../../../spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchors</a>
+<a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
+<a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></details>
+    <details class="mobile-toc"><summary>On this page</summary><a href="#1-endpoint">1. Endpoint</a>
+<a href="#2-deterministic-export">2. Deterministic export</a>
+<a href="#3-retrieval-and-pins">3. Retrieval and pins</a>
+<a href="#4-checkpoint-transport">4. Checkpoint transport</a></details>
+    <h1 id="ipfs-distribution">IPFS distribution</h1>
+<p><strong>Profile ID:</strong> <code>oap.ipfs@1.0</code><br>
+<strong>Status:</strong> v0.6 proposal</p>
+<p>This optional binding describes a signed location endpoint for an OAP blob or tree. It also defines how to carry a checkpoint bundle.</p>
+<h2 id="1-endpoint">1. Endpoint <a class="anchor" href="#1-endpoint" aria-label="Link to 1. Endpoint">#</a></h2>
+<pre><code class="language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;transport&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ipfs&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;cid&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;bafkreibxdylm5gafdi7kplz6v34lq7ljamyvj623wm62gsowchypvydb2y&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;pinned&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+<p><code>cid</code> MUST be a canonical lowercase base32 CIDv1. Decode and validate the CID, including its multihash length. This profile requires support for SHA2-256 with raw and DAG-PB codecs. Unsupported combinations MUST be skipped. A CIDv0 source can be represented as CIDv1 with the original DAG-PB codec and multihash. Preserve the original event.</p>
+<p><code>path</code> is an optional array of literal UTF-8 components under the named root. An absent or empty path selects the root. Reject empty names, dot segments, NUL, slashes and backslashes. Percent-encode each component exactly once when constructing <code>ipfs://&lt;cid&gt;/&lt;path&gt;</code> or a configured HTTPS gateway URL under <code>/ipfs/&lt;cid&gt;/</code>.</p>
+<h2 id="2-deterministic-export">2. Deterministic export <a class="anchor" href="#2-deterministic-export" aria-label="Link to 2. Deterministic export">#</a></h2>
+<p>New reproducible UnixFS exports MUST use the <a href="https://specs.ipfs.tech/unixfs/">UnixFS unixfs-v1-2025 profile</a>, including its chunking, layout and raw leaf rules. Omit optional mode and modification time. Export a blob as the file itself and a tree as the directory contents without a wrapper directory. Preserve names byte for byte. Skip export if a node cannot be represented losslessly.</p>
+<p>An existing swarm or pin MAY use a different importer. Do not reimport it to infer its CID. Verify the reconstructed file bytes or tree against OAP regardless of packing.</p>
+<h2 id="3-retrieval-and-pins">3. Retrieval and pins <a class="anchor" href="#3-retrieval-and-pins" aria-label="Link to 3. Retrieval and pins">#</a></h2>
+<p>Native clients verify each block against its CID and follow only links reachable from the selected root. Reject unsafe path traversal and enforce traversal, block and total byte limits. When using a gateway that returns only file bytes, report only OAP verification unless the DAG was independently checked. Directory listing HTML is never a tree.</p>
+<p><code>pinned: true</code> is a signed statement by the announcer that it retains the entire selected object. Such announcements MUST have an expiry. Count distinct announcers separately and never equate a pin claim with tested replication.</p>
+<h2 id="4-checkpoint-transport">4. Checkpoint transport <a class="anchor" href="#4-checkpoint-transport" aria-label="Link to 4. Checkpoint transport">#</a></h2>
+<p>A <a href="https://ipld.io/specs/transport/car/carv1/">CARv1 archive</a> carrying one checkpoint MUST name exactly one root, matching the advertised CID for the bundle file. Require the complete reachable DAG and reject conflicting blocks. Reconstruct the original CBOR bytes before checking the bundle digest, checkpoint authority and prior state. CAR ordering and container bytes are outside OAP identity.</p>
+
+    <a href="#top">Back to top ↑</a>
+  </article>
+  <nav class="rail toc" aria-label="On this page"><small>On this page</small><a href="#1-endpoint">1. Endpoint</a>
+<a href="#2-deterministic-export">2. Deterministic export</a>
+<a href="#3-retrieval-and-pins">3. Retrieval and pins</a>
+<a href="#4-checkpoint-transport">4. Checkpoint transport</a></nav>
+</main><footer><span>Open Archive Protocol · v0.6 draft / v0.5 implementation</span><a href="../../../../reference.html#schemas">JSON schemas</a><a href="../../../../reference.html#vectors">Test vectors</a><a href="../../../../spec/LICENSE">Spec license</a></footer>
+</body>
+</html>

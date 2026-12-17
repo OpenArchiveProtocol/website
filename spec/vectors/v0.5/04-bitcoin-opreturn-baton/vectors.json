@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "expected_baton_status": "genesis_baton",
+      "expected_commitment": "2b854c18f1807e1f13e90116ae68d99a6a03d2e9551ac6a877505e70445b1c0b",
+      "name": "seq0_genesis_baton_with_slug",
+      "payload_byte_length": 68,
+      "payload_hex": "4f4150050101c1930f20a2b661dd00000000000009ec01032b854c18f1807e1f13e90116ae68d99a6a03d2e9551ac6a877505e70445b1c0b6e6f737472666163652e636f",
+      "prev_tip": null,
+      "txid": "1111111111111111111111111111111111111111111111111111111111111111",
+      "vin0_prev_txid": null,
+      "vin0_prev_vout": null
+    },
+    {
+      "expected_baton_status": "baton_verified",
+      "expected_commitment": "f4e6cd546d5bba539cea1e2bbf912dc25cc0d7e6b5e3986aaf5352fa44994a29",
+      "name": "seq1_valid_weekly_delta_baton_spend",
+      "payload_byte_length": 68,
+      "payload_hex": "4f4150050201c1930f20a2b661dd000000010000002f0103f4e6cd546d5bba539cea1e2bbf912dc25cc0d7e6b5e3986aaf5352fa44994a296e6f737472666163652e636f",
+      "prev_tip": {
+        "sequence": 0,
+        "txid": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "txid": "2222222222222222222222222222222222222222222222222222222222222222",
+      "vin0_prev_txid": "1111111111111111111111111111111111111111111111111111111111111111",
+      "vin0_prev_vout": 1
+    },
+    {
+      "expected_baton_status": "unverified_spoof",
+      "expected_commitment": "f4e6cd546d5bba539cea1e2bbf912dc25cc0d7e6b5e3986aaf5352fa44994a29",
+      "name": "seq1_copycat_spoof_rejected_without_baton",
+      "payload_byte_length": 68,
+      "payload_hex": "4f4150050201c1930f20a2b661dd000000010000002f0103f4e6cd546d5bba539cea1e2bbf912dc25cc0d7e6b5e3986aaf5352fa44994a296e6f737472666163652e636f",
+      "prev_tip": {
+        "sequence": 0,
+        "txid": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "txid": "9999999999999999999999999999999999999999999999999999999999999999",
+      "vin0_prev_txid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "vin0_prev_vout": 0
+    },
+    {
+      "expected_baton_status": "baton_reset_claim",
+      "expected_commitment": "f4e6cd546d5bba539cea1e2bbf912dc25cc0d7e6b5e3986aaf5352fa44994a29",
+      "name": "seq2_hot_wallet_rotation_baton_reset_claim",
+      "payload_byte_length": 68,
+      "payload_hex": "4f4150050201c1930f20a2b661dd000000020000000c010bf4e6cd546d5bba539cea1e2bbf912dc25cc0d7e6b5e3986aaf5352fa44994a296e6f737472666163652e636f",
+      "prev_tip": {
+        "sequence": 1,
+        "txid": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "txid": "3333333333333333333333333333333333333333333333333333333333333333",
+      "vin0_prev_txid": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "vin0_prev_vout": 0
+    }
+  ],
+  "namespace_tag_hex": "c1930f20a2b661dd",
+  "namespace_uri": "oap-ns:nostrface.co",
+  "oap_version": "0.5",
+  "profile": "oap.bitcoin-opreturn@0.5",
+  "suite": "04-bitcoin-opreturn-baton"
+}

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NostrFace · oap.nostrface@0.1 · OAP</title>
+<meta name="description" content="NostrFace · oap.nostrface@0.1 · v0.6 proposal of the Open Archive Protocol.">
+<link rel="icon" href="../../../../mark.svg">
+<link rel="stylesheet" href="../../../../style.css">
+</head>
+<body class="docs" id="top">
+<header>
+  <a class="brand" href="../../../../index.html" aria-label="Open Archive Protocol home"><img src="../../../../mark.svg" width="36" height="36" alt="">OAP</a>
+  <nav aria-label="Main"><a href="../../../../index.html">Overview</a>
+    <a href="../../../../ecosystem.html">Ecosystem</a>
+    <a href="../../../../reference.html" aria-current="page">Specification</a>
+    <a href="../../../../start.html">Get started</a></nav>
+</header>
+<main class="reader">
+  <nav class="rail" aria-label="Documents"><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core changes</a>
+<a href="../../../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
+<a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
+<a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html" aria-current="page">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
+<a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
+<a href="../../../../spec/profiles/distribution/blossom/index.html">Blossom</a>
+<a href="../../../../spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchors</a>
+<a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
+<a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
+  <article>
+    <div class="doc-meta"><span class="status">v0.6 proposal · oap.nostrface@0.1</span>
+      <div class="sources"><a href="../../../../spec/drafts/v0.6/nostrface.md">Raw Markdown</a>
+      <a href="../../../../spec-v0.6.zip" download>Source ZIP</a></div>
+    </div>
+    <details class="mobile-docs"><summary>All documents</summary><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core changes</a>
+<a href="../../../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
+<a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
+<a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html" aria-current="page">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
+<a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
+<a href="../../../../spec/profiles/distribution/blossom/index.html">Blossom</a>
+<a href="../../../../spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchors</a>
+<a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
+<a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></details>
+    <details class="mobile-toc"><summary>On this page</summary><a href="#1-compose-existing-profiles">1. Compose existing profiles</a>
+<a href="#2-import-without-republishing">2. Import without republishing</a>
+<a href="#3-run-both-indexes">3. Run both indexes</a>
+<a href="#4-cutover-criteria">4. Cutover criteria</a></details>
+    <h1 id="nostrface-onboarding-convention">NostrFace onboarding convention</h1>
+<p><strong>Profile ID:</strong> <code>oap.nostrface@0.1</code><br>
+<strong>Status:</strong> v0.6 proposal</p>
+<p>NostrFace is the first proposed ecosystem adoption. This document describes a migration plan. The existing Go bridge validates legacy events. The full rollout and explorer integration remain proposed.</p>
+<h2 id="1-compose-existing-profiles">1. Compose existing profiles <a class="anchor" href="#1-compose-existing-profiles" aria-label="Link to 1. Compose existing profiles">#</a></h2>
+<p>Use core 0.6, Nostr 1.0, AI models 0.5 and canonical BitTorrent 1.1. Enable HTTP sync 0.6, IPFS 1.0, HTTPS 1.0 and Blossom 1.0 independently where supported. Bitcoin anchoring 0.6 is optional. No application-specific rule changes the core ID algorithms.</p>
+<h2 id="2-import-without-republishing">2. Import without republishing <a class="anchor" href="#2-import-without-republishing" aria-label="Link to 2. Import without republishing">#</a></h2>
+<p>Verify the original NIP-01 event ID and Schnorr signature before mapping a kind 2003 event. Preserve the exact event, author, event ID, original infohashes, CIDs and file tags. Derive the classical witness publisher ID using the existing bridge. Keep the derived record distinguishable from a publisher-signed native OAP manifest.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th>Import result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Complete, valid file list with digests and sizes</td>
+<td>Compute the OAP tree ID from the signed metadata. Local file verification remains separate.</td>
+</tr>
+<tr>
+<td>Missing file hashes</td>
+<td>Retain the event and torrent, list missing paths and leave the content ID unresolved.</td>
+</tr>
+<tr>
+<td>Additional mirror evidence</td>
+<td>Store its provenance separately. Never attribute supplemental hashes to the original signer.</td>
+</tr>
+<tr>
+<td>Invalid signature or unsafe paths</td>
+<td>Quarantine the candidate and leave the legacy catalog intact.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-run-both-indexes">3. Run both indexes <a class="anchor" href="#3-run-both-indexes" aria-label="Link to 3. Run both indexes">#</a></h2>
+<p>Index events idempotently by event ID. Keep existing relay feeds, torrent names, infohashes and clients operational. Compare publisher mappings, logical items, file counts and retrieval results before enabling native records. Do not collapse conflicting releases based on display names. Retain a reversible mapping to the original events.</p>
+<p>A classical publisher can keep its key. A post-quantum signed checkpoint attests to the snapshot. It cannot replace the original publisher signature. Require independently authorized rotation for a stronger publisher policy.</p>
+<h2 id="4-cutover-criteria">4. Cutover criteria <a class="anchor" href="#4-cutover-criteria" aria-label="Link to 4. Cutover criteria">#</a></h2>
+<p>Replay all legacy fixtures, account for unresolved records, compare independent indexers and exercise rollback to the legacy feed. Restore a test snapshot from surviving peers without the original website or relay before enabling production anchoring. opreturn.xyz may provide discovery, but recovery MUST remain possible using an independent chain observer.</p>
+
+    <a href="#top">Back to top ↑</a>
+  </article>
+  <nav class="rail toc" aria-label="On this page"><small>On this page</small><a href="#1-compose-existing-profiles">1. Compose existing profiles</a>
+<a href="#2-import-without-republishing">2. Import without republishing</a>
+<a href="#3-run-both-indexes">3. Run both indexes</a>
+<a href="#4-cutover-criteria">4. Cutover criteria</a></nav>
+</main><footer><span>Open Archive Protocol · v0.6 draft / v0.5 implementation</span><a href="../../../../reference.html#schemas">JSON schemas</a><a href="../../../../reference.html#vectors">Test vectors</a><a href="../../../../spec/LICENSE">Spec license</a></footer>
+</body>
+</html>

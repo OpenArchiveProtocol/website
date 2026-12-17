@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital libraries · oap.library@0.5 · OAP</title>
+<meta name="description" content="Digital libraries · oap.library@0.5 · Working Draft of the Open Archive Protocol.">
+<link rel="icon" href="../../../../mark.svg">
+<link rel="stylesheet" href="../../../../style.css">
+</head>
+<body class="docs" id="top">
+<header>
+  <a class="brand" href="../../../../index.html" aria-label="Open Archive Protocol home"><img src="../../../../mark.svg" width="36" height="36" alt="">OAP</a>
+  <nav aria-label="Main"><a href="../../../../index.html">Overview</a>
+    <a href="../../../../ecosystem.html">Ecosystem</a>
+    <a href="../../../../reference.html" aria-current="page">Specification</a>
+    <a href="../../../../start.html">Get started</a></nav>
+</header>
+<main class="reader">
+  <nav class="rail" aria-label="Documents"><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core changes</a>
+<a href="../../../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
+<a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
+<a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
+<a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
+<a href="../../../../spec/profiles/distribution/blossom/index.html">Blossom</a>
+<a href="../../../../spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchors</a>
+<a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
+<a href="../../../../spec/profiles/domains/library/index.html" aria-current="page">Digital libraries</a></nav>
+  <article>
+    <div class="doc-meta"><span class="status">Working Draft · oap.library@0.5</span>
+      <div class="sources"><a href="../../../../spec/profiles/domains/library.md">Raw Markdown</a>
+      <a href="../../../../spec.zip" download>Source ZIP</a></div>
+    </div>
+    <details class="mobile-docs"><summary>All documents</summary><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core changes</a>
+<a href="../../../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
+<a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
+<a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
+<a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
+<a href="../../../../spec/profiles/distribution/blossom/index.html">Blossom</a>
+<a href="../../../../spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchors</a>
+<a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
+<a href="../../../../spec/profiles/domains/library/index.html" aria-current="page">Digital libraries</a></details>
+    <details class="mobile-toc"><summary>On this page</summary><a href="#1-scope">1. Scope</a>
+<a href="#2-single-file-blob-vs-multi-file-tree-packaging">2. Single-File blob vs. Multi-File tree Packaging</a>
+<a href="#3-standard-bibliographic-metadata-external-ids">3. Standard Bibliographic metadata.external_ids</a>
+<a href="#4-bibliographic-lineage-relations">4. Bibliographic Lineage relations</a>
+<a href="#5-cover-thumbnails-metadata-previews">5. Cover Thumbnails (metadata.previews)</a>
+<a href="#6-metadata-extensions-org-openarchive-biblio-schema">6. metadata.extensions[&quot;org.openarchive.biblio&quot;] Schema</a></details>
+    <h1 id="oap-domain-profile-books-periodicals-papers-digital-libraries">OAP Domain Profile: Books, Periodicals, Papers &amp; Digital Libraries</h1>
+<p><strong>Profile ID:</strong> <code>oap.library@0.5</code><br>
+<strong>Requires:</strong> <code>oap.core@0.5</code><br>
+<strong>Recommended Companion Profiles:</strong> <code>oap.http-sync@0.5</code>, <code>oap.blossom@1.0</code>, <code>oap.bt-canonical@1.1</code><br>
+<strong>Catalog Domain Byte (<code>oap.bitcoin-opreturn@0.5</code>):</strong> <code>0x02</code> (<code>library</code>) or <code>0x03</code> (<code>research</code>)<br>
+<strong>Status:</strong> Working Draft<br>
+<strong>Date:</strong> <code>2026-12-17</code><br>
+<strong>Author:</strong> <code>@xbtoshi</code></p>
+<hr>
+<h2 id="1-scope">1. Scope <a class="anchor" href="#1-scope" aria-label="Link to 1. Scope">#</a></h2>
+<p>This domain profile standardizes bibliographic identifiers (<code>metadata.external_ids</code>), edition/translation/series <code>relations</code>, single-file (<code>oap:blob</code>) vs. multi-format preservation pack (<code>oap:tree</code>) conventions, cover <code>previews</code>, and MARC21 / BibTeX / EPUB OPF metadata mappings under <code>metadata.extensions[&quot;org.openarchive.biblio&quot;]</code>.</p>
+<p>An institutional or community library can run a complete, standards-compliant federated catalog using only <code>oap.core@0.5</code> + <code>oap.http-sync@0.5</code> + <code>oap.library@0.5</code> over standard HTTPS.</p>
+<hr>
+<h2 id="2-single-file-blob-vs-multi-file-tree-packaging">2. Single-File <code>blob</code> vs. Multi-File <code>tree</code> Packaging <a class="anchor" href="#2-single-file-blob-vs-multi-file-tree-packaging" aria-label="Link to 2. Single-File blob vs. Multi-File tree Packaging">#</a></h2>
+<ol>
+<li><strong>Single-File Publications (<code>content.kind == &quot;blob&quot;</code>, RECOMMENDED Default for Standalone Works):</strong>
+<ul>
+<li>Individual <code>.epub</code>, <code>.pdf</code>, <code>.djvu</code>, <code>.cbz</code>, or single-file <code>.m4b</code> audiobooks SHOULD be published as <code>oap:blob:&lt;alg&gt;:&lt;hex&gt;</code> (<code>blake3</code> or <code>sha256</code> for zero-download parity with existing open library SHA-256 catalogs and Blossom servers).</li>
+</ul>
+</li>
+<li><strong>Multi-File Preservation Packs, Periodical Volumes &amp; Audiobooks (<code>content.kind == &quot;tree&quot;</code>):</strong>
+<ul>
+<li>Multi-chapter <code>.flac</code>/<code>.mp3</code> audiobooks, full annual journal volumes, LaTeX + dataset research bundles, or multi-format preservation folders (<code>epub/</code>, <code>pdf/</code>, <code>ocr-abbyy/</code>, <code>marc.xml</code>) use <code>oap:tree:&lt;alg&gt;:&lt;hex&gt;</code>.</li>
+<li>Multi-format preservation trees SHOULD expose format <code>slices</code> (e.g., <code>&quot;slice_id&quot;: &quot;epub&quot;</code>, <code>&quot;slice_id&quot;: &quot;pdf&quot;</code>) so readers can fetch a single <code>3 MiB</code> EPUB without pulling a <code>400 MiB</code> archival TIFF/PDF scan folder.</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="3-standard-bibliographic-metadata-external-ids">3. Standard Bibliographic <code>metadata.external_ids</code> <a class="anchor" href="#3-standard-bibliographic-metadata-external-ids" aria-label="Link to 3. Standard Bibliographic metadata.external_ids">#</a></h2>
+<p>When known, manifests populate normalized identifiers inside <code>metadata.external_ids</code>:</p>
+<pre><code class="language-json"><span class="hljs-attr">&quot;external_ids&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;isbn_13&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;9780262046305&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;isbn_10&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;026204630X&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;doi&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;10.1000/xyz123&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;issn&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;0028-0836&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;arxiv&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2401.12345v2&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;oclc&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1245678901&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;lccn&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2021012345&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;wikidata&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Q123456&quot;</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+<ul>
+<li>ISBN-13 / ISBN-10 values MUST strip hyphens and spaces (<code>9780262046305</code>), preserving uppercase <code>X</code> check digits on ISBN-10 and ISSN.</li>
+<li>DOIs MUST be stored in lowercase prefix/suffix form without URL scheme prefixes (<code>10.xxxx/...</code>).</li>
+</ul>
+<hr>
+<h2 id="4-bibliographic-lineage-relations">4. Bibliographic Lineage <code>relations</code> <a class="anchor" href="#4-bibliographic-lineage-relations" aria-label="Link to 4. Bibliographic Lineage relations">#</a></h2>
+<p><code>oap.library@0.5</code> standardizes three primary bibliographic <code>rel</code> verbs (alongside core <code>&quot;part_of_collection&quot;</code> and <code>&quot;derived_from&quot;</code>):</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left"><code>rel</code> Verb</th>
+<th style="text-align:left">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>&quot;edition_of&quot;</code></td>
+<td style="text-align:left">Links a revised edition (e.g., 3rd Edition to 2nd Edition) OR links an alternative format manifestation (e.g., a newly typeset EPUB manifest to an archival PDF scan manifest of the same edition).</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>&quot;translation_of&quot;</code></td>
+<td style="text-align:left">Links a translated work to the <code>oap-manifest:...</code> or <code>oap-item:lib:...</code> of the source-language edition.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>&quot;part_of_collection&quot;</code></td>
+<td style="text-align:left">Links a book volume to a multi-volume series, a journal article/issue to a periodical title, or an item to a curated institutional collection manifest.</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="5-cover-thumbnails-metadata-previews">5. Cover Thumbnails (<code>metadata.previews</code>) <a class="anchor" href="#5-cover-thumbnails-metadata-previews" aria-label="Link to 5. Cover Thumbnails (metadata.previews)">#</a></h2>
+<p>Library catalogs SHOULD include a <code>&quot;role&quot;: &quot;cover&quot;</code> entry in <code>metadata.previews</code> (<code>oap.core@0.5</code> Section 6.2) containing:</p>
+<ul>
+<li><code>&quot;inline_blurhash&quot;</code> (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">\le 64</annotation></semantics></math></span> ASCII chars) for immediate zero-latency shelf rendering; and</li>
+<li><code>&quot;blob_id&quot;: &quot;oap:blob:sha256:&lt;64-char-hex&gt;&quot;</code> (or <code>&quot;tree_path&quot;: &quot;cover.webp&quot;</code> for <code>tree</code> releases) referencing an external cover image (<code>image/webp</code> or <code>image/jpeg</code>, recommended width <code>400–800 px</code>). Raw Base64 image data MUST NOT be inlined in the manifest.</li>
+</ul>
+<hr>
+<h2 id="6-metadata-extensions-org-openarchive-biblio-schema">6. <code>metadata.extensions[&quot;org.openarchive.biblio&quot;]</code> Schema <a class="anchor" href="#6-metadata-extensions-org-openarchive-biblio-schema" aria-label="Link to 6. metadata.extensions[&quot;org.openarchive.biblio&quot;] Schema">#</a></h2>
+<pre><code class="language-json"><span class="hljs-attr">&quot;extensions&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;org.openarchive.biblio&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;work_type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;monograph&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;subtitle&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Foundations and Distributed Systems&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;contributors&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Lamport, Leslie&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;author&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;orcid&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;0000-0000-0000-0000&quot;</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;publisher_imprint&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;MIT Press&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;publication_year&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2024</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;publication_date&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2024-09-15&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;edition_statement&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2nd Revised Edition&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;languages&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;en&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;original_language&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;en&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;series_name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Distributed Computing Series&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;series_position&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;4&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;volume&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;issue&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;page_count&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">512</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;format&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;epub&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;file_extension&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;epub&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;subjects_bisac&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;COM020000&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;subjects_lcc&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;QA76.9.D5&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;bibtex_type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;book&quot;</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+<ul>
+<li><strong><code>work_type</code>:</strong> <code>&quot;monograph&quot;</code> | <code>&quot;edited_volume&quot;</code> | <code>&quot;periodical_issue&quot;</code> | <code>&quot;journal_article&quot;</code> | <code>&quot;preprint&quot;</code> | <code>&quot;thesis&quot;</code> | <code>&quot;manual&quot;</code> | <code>&quot;audiobook&quot;</code> | <code>&quot;comic&quot;</code>.</li>
+<li><strong><code>contributors[].role</code>:</strong> MARC relator lowercase tokens (<code>&quot;author&quot;</code>, <code>&quot;editor&quot;</code>, <code>&quot;translator&quot;</code>, <code>&quot;narrator&quot;</code>, <code>&quot;illustrator&quot;</code>).</li>
+<li><strong><code>languages</code>:</strong> BCP-47 language tags (<code>&quot;en&quot;</code>, <code>&quot;ja&quot;</code>, <code>&quot;zh-Hans&quot;</code>, <code>&quot;de&quot;</code>).</li>
+<li><strong>Crosswalk Compatibility:</strong> Maps losslessly to/from EPUB 3.3 Package Document (<code>OPF</code> Dublin Core <code>dc:title</code>, <code>dc:creator</code>, <code>dc:identifier</code>, <code>dc:language</code>), BibTeX / CSL-JSON, and MARC21 (<code>020</code> ISBN, <code>022</code> ISSN, <code>100</code>/<code>700</code> contributors, <code>245</code> title, <code>250</code> edition, <code>264</code> publication, <code>300</code> physical extent).</li>
+</ul>
+
+    <a href="#top">Back to top ↑</a>
+  </article>
+  <nav class="rail toc" aria-label="On this page"><small>On this page</small><a href="#1-scope">1. Scope</a>
+<a href="#2-single-file-blob-vs-multi-file-tree-packaging">2. Single-File blob vs. Multi-File tree Packaging</a>
+<a href="#3-standard-bibliographic-metadata-external-ids">3. Standard Bibliographic metadata.external_ids</a>
+<a href="#4-bibliographic-lineage-relations">4. Bibliographic Lineage relations</a>
+<a href="#5-cover-thumbnails-metadata-previews">5. Cover Thumbnails (metadata.previews)</a>
+<a href="#6-metadata-extensions-org-openarchive-biblio-schema">6. metadata.extensions[&quot;org.openarchive.biblio&quot;] Schema</a></nav>
+</main><footer><span>Open Archive Protocol · v0.6 draft / v0.5 implementation</span><a href="../../../../reference.html#schemas">JSON schemas</a><a href="../../../../reference.html#vectors">Test vectors</a><a href="../../../../spec/LICENSE">Spec license</a></footer>
+</body>
+</html>

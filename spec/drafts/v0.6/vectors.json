@@ -1,0 +1,71 @@
+{
+  "target": "oap:blob:sha256:371e16ce98051a3ea7af3eaef8b87d69033154fb5bb33da349d611f0fae061d6",
+  "mirrors": [
+    {
+      "transport": "https",
+      "bytes_hex": "617263686976650a",
+      "match": true,
+      "url": "https://mirror.example/archive.txt"
+    },
+    {
+      "transport": "https",
+      "bytes_hex": "61726368697665",
+      "match": false,
+      "url": "https://mirror.example/archive.txt"
+    },
+    {
+      "transport": "ipfs",
+      "bytes_hex": "617263686976650a",
+      "match": true,
+      "cid": "bafkreibxdylm5gafdi7kplz6v34lq7ljamyvj623wm62gsowchypvydb2y"
+    },
+    {
+      "transport": "ipfs",
+      "bytes_hex": "61726368697665",
+      "match": false,
+      "cid": "bafkreiaowprwx6ze3tm3whi35tqvgeqwwwkttkh54f7oqarev4dfhsjkum"
+    }
+  ],
+  "envelopes": [
+    {
+      "name": "full",
+      "hex": "4f4150060101c1930f20a2b661dd00000000000009ec01032b854c18f1807e1f13e90116ae68d99a6a03d2e9551ac6a877505e70445b1c0b42544948000102030405060708090a0b0c0d0e0f10111213",
+      "expected": "000102030405060708090a0b0c0d0e0f10111213"
+    },
+    {
+      "name": "short",
+      "hex": "4f4150060101c1930f20a2b661dd00000000000009ec01032b854c18f1807e1f13e90116ae68d99a6a03d2e9551ac6a877505e70445b1c0b42544948000102030405060708090a0b0c0d0e0f101112",
+      "expected": "reject"
+    },
+    {
+      "name": "long",
+      "hex": "4f4150060101c1930f20a2b661dd00000000000009ec01032b854c18f1807e1f13e90116ae68d99a6a03d2e9551ac6a877505e70445b1c0b42544948000102030405060708090a0b0c0d0e0f1011121330",
+      "expected": "reject"
+    },
+    {
+      "name": "unknown tag",
+      "hex": "4f4150060101c1930f20a2b661dd00000000000009ec01032b854c18f1807e1f13e90116ae68d99a6a03d2e9551ac6a877505e70445b1c0b49504653000102030405060708090a0b0c0d0e0f10111213",
+      "expected": "reject"
+    },
+    {
+      "name": "wrong decoder",
+      "hex": "4f4150050101c1930f20a2b661dd00000000000009ec01032b854c18f1807e1f13e90116ae68d99a6a03d2e9551ac6a877505e70445b1c0b42544948000102030405060708090a0b0c0d0e0f10111213",
+      "expected": "reject"
+    },
+    {
+      "name": "missing locator",
+      "hex": "4f4150060101c1930f20a2b661dd00000000000009ec01012b854c18f1807e1f13e90116ae68d99a6a03d2e9551ac6a877505e70445b1c0b",
+      "expected": "reject"
+    },
+    {
+      "name": "rotation",
+      "hex": "4f4150060401c1930f20a2b661dd00000000000009ec01012b854c18f1807e1f13e90116ae68d99a6a03d2e9551ac6a877505e70445b1c0b",
+      "expected": "no_locator"
+    },
+    {
+      "name": "unexpected tail",
+      "hex": "4f4150060401c1930f20a2b661dd00000000000009ec01012b854c18f1807e1f13e90116ae68d99a6a03d2e9551ac6a877505e70445b1c0b42544948000102030405060708090a0b0c0d0e0f10111213",
+      "expected": "reject"
+    }
+  ]
+}

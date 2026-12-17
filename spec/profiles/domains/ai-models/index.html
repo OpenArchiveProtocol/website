@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI models · oap.ai-models@0.5 · OAP</title>
+<meta name="description" content="AI models · oap.ai-models@0.5 · Working Draft of the Open Archive Protocol.">
+<link rel="icon" href="../../../../mark.svg">
+<link rel="stylesheet" href="../../../../style.css">
+</head>
+<body class="docs" id="top">
+<header>
+  <a class="brand" href="../../../../index.html" aria-label="Open Archive Protocol home"><img src="../../../../mark.svg" width="36" height="36" alt="">OAP</a>
+  <nav aria-label="Main"><a href="../../../../index.html">Overview</a>
+    <a href="../../../../ecosystem.html">Ecosystem</a>
+    <a href="../../../../reference.html" aria-current="page">Specification</a>
+    <a href="../../../../start.html">Get started</a></nav>
+</header>
+<main class="reader">
+  <nav class="rail" aria-label="Documents"><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core changes</a>
+<a href="../../../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
+<a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
+<a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
+<a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
+<a href="../../../../spec/profiles/distribution/blossom/index.html">Blossom</a>
+<a href="../../../../spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchors</a>
+<a href="../../../../spec/profiles/domains/ai-models/index.html" aria-current="page">AI models</a>
+<a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
+  <article>
+    <div class="doc-meta"><span class="status">Working Draft · oap.ai-models@0.5</span>
+      <div class="sources"><a href="../../../../spec/profiles/domains/ai-models.md">Raw Markdown</a>
+      <a href="../../../../spec.zip" download>Source ZIP</a></div>
+    </div>
+    <details class="mobile-docs"><summary>All documents</summary><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core changes</a>
+<a href="../../../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
+<a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
+<a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
+<a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
+<a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
+<a href="../../../../spec/profiles/distribution/blossom/index.html">Blossom</a>
+<a href="../../../../spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchors</a>
+<a href="../../../../spec/profiles/domains/ai-models/index.html" aria-current="page">AI models</a>
+<a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></details>
+    <details class="mobile-toc"><summary>On this page</summary><a href="#1-scope">1. Scope</a>
+<a href="#2-upstream-repository-provenance-convention">2. Upstream Repository provenance Convention</a>
+<a href="#3-typed-ai-lineage-relations">3. Typed AI Lineage relations</a>
+<a href="#4-named-sub-tree-slices-for-partial-quantization-pulls">4. Named Sub-Tree slices for Partial Quantization Pulls</a>
+<a href="#5-metadata-extensions-org-openarchive-ai-schema">5. metadata.extensions[&quot;org.openarchive.ai&quot;] Schema</a></details>
+    <h1 id="oap-domain-profile-ai-models-weights-adapters-datasets">OAP Domain Profile: AI Models, Weights, Adapters &amp; Datasets</h1>
+<p><strong>Profile ID:</strong> <code>oap.ai-models@0.5</code><br>
+<strong>Requires:</strong> <code>oap.core@0.5</code><br>
+<strong>Recommended Companion Profiles:</strong> <code>oap.bt-canonical@1.1</code>, <code>oap.nostr@1.0</code>, <code>oap.blossom@1.0</code><br>
+<strong>Catalog Domain Byte (<code>oap.bitcoin-opreturn@0.5</code>):</strong> <code>0x01</code> (<code>ai_models</code>)<br>
+<strong>Status:</strong> Working Draft<br>
+<strong>Date:</strong> <code>2026-12-17</code><br>
+<strong>Author:</strong> <code>@xbtoshi</code></p>
+<hr>
+<h2 id="1-scope">1. Scope <a class="anchor" href="#1-scope" aria-label="Link to 1. Scope">#</a></h2>
+<p>This domain profile standardizes metadata extensions (<code>org.openarchive.ai</code>), upstream Git/Hugging Face commit provenance, multi-quantization <code>slices</code>, model/dataset lineage <code>relations</code>, and pre-download unsafe-deserialization warnings for AI model repositories, LoRA/QLoRA adapters, and training/evaluation datasets.</p>
+<p>Per <code>oap.core@0.5</code> Guardrail #3, generic OAP indexers that do not load <code>oap.ai-models@0.5</code> still validate and store AI model manifests without error.</p>
+<hr>
+<h2 id="2-upstream-repository-provenance-convention">2. Upstream Repository <code>provenance</code> Convention <a class="anchor" href="#2-upstream-repository-provenance-convention" aria-label="Link to 2. Upstream Repository provenance Convention">#</a></h2>
+<p>When archiving or witnessing an upstream Git/Git-LFS model or dataset repository (e.g., from Hugging Face, GitHub, or Gitea) at an exact immutable commit hash, manifests populate top-level <code>provenance</code>:</p>
+<pre><code class="language-json"><span class="hljs-attr">&quot;provenance&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;upstream_source&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;huggingface&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;upstream_owner&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;meta-llama&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;upstream_repo&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Llama-3.3-70B-Instruct&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;upstream_revision&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;6f6073b423013f6a7d4d9f39144961bfbfbc386b&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;canonical_root_name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;meta-llama--Llama-3.3-70B-Instruct@6f6073b42301&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;witnessed_at&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1797500000</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+<ul>
+<li><strong><code>canonical_root_name</code>:</strong> <code>&lt;upstream_owner&gt;--&lt;upstream_repo&gt;@&lt;first-12-lowercase-hex-chars-of-revision&gt;</code>. When paired with <code>oap.bt-canonical@1.1</code>, this string serves directly as deterministic <code>info.name</code> in the hybrid BitTorrent v1+v2 swarm.</li>
+<li><strong><code>logical_item_id</code> Convention:</strong> <code>oap-item:ai:&lt;owner&gt;/&lt;repo&gt;</code> (tracking revisions across <code>publish</code> / <code>new_version</code> lifecycle events).</li>
+</ul>
+<hr>
+<h2 id="3-typed-ai-lineage-relations">3. Typed AI Lineage <code>relations</code> <a class="anchor" href="#3-typed-ai-lineage-relations" aria-label="Link to 3. Typed AI Lineage relations">#</a></h2>
+<p><code>oap.ai-models@0.5</code> defines six standardized <code>rel</code> verbs for <code>manifest.relations</code> (<code>target_id</code> SHOULD reference an <code>oap:tree:...</code>, <code>oap-manifest:...</code>, or <code>oap-item:ai:...</code>):</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left"><code>rel</code> Verb</th>
+<th style="text-align:left">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>&quot;quantization_of&quot;</code></td>
+<td style="text-align:left">Post-training quantized weights (GGUF, EXL2, AWQ, GPTQ, FP8) derived from target base/instruct weights.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>&quot;fine_tune_of&quot;</code></td>
+<td style="text-align:left">Full-parameter or merged fine-tune trained starting from target model checkpoint.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>&quot;adapter_for&quot;</code></td>
+<td style="text-align:left">Unmerged parameter-efficient adapter (LoRA, QLoRA, DoRA, ControlNet) requiring target base model at runtime.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>&quot;variant_of&quot;</code></td>
+<td style="text-align:left">Format conversion (e.g., PyTorch <code>.bin</code> converted to <code>.safetensors</code>), MoE merge, or pruned variant of target model.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>&quot;subset_of&quot;</code></td>
+<td style="text-align:left">Filtered, deduplicated, or shard-sampled subset of target parent dataset.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>&quot;derived_from&quot;</code></td>
+<td style="text-align:left">General lineage edge (synthetic distillation, merged multi-parent Soup/SLERP checkpoint).</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="4-named-sub-tree-slices-for-partial-quantization-pulls">4. Named Sub-Tree <code>slices</code> for Partial Quantization Pulls <a class="anchor" href="#4-named-sub-tree-slices-for-partial-quantization-pulls" aria-label="Link to 4. Named Sub-Tree slices for Partial Quantization Pulls">#</a></h2>
+<p>Multi-quantization repositories frequently bundle <code>200+ GiB</code> of distinct GGUF/EXL2 folders under one repository tree while most end users only need one quantization tier (e.g., <code>Q4_K_M</code>) plus tokenizer/config files.</p>
+<p>Producers SHOULD declare <code>content.slices</code> matching each self-contained runnable quantization subset:</p>
+<pre><code class="language-json"><span class="hljs-attr">&quot;slices&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+  <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;slice_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Q4_K_M&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;description&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;4-bit K-quant medium GGUF + tokenizer &amp; config&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;include_paths&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-string">&quot;README.md&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-string">&quot;config.json&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-string">&quot;tokenizer.json&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-string">&quot;tokenizer_config.json&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-string">&quot;Q4_K_M/&quot;</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;file_count&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">6</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;slice_size&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">42519820160</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">]</span>
+</code></pre>
+<p>Clients verify downloaded slice files directly against the manifest's <code>FileTree</code> entries (<code>inline</code> or detached <code>oap-treeobj</code>), and partial seeders advertise <code>[&quot;s_oap&quot;, &quot;Q4_K_M&quot;]</code> / <code>&quot;available_slices&quot;: [&quot;Q4_K_M&quot;]</code> in their <code>location</code> announcements.</p>
+<hr>
+<h2 id="5-metadata-extensions-org-openarchive-ai-schema">5. <code>metadata.extensions[&quot;org.openarchive.ai&quot;]</code> Schema <a class="anchor" href="#5-metadata-extensions-org-openarchive-ai-schema" aria-label="Link to 5. metadata.extensions[&quot;org.openarchive.ai&quot;] Schema">#</a></h2>
+<p><em>(Per <code>oap.core@0.5</code> Section 7.1, all numeric fields use exact integers or strings—never JSON floats—so JCS canonicalization remains strictly integer-only across languages.)</em></p>
+<pre><code class="language-json"><span class="hljs-attr">&quot;extensions&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;org.openarchive.ai&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;artifact_kind&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;model&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;task&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;text-generation&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;modalities&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;text&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;architecture&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;LlamaForCausalLM&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;parameter_count&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">70553706496</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;context_length&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">131072</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;tensor_formats&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;safetensors&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;quantization&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;BF16&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;code_execution_risk&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;none&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;unsafe_files&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span>
+</code></pre>
+<ul>
+<li><strong><code>artifact_kind</code>:</strong> <code>&quot;model&quot;</code> | <code>&quot;adapter&quot;</code> | <code>&quot;dataset&quot;</code> | <code>&quot;space_bundle&quot;</code>.</li>
+<li><strong><code>tensor_formats</code>:</strong> Subset of <code>[&quot;safetensors&quot;, &quot;gguf&quot;, &quot;exl2&quot;, &quot;onnx&quot;, &quot;mlx&quot;, &quot;pytorch_pickle&quot;, &quot;parquet&quot;, &quot;jsonl&quot;, &quot;webdataset&quot;]</code>.</li>
+<li><strong>Mandatory Code-Execution Safety Labelling (<code>code_execution_risk</code>):</strong>
+<ul>
+<li><code>&quot;none&quot;</code> — Pure data/tensor formats (<code>safetensors</code>, <code>gguf</code>, <code>parquet</code>, <code>jsonl</code>) with no custom Python loader scripts.</li>
+<li><code>&quot;custom_code_present&quot;</code> — Repository includes <code>.py</code> modeling/configuration files (<code>trust_remote_code</code> scripts).</li>
+<li><code>&quot;pickle_deserialization&quot;</code> — Repository includes <code>.pkl</code>, <code>.pickle</code>, <code>.pt</code>, or <code>.bin</code> PyTorch pickle weights capable of arbitrary code execution on load; those relative paths MUST be listed in <code>&quot;unsafe_files&quot;</code> (and in <code>content.preview_entries</code> when <code>tree_mode == &quot;detached&quot;</code>).</li>
+</ul>
+</li>
+</ul>
+
+    <a href="#top">Back to top ↑</a>
+  </article>
+  <nav class="rail toc" aria-label="On this page"><small>On this page</small><a href="#1-scope">1. Scope</a>
+<a href="#2-upstream-repository-provenance-convention">2. Upstream Repository provenance Convention</a>
+<a href="#3-typed-ai-lineage-relations">3. Typed AI Lineage relations</a>
+<a href="#4-named-sub-tree-slices-for-partial-quantization-pulls">4. Named Sub-Tree slices for Partial Quantization Pulls</a>
+<a href="#5-metadata-extensions-org-openarchive-ai-schema">5. metadata.extensions[&quot;org.openarchive.ai&quot;] Schema</a></nav>
+</main><footer><span>Open Archive Protocol · v0.6 draft / v0.5 implementation</span><a href="../../../../reference.html#schemas">JSON schemas</a><a href="../../../../reference.html#vectors">Test vectors</a><a href="../../../../spec/LICENSE">Spec license</a></footer>
+</body>
+</html>

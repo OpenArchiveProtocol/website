@@ -1,0 +1,511 @@
+{
+  "cases": [
+    {
+      "event": {
+        "id": "ea20f65989b9298230e2a25eab7dae0ad7a25860f4dd05d8a9d50c7c8d58128a",
+        "pubkey": "abab7fb1838a7aa61cedb1398107651aba219b79c5835eb0c70b58a676d46742",
+        "created_at": 1797489269,
+        "kind": 2003,
+        "tags": [
+          [
+            "title",
+            "Overwatch-Juno-TTC-Model"
+          ],
+          [
+            "t",
+            "Overwatch-Juno-TTC-Model"
+          ],
+          [
+            "d",
+            "D0ubleC/Overwatch-Juno-TTC-Model"
+          ],
+          [
+            "x",
+            "aa90dfa9c48381412c9e6ae04f2af5f52f497896"
+          ],
+          [
+            "i",
+            "btmh:1220763668aea3e31141d32af2e9e98835d197f1e68dfb4821e70396bf0cd69f71d0"
+          ],
+          [
+            "type",
+            "model"
+          ],
+          [
+            "revision",
+            "2ce225d66929cf8ca6494a71b53583fde7dbf132"
+          ],
+          [
+            "upstream",
+            "https://huggingface.co/D0ubleC/Overwatch-Juno-TTC-Model"
+          ],
+          [
+            "format",
+            "ckpt"
+          ],
+          [
+            "format",
+            "pytorch"
+          ],
+          [
+            "size",
+            "635953600"
+          ],
+          [
+            "tracker",
+            "udp://tracker.pirateface.co:6969/announce"
+          ],
+          [
+            "tracker",
+            "http://tracker.pirateface.co:6969/announce"
+          ],
+          [
+            "license",
+            "mit"
+          ],
+          [
+            "file",
+            ".gitattributes",
+            "1519"
+          ],
+          [
+            "sha256",
+            ".gitattributes",
+            "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361"
+          ],
+          [
+            "file",
+            "Juno-e10.ckpt",
+            "155312502"
+          ],
+          [
+            "sha256",
+            "Juno-e10.ckpt",
+            "7e78c58ab2261e15f79101c4607cc8d1bcdbdae006010659eeff2f40d0770bfa"
+          ],
+          [
+            "file",
+            "Juno-e15.ckpt",
+            "155312205"
+          ],
+          [
+            "sha256",
+            "Juno-e15.ckpt",
+            "baac81448a4edf198eaf31665f59ef08242187ac451ff3ab9603a6c6c851455d"
+          ],
+          [
+            "file",
+            "Juno-e5.ckpt",
+            "155312502"
+          ],
+          [
+            "sha256",
+            "Juno-e5.ckpt",
+            "ffb394d458ad4d173b4514253e35bf11acde2537b04a123fdd2531f7740e57ae"
+          ],
+          [
+            "file",
+            "Juno_e4_s188.pth",
+            "85007424"
+          ],
+          [
+            "sha256",
+            "Juno_e4_s188.pth",
+            "914dd8887e5977685d62abffd18b2025137efa5474006365cec0f8da9a7e1b17"
+          ],
+          [
+            "file",
+            "Juno_e8_s376.pth",
+            "85007424"
+          ],
+          [
+            "sha256",
+            "Juno_e8_s376.pth",
+            "1ca867dbed68dbb51eab6f1b1f807ca020f0c20f6c0af48edc3543867180182d"
+          ],
+          [
+            "file",
+            "README.md",
+            "24"
+          ],
+          [
+            "sha256",
+            "README.md",
+            "d8d7a46d41a1a37fe4f0a5f637bf55c649310185329127d8a2204632e480be17"
+          ],
+          [
+            "webseed",
+            "https://huggingface.co/D0ubleC/Overwatch-Juno-TTC-Model/resolve/2ce225d66929cf8ca6494a71b53583fde7dbf132/",
+            "flat"
+          ],
+          [
+            "category",
+            "pirateface"
+          ],
+          [
+            "seeders",
+            "0"
+          ],
+          [
+            "leechers",
+            "10"
+          ]
+        ],
+        "content": "Imported from PirateFace torrent index. Upstream revision: 2ce225d66929cf8ca6494a71b53583fde7dbf132.",
+        "sig": "89adbbd0919a8dd05059bf1230056dacceb4d9d749c93d07d0325cd954648fbe2285a6b333bf35172fe8b50362242fc2f3da298c0797cf571244858bbcc8441c"
+      },
+      "expected_btih": "aa90dfa9c48381412c9e6ae04f2af5f52f497896",
+      "expected_canonical_root": "D0ubleC--Overwatch-Juno-TTC-Model@2ce225d66929",
+      "expected_logical_item_id": "oap-item:ai:D0ubleC/Overwatch-Juno-TTC-Model",
+      "expected_missing_sha256": null,
+      "expected_oap_content_id": "oap:tree:sha256:8942dec1e93bdb288e80286ebfb096ae2357a93704dce189433137f58ae64db3",
+      "expected_publisher_id": "oap-pub:blake3:b051f78448a6b93d10a00e2c45f55ee3b34a31f398c62c4bd1c416fa33fd942a",
+      "source_relay": "wss://relay.nostrface.co"
+    },
+    {
+      "event": {
+        "id": "f5aad2961098fadc46eb33fb0ccb915a48e4f38549d8f8275cba9c887eea7e5d",
+        "pubkey": "abab7fb1838a7aa61cedb1398107651aba219b79c5835eb0c70b58a676d46742",
+        "created_at": 1797489269,
+        "kind": 2003,
+        "tags": [
+          [
+            "title",
+            "LFM2.5-1.2B-Thinking-Abliterated"
+          ],
+          [
+            "t",
+            "LFM2.5-1.2B-Thinking-Abliterated"
+          ],
+          [
+            "d",
+            "PinoCookie/LFM2.5-1.2B-Thinking-Abliterated"
+          ],
+          [
+            "x",
+            "41d9445a563863cb54a077b748ba356ea899b05a"
+          ],
+          [
+            "type",
+            "model"
+          ],
+          [
+            "revision",
+            "1cdb10c7286e7359e3274fadbe7b59639c61c60c"
+          ],
+          [
+            "upstream",
+            "https://huggingface.co/PinoCookie/LFM2.5-1.2B-Thinking-Abliterated"
+          ],
+          [
+            "format",
+            "safetensors"
+          ],
+          [
+            "size",
+            "2345451603"
+          ],
+          [
+            "tracker",
+            "udp://tracker.pirateface.co:6969/announce"
+          ],
+          [
+            "tracker",
+            "http://tracker.pirateface.co:6969/announce"
+          ],
+          [
+            "license",
+            "apache-2.0"
+          ],
+          [
+            "architecture",
+            "lfm"
+          ],
+          [
+            "params",
+            "1.2B"
+          ],
+          [
+            "file",
+            "model-00001-of-00002.safetensors",
+            "1984142232"
+          ],
+          [
+            "sha256",
+            "model-00001-of-00002.safetensors",
+            "de91f988870e630cfcd82b7ade773c7b598ebb78b1de3a0add2ceb4e3efa231b"
+          ],
+          [
+            "file",
+            "model-00002-of-00002.safetensors",
+            "356555688"
+          ],
+          [
+            "sha256",
+            "model-00002-of-00002.safetensors",
+            "700e5f4230577797340ed063624d5e248e92249ae117c3b9d9307d366408f74e"
+          ],
+          [
+            "file",
+            "tokenizer.json",
+            "4733487"
+          ],
+          [
+            "sha256",
+            "tokenizer.json",
+            "c4f0e5aca46ca6ec426c689f8eaf95dcf1a9345296981e025ad720e965751d70"
+          ],
+          [
+            "file",
+            "model.safetensors.index.json",
+            "11988"
+          ],
+          [
+            "sha256",
+            "model.safetensors.index.json",
+            "ff92468f97bc6eb932727e482d2f0e9456138a51fca27a7be18ea3a428b6bcd8"
+          ],
+          [
+            "file",
+            "README.md",
+            "2967"
+          ],
+          [
+            "sha256",
+            "README.md",
+            "205fc19106c6db86f8d25b175e20073f0461e0ec5c4ac46de955fb8106d51c2b"
+          ],
+          [
+            "file",
+            "chat_template.jinja",
+            "1783"
+          ],
+          [
+            "sha256",
+            "chat_template.jinja",
+            "f05bf4b967dc993bdc7a2fe6e43759ee218eb0eb340d68b063e1c4f8ad148176"
+          ],
+          [
+            "file",
+            ".gitattributes",
+            "1519"
+          ],
+          [
+            "file",
+            "config.json",
+            "1288"
+          ],
+          [
+            "sha256",
+            "config.json",
+            "c6879c5c5329833e6379365e36b2858bccf666be09611b7fff2f9e87ba179406"
+          ],
+          [
+            "file",
+            "tokenizer_config.json",
+            "519"
+          ],
+          [
+            "sha256",
+            "tokenizer_config.json",
+            "8c84d1863ec834d490b8b9e50dfbca76c8908ab853cc03c67d83f753eff69f05"
+          ],
+          [
+            "file",
+            "generation_config.json",
+            "132"
+          ],
+          [
+            "sha256",
+            "generation_config.json",
+            "03e760d58694c69c9882cc758d90320c8541f4e620579419fe07d636526ac93c"
+          ],
+          [
+            "webseed",
+            "https://huggingface.co/PinoCookie/LFM2.5-1.2B-Thinking-Abliterated/resolve/1cdb10c7286e7359e3274fadbe7b59639c61c60c/",
+            "flat"
+          ],
+          [
+            "category",
+            "pirateface"
+          ],
+          [
+            "category",
+            "text-generation"
+          ],
+          [
+            "seeders",
+            "6"
+          ],
+          [
+            "leechers",
+            "0"
+          ]
+        ],
+        "content": "Imported from PirateFace torrent index. Upstream revision: 1cdb10c7286e7359e3274fadbe7b59639c61c60c.",
+        "sig": "afe6b892600eb7605e3880c544877b5e8a15ba79037e0bd2263e701369503f837c13b0646509f87faace8d56c70dba832a461fa9daec900dfb306f282dbd5ffe"
+      },
+      "expected_btih": "41d9445a563863cb54a077b748ba356ea899b05a",
+      "expected_canonical_root": "PinoCookie--LFM2.5-1.2B-Thinking-Abliterated@1cdb10c7286e",
+      "expected_logical_item_id": "oap-item:ai:PinoCookie/LFM2.5-1.2B-Thinking-Abliterated",
+      "expected_missing_sha256": [
+        ".gitattributes"
+      ],
+      "expected_oap_content_id": "",
+      "expected_publisher_id": "oap-pub:blake3:b051f78448a6b93d10a00e2c45f55ee3b34a31f398c62c4bd1c416fa33fd942a",
+      "source_relay": "wss://relay.nostrface.co"
+    },
+    {
+      "event": {
+        "id": "9871317d44fea16f6764e2c0f4d8850e3466a63aeba7f6fa606c63cce03f1c6e",
+        "pubkey": "abab7fb1838a7aa61cedb1398107651aba219b79c5835eb0c70b58a676d46742",
+        "created_at": 1797489269,
+        "kind": 2003,
+        "tags": [
+          [
+            "title",
+            "single_curated_danbooru"
+          ],
+          [
+            "t",
+            "single_curated_danbooru"
+          ],
+          [
+            "d",
+            "huangdffs/single_curated_danbooru"
+          ],
+          [
+            "x",
+            "bda2b638f883cb6f414f82ee2702cfa7240877cf"
+          ],
+          [
+            "i",
+            "btmh:1220e4fdc3a698e919f51a35696bdef56be4c4d45c0c6648b37931c9ece16889bd85"
+          ],
+          [
+            "type",
+            "model"
+          ],
+          [
+            "revision",
+            "d331d8234e2e32350f3ce4c8ebfda9a72349db6d"
+          ],
+          [
+            "upstream",
+            "https://huggingface.co/huangdffs/single_curated_danbooru"
+          ],
+          [
+            "format",
+            "pytorch"
+          ],
+          [
+            "format",
+            "other"
+          ],
+          [
+            "size",
+            "305810318"
+          ],
+          [
+            "tracker",
+            "udp://tracker.pirateface.co:6969/announce"
+          ],
+          [
+            "tracker",
+            "http://tracker.pirateface.co:6969/announce"
+          ],
+          [
+            "license",
+            "apache-2.0"
+          ],
+          [
+            "file",
+            "traindata.pt",
+            "100927115"
+          ],
+          [
+            "sha256",
+            "traindata.pt",
+            "375a2c1dd6ad62554565b9b16b6c0e8a89b7144f141e8fcbeb845c8a67cb4aaa"
+          ],
+          [
+            "file",
+            "sprint_dit.pth",
+            "96265749"
+          ],
+          [
+            "sha256",
+            "sprint_dit.pth",
+            "09d1d9adf191cb2874c19794a9aa597b3f9edfd5c9fba1f0df543c4bf005af40"
+          ],
+          [
+            "file",
+            "ema.pth",
+            "96243343"
+          ],
+          [
+            "sha256",
+            "ema.pth",
+            "6dd701ba3d811a93a1ed78598342b9d4e16c273d19eb0109413e9b0c4c93ce8c"
+          ],
+          [
+            "file",
+            "text.pth",
+            "12372564"
+          ],
+          [
+            "sha256",
+            "text.pth",
+            "1917e5e0377eca589e2eab7d458ffecb42cf315613c08dc874f64a176597d751"
+          ],
+          [
+            "file",
+            ".gitattributes",
+            "1519"
+          ],
+          [
+            "file",
+            "README.md",
+            "28"
+          ],
+          [
+            "sha256",
+            "README.md",
+            "98b45ea81164d1e1a1dd82255207053b15cd6c69d922a1c5cf3387ce604d4b74"
+          ],
+          [
+            "webseed",
+            "https://huggingface.co/huangdffs/single_curated_danbooru/resolve/d331d8234e2e32350f3ce4c8ebfda9a72349db6d/",
+            "flat"
+          ],
+          [
+            "category",
+            "pirateface"
+          ],
+          [
+            "seeders",
+            "0"
+          ],
+          [
+            "leechers",
+            "11"
+          ]
+        ],
+        "content": "Imported from PirateFace torrent index. Upstream revision: d331d8234e2e32350f3ce4c8ebfda9a72349db6d.",
+        "sig": "6a0d17dea48eb6f456388f70a8e5909cefb314d07fdbf45527515aa368ffa51869ccfe561dbadc77e610c3d53b8037b9a72802ad134f387028b67f099379a8e2"
+      },
+      "expected_btih": "bda2b638f883cb6f414f82ee2702cfa7240877cf",
+      "expected_canonical_root": "huangdffs--single_curated_danbooru@d331d8234e2e",
+      "expected_logical_item_id": "oap-item:ai:huangdffs/single_curated_danbooru",
+      "expected_missing_sha256": [
+        ".gitattributes"
+      ],
+      "expected_oap_content_id": "",
+      "expected_publisher_id": "oap-pub:blake3:b051f78448a6b93d10a00e2c45f55ee3b34a31f398c62c4bd1c416fa33fd942a",
+      "source_relay": "wss://relay.nostrface.co"
+    }
+  ],
+  "oap_version": "0.5",
+  "profile": "oap.nostr@1.0",
+  "suite": "05-nostr-kind2003-bridge"
+}
