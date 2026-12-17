@@ -4,49 +4,100 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ecosystem · Open Archive Protocol</title>
-<meta name="description" content="How NostrFace plans to migrate existing catalogs and how opreturn.xyz could support independent Bitcoin anchor discovery.">
+<meta name="description" content="How NostrFace plans to migrate existing catalogs, and how a Bitcoin baton keeps an anchor chain honest.">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="site">
 <header>
-  <a class="brand" href="index.html" aria-label="Open Archive Protocol home"><img src="mark.svg" width="36" height="36" alt="">OAP</a>
-  <nav aria-label="Main"><a href="index.html">Overview</a>
-    <a href="ecosystem.html" aria-current="page">Ecosystem</a>
-    <a href="reference.html">Specification</a>
-    <a href="start.html">Get started</a></nav>
+  <a class="skip" href="#content">Skip to content</a>
+  <div class="wrap bar">
+    <a class="brand" href="index.html" aria-label="Open Archive Protocol home"><img src="mark.svg" width="36" height="36" alt="">OAP</a>
+    <nav aria-label="Main">
+      <a href="index.html">Overview</a>
+      <a href="ecosystem.html" aria-current="page">Ecosystem</a>
+      <a href="reference.html">Specification</a>
+      <a href="start.html">Get started</a>
+    </nav>
+  </div>
 </header>
-<main>
-<section>
-  <span class="status">Ecosystem roadmap</span>
-  <h1>Adopting OAP</h1>
-  <p class="lead">NostrFace is the first planned migration. Its experience publishing AI models and datasets informs the draft. Other archives can choose their own combination of profiles.</p>
-</section>
-<section class="split">
-  <div><small>01 / Available today</small><h2>The Nostr bridge</h2></div>
-  <div><p>The Go reference implementation verifies a Nostr <code>kind:2003</code> event and derives a stable OAP publisher ID from its author’s public key. It preserves the torrent identifiers, so existing clients can keep using the same swarm.</p>
-  <p>When the event supplies enough hashes, the bridge computes a tree ID without downloading model weights. Otherwise it reports missing hashes. The original event remains evidence of what the author signed.</p>
-  <a href="start.html#bridge">Try a signed NostrFace example →</a></div>
-</section>
-<section class="split">
-  <div><small>02 / Planned migration</small><h2>NostrFace</h2></div>
-  <div><p>A convention describes how an ecosystem uses several OAP profiles together. The proposed <a href="spec/drafts/v0.6/nostrface/index.html">NostrFace convention</a> combines AI metadata, Nostr discovery and canonical BitTorrent packing.</p>
-  <p>The plan is to index existing events alongside native OAP records, compare publisher identities and torrent hashes, then introduce signed catalog checkpoints. Existing publishers should be able to continue without republishing their collections or replacing their keys.</p>
-  <a href="spec/profiles/discovery/nostr/index.html">Read the Nostr bridge rules →</a></div>
-</section>
-<section class="split">
-  <div><small>03 / Planned discovery</small><h2>opreturn.xyz</h2></div>
-  <div><p><a href="https://opreturn.xyz/">opreturn.xyz</a> already indexes Bitcoin transactions. The proposed integration would let anyone find OAP anchors and follow a catalog’s history independently of the publisher’s website.</p>
-  <p>Starting from a trusted first transaction, an observer checks that each new anchor spends the designated output of its predecessor. This continuity check needs no catalog download.</p>
-  <p>Verifying the catalog itself requires obtaining the checkpoint bundle, checking its signatures and matching the commitment. The <a href="spec/drafts/v0.6/bitcoin/index.html">v0.6 recovery draft</a> adds a torrent locator alongside the digest. Recovery still depends on surviving peers.</p>
-  <a href="spec/profiles/anchoring/bitcoin-opreturn/index.html">Read the v0.5 anchoring draft →</a></div>
-</section>
-<section id="keys">
-  <small>Signature policies</small><h2>Two ways to strengthen an archive</h2>
-  <div class="entry"><strong>Preserve past records</strong><p>A valid classical witness starts as <code>classical_verified</code>. Inclusion in a finalized, post-quantum signed checkpoint gives it the <code>pq_checkpointed</code> tier. The stronger signature covers the snapshot. The publisher’s original signature remains classical.</p></div>
-  <div class="entry"><strong>Upgrade future signatures</strong><p>Publishers can rotate to <code>hybrid_required</code>, which requires both classical and post-quantum signatures, or <code>pq_only</code>. Once upgraded, the draft forbids a return to a classical-only policy.</p></div>
-</section>
+<main id="content">
+  <div class="wrap mast">
+    <small>Ecosystem / Adoption roadmap</small>
+    <h1>Adopting OAP</h1>
+    <p class="lede">NostrFace is the first planned migration. Its existing torrent catalog lets us test how an archive can adopt OAP while its publishers and mirrors keep working.</p>
+  </div>
+  <div class="wrap">
+    <section class="letter">
+      <h2>The Nostr bridge today</h2>
+      <p>The Go reference implementation verifies a Nostr <code>kind:2003</code> event and derives a stable OAP publisher ID from its author’s public key. It preserves the torrent identifiers, so existing clients can keep using the same swarm.</p>
+      <p>When the event supplies enough hashes, the bridge computes a tree ID without downloading the bytes. Otherwise it reports the missing hashes. The original event remains the evidence of what the author signed.</p>
+      <p><a href="start.html#bridge">Try the signed fixture</a></p>
+    </section>
+    <section class="letter">
+      <h2>The NostrFace migration</h2>
+      <p>A convention describes how one ecosystem uses several profiles together. The proposed <a href="spec/drafts/v0.6/nostrface/index.html">NostrFace convention</a> combines AI metadata, Nostr discovery and canonical BitTorrent packing.</p>
+      <p>The plan is to index existing events beside native OAP records, compare publisher identities and torrent hashes, then introduce signed catalog checkpoints. Publishers should be able to continue without republishing their collections or replacing their keys.</p>
+      <p><a href="spec/profiles/discovery/nostr/index.html">Nostr bridge rules</a></p>
+    </section>
+    <section class="letter" id="explorer">
+      <h2>Discovery through opreturn.xyz</h2>
+      <p><a href="https://opreturn.xyz/">opreturn.xyz</a> already indexes Bitcoin transactions. The proposed integration would let anyone find OAP anchors and follow a catalog’s history apart from the publisher’s website.</p>
+      <p>Starting from a trusted first transaction, an observer checks that each new anchor spends the designated output of its predecessor. Verifying the catalog itself still means obtaining the checkpoint bundle, checking its signatures and matching the commitment. The <a href="spec/drafts/v0.6/bitcoin/index.html">v0.6 recovery draft</a> adds a torrent locator beside the digest. Recovery still depends on surviving peers.</p>
+      <p><a href="spec/profiles/anchoring/bitcoin-opreturn/index.html">v0.5 anchoring draft</a></p>
+      <details><summary>How an explorer checks a Bitcoin anchor</summary>
+    <ol class="baton" aria-label="Fixture 04 baton chain, including a rejected copycat">
+      <li>
+        <span class="seq">Sequence 0 · genesis</span>
+        <strong>First anchor</strong>
+        <code>1111111111111111111111111111111111111111111111111111111111111111</code>
+        <p>No previous output. The lineage starts at this transaction.</p>
+        <span class="state">Baton held</span>
+      </li>
+      <li>
+        <span class="seq">Sequence 1 · weekly delta</span>
+        <strong>Next anchor</strong>
+        <code>2222222222222222222222222222222222222222222222222222222222222222</code>
+        <p>Spends output 1 of the genesis transaction. The payload alone is not the proof.</p>
+        <span class="state">Baton held</span>
+      </li>
+      <li class="spoof">
+        <span class="seq">Sequence 1 · same payload</span>
+        <strong>Copycat</strong>
+        <code>9999999999999999999999999999999999999999999999999999999999999999</code>
+        <p>Repeats the delta bytes but spends a different output. The verified chain ignores this copy.</p>
+        <span class="state">Rejected</span>
+      </li>
+    </ol>
+    <p class="caption">Fixture 04, <code>oap.bitcoin-opreturn@0.5</code>, namespace <code>nostrface.co</code>. Every payload begins <code>4f415005</code>. Continuity is the spend of the designated output, checked with no catalog download. <a href="spec/vectors/v0.5/04-bitcoin-opreturn-baton/vectors.json">Read the vector</a>.</p>
+      </details>
+    </section>
+  </div>
+  <section class="drawer" id="keys">
+    <div class="wrap">
+      <h2>Two ways to strengthen an archive</h2>
+      <div class="policies">
+        <article>
+          <h3>Preserve past records</h3>
+          <p>A valid classical witness starts as <code>classical_verified</code>. Inclusion in a finalized, post-quantum signed checkpoint gives it the <code>pq_checkpointed</code> tier. The stronger signature covers the snapshot. The publisher’s original signature remains classical.</p>
+        </article>
+        <article>
+          <h3>Upgrade future signatures</h3>
+          <p>Publishers can rotate to <code>hybrid_required</code>, which requires both classical and post-quantum signatures, or <code>pq_only</code>. Once upgraded, the draft forbids a return to a classical-only policy.</p>
+        </article>
+      </div>
+    </div>
+  </section>
 </main>
-<footer><span>Open Archive Protocol · v0.6 Working Draft / v0.5 implementation</span><a href="reference.html#schemas">JSON schemas</a><a href="reference.html#vectors">Test vectors</a><a href="spec/LICENSE">Spec license</a></footer>
+<footer>
+  <div class="wrap bar">
+    <span>Open Archive Protocol <span class="quiet">v0.6 working draft, v0.5 tools</span></span>
+    <nav aria-label="Footer">
+      <a href="reference.html#schemas">JSON schemas</a>
+      <a href="reference.html#vectors">Test vectors</a>
+      <a href="spec/LICENSE">Spec license</a>
+    </nav>
+  </div>
+</footer>
 </body>
 </html>

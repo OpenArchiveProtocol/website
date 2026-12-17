@@ -4,65 +4,92 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Get started · Open Archive Protocol</title>
-<meta name="description" content="Build the OAP Go CLI, verify a file ID, bridge an existing Nostr event and try local HTTP catalog sync.">
+<meta name="description" content="Build the OAP Go CLI, verify a file ID, bridge a signed Nostr event and sync two local catalogs.">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="site">
 <header>
-  <a class="brand" href="index.html" aria-label="Open Archive Protocol home"><img src="mark.svg" width="36" height="36" alt="">OAP</a>
-  <nav aria-label="Main"><a href="index.html">Overview</a>
-    <a href="ecosystem.html">Ecosystem</a>
-    <a href="reference.html">Specification</a>
-    <a href="start.html" aria-current="page">Get started</a></nav>
+  <a class="skip" href="#content">Skip to content</a>
+  <div class="wrap bar">
+    <a class="brand" href="index.html" aria-label="Open Archive Protocol home"><img src="mark.svg" width="36" height="36" alt="">OAP</a>
+    <nav aria-label="Main">
+      <a href="index.html">Overview</a>
+      <a href="ecosystem.html">Ecosystem</a>
+      <a href="reference.html">Specification</a>
+      <a href="start.html" aria-current="page">Get started</a>
+    </nav>
+  </div>
 </header>
-<main>
-<section>
-  <span class="status">Developer guide · Go · v0.5</span>
-  <h1>Get started</h1>
-  <p class="lead">These examples use v0.5. Compute your first content ID, then inspect a signed NostrFace record without contacting a relay or downloading a model.</p>
-</section>
-<section class="split">
-  <div><small>01 / Setup</small><h2>Build the CLI</h2></div>
-  <div><p>Download both source snapshots and unzip them side by side. The Go module <code>openarchiveprotocol.org/oap</code> specifies Go 1.26.10 and selects toolchain 1.26.12. Run these commands from their parent directory.</p>
-  <p><a href="oap-go.zip" download>Go source (ZIP)</a> · <a href="spec.zip" download>Specification and fixtures (ZIP)</a></p>
-  <pre>cd oap-go
+<main id="content">
+  <div class="wrap mast">
+    <small>Developer guide / Go v0.5</small>
+    <h1>Get started</h1>
+    <p class="lede">These examples use the v0.5 tools. Compute a content ID, then inspect a signed NostrFace record offline.</p>
+  </div>
+  <section class="wrap step" id="setup">
+    <p class="num" aria-hidden="true">1</p>
+    <div>
+      <h2>Build the CLI</h2>
+      <p>Download both source snapshots and unzip them side by side. The Go module <code>openarchiveprotocol.org/oap</code> specifies Go 1.26.10 and selects toolchain 1.26.12. Run these commands from their parent directory.</p>
+      <p><a href="oap-go.zip" download>Go source</a> and <a href="spec.zip" download>specification and fixtures</a></p>
+      <pre>cd oap-go
 go test ./...
 go build -o bin/oap ./cmd/oap
 ./bin/oap version</pre>
-  <p>The conformance tests read fixtures from <code>../spec</code> and skip them if that directory is missing. You can also <a href="reference.html#vectors">inspect the vectors directly</a>.</p></div>
-</section>
-<section class="split">
-  <div><small>02 / Content identity</small><h2>Hash a file</h2></div>
-  <div><p>Create a sample file containing the word “archive” and one newline. Select SHA-256 explicitly. The default is BLAKE3.</p>
-  <pre>printf 'archive\n' &gt; example.txt
+      <p>The conformance tests read fixtures from <code>../spec</code> and skip them if that directory is missing. You can also <a href="reference.html#vectors">inspect the vectors directly</a>.</p>
+    </div>
+  </section>
+  <section class="wrap step">
+    <p class="num" aria-hidden="true">2</p>
+    <div>
+      <h2>Hash a file</h2>
+      <p>Create a sample file containing the word “archive” and one newline. Select SHA-256 explicitly. The default is BLAKE3.</p>
+      <pre>printf 'archive\n' &gt; example.txt
 ./bin/oap blob example.txt sha256</pre>
-  <p>Expected content ID</p>
-  <pre>oap:blob:sha256:371e16ce98051a3ea7af3eaef8b87d69033154fb5bb33da349d611f0fae061d6</pre>
-  <p>Renaming the file preserves its blob ID. Remove the newline and the ID changes. To include paths and file contents, try <code>./bin/oap tree ./core</code>.</p></div>
-</section>
-<section class="split" id="bridge">
-  <div><small>03 / Compatibility</small><h2>Bridge an event</h2></div>
-  <div><p>Use <code>jq</code> to extract the first signed event from the <a href="spec/vectors/v0.5/05-nostr-kind2003-bridge/vectors.json" download="vectors.json">NostrFace test vectors</a>. The specification archive includes the same file.</p>
-  <pre>vectors=../spec/vectors/v0.5/05-nostr-kind2003-bridge/vectors.json
+      <p class="yield">Content ID</p>
+      <p class="specimen"><span>oap:blob:sha256:</span>371e16ce98051a3ea7af3eaef8b87d69033154fb5bb33da349d611f0fae061d6</p>
+      <p>Renaming the file preserves its blob ID. Remove the newline and the ID changes. To include paths and file contents, try <code>./bin/oap tree ./core</code>.</p>
+    </div>
+  </section>
+  <section class="wrap step" id="bridge">
+    <p class="num" aria-hidden="true">3</p>
+    <div>
+      <h2>Bridge an event</h2>
+      <p>Use <code>jq</code> to extract the first signed event from the <a href="spec/vectors/v0.5/05-nostr-kind2003-bridge/vectors.json" download="vectors.json">NostrFace test vectors</a>. The specification archive includes the same file. This is the record on the overview.</p>
+      <pre>vectors=../spec/vectors/v0.5/05-nostr-kind2003-bridge/vectors.json
 jq '.cases[0].event' &quot;$vectors&quot; &gt; event.json
 ./bin/oap bridge-kind2003 event.json</pre>
-  <p>Compare <code>oap_content_id</code> with the expected tree ID below. The output also includes the original torrent hash and a publisher ID derived from the Nostr key.</p>
-  <pre>oap:tree:sha256:8942dec1e93bdb288e80286ebfb096ae2357a93704dce189433137f58ae64db3</pre>
-  <p>Repeat with <code>.cases[1]</code>. The signature still verifies, but <code>missing_file_hashes</code> lists a missing digest and the content ID stays empty. The bridge reports what the event supports.</p></div>
-</section>
-<section class="split">
-  <div><small>04 / HTTP sync</small><h2>Connect two nodes</h2></div>
-  <div><p>Start a local catalog in one terminal.</p>
-  <pre>./bin/oap serve --db catalog.sqlite</pre>
-  <p>From the same directory in a second terminal, inspect its capabilities and sync to a separate SQLite database.</p>
-  <pre>curl http://127.0.0.1:8420/.well-known/open-archive/v0.5/node
+      <p class="yield">Tree ID</p>
+      <p class="specimen"><span>oap:tree:sha256:</span>8942dec1e93bdb288e80286ebfb096ae2357a93704dce189433137f58ae64db3</p>
+      <p>Compare <code>oap_content_id</code> with the tree ID above. The output also includes the original torrent hash and a publisher ID derived from the Nostr key.</p>
+      <p>Repeat with <code>.cases[1]</code>. The signature still verifies, but <code>missing_file_hashes</code> lists a missing digest and the content ID stays empty. The bridge reports what the event supports.</p>
+    </div>
+  </section>
+  <section class="wrap step">
+    <p class="num" aria-hidden="true">4</p>
+    <div>
+      <h2>Connect two nodes</h2>
+      <p>Start a local catalog in one terminal.</p>
+      <pre>./bin/oap serve --db catalog.sqlite</pre>
+      <p>From the same directory in a second terminal, inspect its capabilities and sync to a separate SQLite database.</p>
+      <pre>curl http://127.0.0.1:8420/.well-known/open-archive/v0.5/node
 ./bin/oap sync --db replica.sqlite --peer http://127.0.0.1:8420</pre>
-  <p>A fresh catalog returns zero records. The bridge command above only prints a report. For a populated example, run the two-node integration test.</p>
-  <pre>go test -v ./adapters/discovery/httpsync -run TestTwoNode</pre>
-  <a href="reference.html">Explore the protocol reference →</a></div>
-</section>
+      <p>A fresh catalog returns zero records. The bridge command above only prints a report. For a populated example, run the two-node integration test.</p>
+      <pre>go test -v ./adapters/discovery/httpsync -run TestTwoNode</pre>
+      <p><a href="reference.html">Specification, schemas and fixtures</a></p>
+    </div>
+  </section>
 </main>
-<footer><span>Open Archive Protocol · v0.6 Working Draft / v0.5 implementation</span><a href="reference.html#schemas">JSON schemas</a><a href="reference.html#vectors">Test vectors</a><a href="spec/LICENSE">Spec license</a></footer>
+<footer>
+  <div class="wrap bar">
+    <span>Open Archive Protocol <span class="quiet">v0.6 working draft, v0.5 tools</span></span>
+    <nav aria-label="Footer">
+      <a href="reference.html#schemas">JSON schemas</a>
+      <a href="reference.html#vectors">Test vectors</a>
+      <a href="spec/LICENSE">Spec license</a>
+    </nav>
+  </div>
+</footer>
 </body>
 </html>

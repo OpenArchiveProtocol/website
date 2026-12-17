@@ -26,3 +26,7 @@ The fourteen reader pages are generated static HTML. Install Node.js and run `np
 The renderer uses Markdown-it, Highlight.js for JSON and KaTeX for native MathML. No browser JavaScript, remote fonts or runtime dependencies are required. Edit the original Markdown in the spec repository. For a new profile, also add its path and title to `render-docs.mjs` and link it from `reference.html`.
 
 Raw Markdown and the source ZIP are always linked. After the GitHub mirror is public, build with `SPEC_GITHUB_REPO=OpenArchiveProtocol/spec npm run build` to include GitHub source and edit links to its main branch. Use the same variable with `sh sync-spec.sh` for subsequent refreshes.
+
+## Visual assets
+
+The homepage uses a locally hosted folio illustration generated with Google Stitch. Newsreader, IBM Plex Sans and IBM Plex Mono are served as Latin WOFF2 files from `fonts/`, with the original Fontsource package licenses alongside them. The NostrFace example uses case 0 in `spec/vectors/v0.5/05-nostr-kind2003-bridge/vectors.json`. Check its filenames, sizes and identifiers whenever replacing the baseline fixture.

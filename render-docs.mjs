@@ -58,8 +58,8 @@ const docs = [...draft, ...baseline]
 const repo = process.env.SPEC_GITHUB_REPO
 if (repo && !/^[\w.-]+\/[\w.-]+$/.test(repo)) throw Error('Expected SPEC_GITHUB_REPO=owner/repo')
 const template = readFileSync('reference.html', 'utf8')
-const shell = template.slice(0, template.indexOf('<main>')) + '<!-- document -->' +
-  template.slice(template.indexOf('<footer>'))
+const shell = template.replace(/<main\b[^>]*>[\s\S]*?<\/main>/, '<!-- document -->')
+if (shell === template || /<main\b/.test(shell)) throw Error('Expected one main element in reference.html')
 
 for (const [path, name] of docs) {
   const dir = 'spec/' + path
@@ -94,7 +94,7 @@ for (const [path, name] of docs) {
   const sections = toc.join('\n')
   const github = repo ? `<a href="https://github.com/${repo}/blob/main/${path}.md">View source</a>
     <a href="https://github.com/${repo}/edit/main/${path}.md">Edit on GitHub</a>` : ''
-  const page = `<main class="reader">
+  const page = `<main id="content" class="reader">
   <nav class="rail" aria-label="Documents">${sidebar}</nav>
   <article>
     <div class="doc-meta"><span class="status">${escape(status)} · ${escape(profile)}</span>
@@ -109,11 +109,10 @@ ${draftPage ? '' : `<p><a href="${root}spec/drafts/v0.6/core/index.html">Read th
   </article>
   <nav class="rail toc" aria-label="On this page"><small>On this page</small>${sections}</nav>
 </main>`
-  const html = shell.replace('<body>', '<body class="docs" id="top">')
+  const html = shell.replace(/<body\b[^>]*>/, '<body class="docs" id="top">')
     .replace(/<title>.*?<\/title>/, `<title>${name} · ${escape(profile)} · OAP</title>`)
     .replace(/<meta name="description".*?>/, `<meta name="description" content="${name} · ${escape(profile)} · ${escape(status)} of the Open Archive Protocol.">`)
-    .replaceAll('href="', 'href="' + root)
-    .replaceAll('src="', 'src="' + root)
+    .replace(/(href|src)="(?![#/]|[a-z]+:)/gi, (_, attr) => attr + '="' + root)
     .replace('<!-- document -->', () => page)
   mkdirSync(dir, { recursive: true })
   writeFileSync(dir + '/index.html', html)

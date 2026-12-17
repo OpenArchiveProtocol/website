@@ -4,68 +4,103 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Specification · Open Archive Protocol</title>
-<meta name="description" content="Compare the v0.6 Working Draft with the v0.5 specification, schemas and conformance tests.">
+<meta name="description" content="The v0.6 working draft, the v0.5 baseline, JSON schemas and conformance fixtures.">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="site drawer">
 <header>
-  <a class="brand" href="index.html" aria-label="Open Archive Protocol home"><img src="mark.svg" width="36" height="36" alt="">OAP</a>
-  <nav aria-label="Main"><a href="index.html">Overview</a>
-    <a href="ecosystem.html">Ecosystem</a>
-    <a href="reference.html" aria-current="page">Specification</a>
-    <a href="start.html">Get started</a></nav>
+  <a class="skip" href="#content">Skip to content</a>
+  <div class="wrap bar">
+    <a class="brand" href="index.html" aria-label="Open Archive Protocol home"><img src="mark.svg" width="36" height="36" alt="">OAP</a>
+    <nav aria-label="Main">
+      <a href="index.html">Overview</a>
+      <a href="ecosystem.html">Ecosystem</a>
+      <a href="reference.html" aria-current="page">Specification</a>
+      <a href="start.html">Get started</a>
+    </nav>
+  </div>
 </header>
-<main>
-<section>
-  <span class="status">Current Working Draft · v0.6-draft.1</span>
-  <h1>Specification</h1>
-  <p class="lead">The v0.6 Working Draft extends the v0.5 baseline with new ways to retrieve files and recover catalogs. Signed records still use the v0.5 format.</p>
-  <div class="actions"><a class="button primary" href="spec/drafts/v0.6/core/index.html">Read v0.6 →</a><a class="button" href="spec-v0.6.zip" download>Download v0.6 with baseline (ZIP)</a><a class="button" href="#schemas">JSON schemas</a><a class="button" href="#vectors">Test vectors</a></div>
-</section>
-<section>
-  <small>v0.6 / Working Draft</small>
-  <h2>Distribution and recovery</h2>
-  <p>The Go CLI still targets v0.5. The v0.6 wire format remains open for review. <a href="spec/drafts/v0.6/core/index.html#8-open-issues">See open issues →</a></p>
-  <div class="entry"><a href="spec/drafts/v0.6/core/index.html">oap.core@0.6</a><p>Keep content identity independent of how a file reaches you.</p></div>
-  <div class="entry"><a href="spec/drafts/v0.6/ipfs/index.html">oap.ipfs@1.0</a><p>Map CIDs and UnixFS paths to artifacts, announce pins and exchange checkpoints in CAR files.</p></div>
-  <div class="entry"><a href="spec/drafts/v0.6/https/index.html">oap.https@1.0</a><p>Resume interrupted mirror downloads and verify the complete file.</p></div>
-  <div class="entry"><a href="spec/drafts/v0.6/http-sync/index.html">oap.http-sync@0.6</a><p>Discover supported profiles while continuing to exchange v0.5 records.</p></div>
-  <div class="entry"><a href="spec/drafts/v0.6/bitcoin/index.html">oap.bitcoin-opreturn@0.6</a><p>Locate checkpoint torrents and track continuity independently in a Bitcoin explorer.</p></div>
-  <div class="entry"><a href="spec/drafts/v0.6/nostrface/index.html">oap.nostrface@0.1</a><p>Import existing NostrFace events and run both catalogs during migration.</p></div>
-  <a href="spec/drafts/v0.6/vectors.json">Mirror identity, packing and recovery fixtures (JSON) →</a>
-</section>
-<section id="baseline">
-  <small>v0.5 / Historical Draft</small>
-  <p><a href="spec.zip" download>Download v0.5 (ZIP)</a></p>
-  <h2>Core and profiles</h2>
-  <div class="entry"><a href="spec/core/index.html">oap.core@0.5</a><p><strong>Core.</strong> Compute blob and tree IDs, encode canonical JSON and deterministic CBOR, verify publisher keys, resolve events and build checkpoints.</p></div>
-  <div class="entry"><a href="spec/profiles/discovery/nostr/index.html">oap.nostr@1.0</a><p><strong>Discovery.</strong> Bridge kind 2003 torrents, carry signed records in kind 13420 and announce locations with kind 33420.</p></div>
-  <div class="entry"><a href="spec/profiles/discovery/http-sync/index.html">oap.http-sync@0.5</a><p><strong>Discovery.</strong> Exchange ordered NDJSON updates and resolve individual objects under <code>/.well-known/open-archive/v0.5/</code>.</p></div>
-  <div class="entry"><a href="spec/profiles/distribution/bittorrent-canonical/index.html">oap.bt-canonical@1.1</a><p><strong>Distribution.</strong> Pack the same directory into reproducible hybrid BitTorrent v1 and v2 torrents.</p></div>
-  <div class="entry"><a href="spec/profiles/distribution/blossom/index.html">oap.blossom@1.0</a><p><strong>Distribution.</strong> Address files and previews by SHA-256 across Blossom mirrors.</p></div>
-  <div class="entry"><a href="spec/profiles/anchoring/bitcoin-opreturn/index.html">oap.bitcoin-opreturn@0.5</a><p><strong>Anchoring.</strong> Recognize the 56–80 byte <code>OP_RETURN</code> payload by its <code>4f415005</code> prefix and track continuity via <code>vout[1]</code>.</p></div>
-  <div class="entry"><a href="spec/profiles/domains/ai-models/index.html">oap.ai-models@0.5</a><p><strong>Domain.</strong> Describe weights, datasets, upstream revisions, quantization variants and lineage.</p></div>
-  <div class="entry"><a href="spec/profiles/domains/library/index.html">oap.library@0.5</a><p><strong>Domain.</strong> Describe books and papers using ISBN, DOI and ISSN, with links between editions and translations.</p></div>
-</section>
-<section id="schemas" class="split">
-  <div><small>v0.5 / JSON</small><h2>Record schemas</h2><p>Use these files to check the shape of a record. Verify hashes, signatures and dependencies separately.</p></div>
-  <div><p><a href="schemas/v0.5/keyset.schema.json">keyset.schema.json</a> — Publisher keys and policy</p>
-  <p><a href="schemas/v0.5/manifest.schema.json">manifest.schema.json</a> — Release metadata</p>
-  <p><a href="schemas/v0.5/tree.schema.json">tree.schema.json</a> — Detached file list</p>
-  <p><a href="schemas/v0.5/event.schema.json">event.schema.json</a> — Lifecycle transition</p>
-  <p><a href="schemas/v0.5/location.schema.json">location.schema.json</a> — Mirror announcement</p>
-  <p><a href="schemas/v0.5/checkpoint.schema.json">checkpoint.schema.json</a> — Catalog snapshot descriptor</p></div>
-</section>
-<section id="vectors" class="split">
-  <div><small>v0.5 / JSON</small><h2>Test vectors</h2><p>Compare your implementation’s output with the expected results in each fixture set.</p></div>
-  <div><p><a href="spec/vectors/v0.5/01-jcs-cbor/vectors.json">01 / Canonical JSON and CBOR</a></p>
-  <p><a href="spec/vectors/v0.5/02-packing-v1.1/vectors.json">02 / Canonical torrent packing</a></p>
-  <p><a href="spec/vectors/v0.5/03-crypto-keysets/vectors.json">03 / Signatures and keysets</a></p>
-  <p><a href="spec/vectors/v0.5/04-bitcoin-opreturn-baton/vectors.json">04 / Bitcoin anchors and baton continuity</a></p>
-  <p><a href="spec/vectors/v0.5/05-nostr-kind2003-bridge/vectors.json">05 / NostrFace kind 2003 bridge</a></p></div>
-</section>
+<main id="content">
+  <div class="wrap mast">
+    <small>v0.6-draft.1 / Protocol documents</small>
+    <h1>Specification</h1>
+    <p class="lede">The v0.6 working draft adds ways to retrieve files and recover catalogs. Signed records still use the v0.5 format.</p>
+    <div class="actions">
+      <a class="button primary" href="spec/drafts/v0.6/core/index.html">Read v0.6</a>
+      <a class="button" href="spec-v0.6.zip" download>Download draft and baseline</a>
+      <a class="button" href="#schemas">Schemas</a>
+      <a class="button" href="#vectors">Test vectors</a>
+    </div>
+  </div>
+  <section class="wrap folio">
+    <div class="side">
+      <h2>Working draft</h2>
+      <p>The Go tools target v0.5. The draft wire format can still change. <a href="spec/drafts/v0.6/core/index.html#8-open-issues">Open issues</a>.</p>
+    </div>
+    <div class="index">
+      <a href="spec/drafts/v0.6/core/index.html"><span class="pid">oap.core@0.6</span><span class="role">Core</span><span>Keep content identity independent of how a file reaches you.</span></a>
+      <a href="spec/drafts/v0.6/ipfs/index.html"><span class="pid">oap.ipfs@1.0</span><span class="role">Distribution</span><span>Map CIDs and UnixFS paths, announce pins and exchange checkpoints in CAR files.</span></a>
+      <a href="spec/drafts/v0.6/https/index.html"><span class="pid">oap.https@1.0</span><span class="role">Distribution</span><span>Resume an interrupted mirror download and verify the complete file.</span></a>
+      <a href="spec/drafts/v0.6/http-sync/index.html"><span class="pid">oap.http-sync@0.6</span><span class="role">Discovery</span><span>Discover supported profiles while continuing to exchange v0.5 records.</span></a>
+      <a href="spec/drafts/v0.6/bitcoin/index.html"><span class="pid">oap.bitcoin-opreturn@0.6</span><span class="role">Anchoring</span><span>Locate checkpoint torrents and track continuity in a Bitcoin explorer.</span></a>
+      <a href="spec/drafts/v0.6/nostrface/index.html"><span class="pid">oap.nostrface@0.1</span><span class="role">Convention</span><span>Import existing NostrFace events and run both catalogs during migration.</span></a>
+      <a href="spec/drafts/v0.6/vectors.json"><span class="pid">v0.6 vectors</span><span class="role">Fixtures</span><span>Mirror identity, packing and recovery.</span></a>
+    </div>
+  </section>
+  <section class="wrap folio" id="baseline">
+    <div class="side">
+      <h2>Historical draft</h2>
+      <p><a href="spec.zip" download>Download v0.5</a>.</p>
+    </div>
+    <div class="index">
+      <a href="spec/core/index.html"><span class="pid">oap.core@0.5</span><span class="role">Core</span><span>Blob and tree IDs, canonical JSON, deterministic CBOR, publisher keys, events and checkpoints.</span></a>
+      <a href="spec/profiles/discovery/nostr/index.html"><span class="pid">oap.nostr@1.0</span><span class="role">Discovery</span><span>Bridge kind 2003 torrents, carry signed records in kind 13420 and announce locations with kind 33420.</span></a>
+      <a href="spec/profiles/discovery/http-sync/index.html"><span class="pid">oap.http-sync@0.5</span><span class="role">Discovery</span><span>Exchange ordered NDJSON updates and resolve objects under <code>/.well-known/open-archive/v0.5/</code>.</span></a>
+      <a href="spec/profiles/distribution/bittorrent-canonical/index.html"><span class="pid">oap.bt-canonical@1.1</span><span class="role">Distribution</span><span>Pack the same directory into reproducible hybrid BitTorrent v1 and v2 torrents.</span></a>
+      <a href="spec/profiles/distribution/blossom/index.html"><span class="pid">oap.blossom@1.0</span><span class="role">Distribution</span><span>Address files and previews by SHA-256 across Blossom mirrors.</span></a>
+      <a href="spec/profiles/anchoring/bitcoin-opreturn/index.html"><span class="pid">oap.bitcoin-opreturn@0.5</span><span class="role">Anchoring</span><span>Recognize the 56–80 byte payload by its <code>4f415005</code> prefix and track continuity through <code>vout[1]</code>.</span></a>
+      <a href="spec/profiles/domains/ai-models/index.html"><span class="pid">oap.ai-models@0.5</span><span class="role">Domain</span><span>Weights, datasets, upstream revisions, quantization variants and lineage.</span></a>
+      <a href="spec/profiles/domains/library/index.html"><span class="pid">oap.library@0.5</span><span class="role">Domain</span><span>Books and papers, with ISBN, DOI and ISSN, and links between editions and translations.</span></a>
+    </div>
+  </section>
+  <section class="wrap folio" id="schemas">
+    <div class="side">
+      <h2>Schemas</h2>
+      <p>v0.5 JSON. These check the shape of a record. Verify hashes, signatures and dependencies separately.</p>
+    </div>
+    <div class="index">
+      <a href="schemas/v0.5/keyset.schema.json"><span class="pid">keyset.schema.json</span><span class="role">Keys</span><span>Publisher keys and policy.</span></a>
+      <a href="schemas/v0.5/manifest.schema.json"><span class="pid">manifest.schema.json</span><span class="role">Release</span><span>Release metadata.</span></a>
+      <a href="schemas/v0.5/tree.schema.json"><span class="pid">tree.schema.json</span><span class="role">Files</span><span>Detached file list.</span></a>
+      <a href="schemas/v0.5/event.schema.json"><span class="pid">event.schema.json</span><span class="role">Lifecycle</span><span>A transition in the record’s life.</span></a>
+      <a href="schemas/v0.5/location.schema.json"><span class="pid">location.schema.json</span><span class="role">Mirror</span><span>Where a copy was announced.</span></a>
+      <a href="schemas/v0.5/checkpoint.schema.json"><span class="pid">checkpoint.schema.json</span><span class="role">Snapshot</span><span>Catalog snapshot descriptor.</span></a>
+    </div>
+  </section>
+  <section class="wrap folio" id="vectors">
+    <div class="side">
+      <h2>Test vectors</h2>
+      <p>v0.5 fixtures. Compare your output with each file.</p>
+    </div>
+    <div class="index">
+      <a href="spec/vectors/v0.5/01-jcs-cbor/vectors.json"><span class="pid">01-jcs-cbor</span><span class="role">Encoding</span><span>Canonical JSON and CBOR.</span></a>
+      <a href="spec/vectors/v0.5/02-packing-v1.1/vectors.json"><span class="pid">02-packing-v1.1</span><span class="role">Packing</span><span>Canonical torrent packing.</span></a>
+      <a href="spec/vectors/v0.5/03-crypto-keysets/vectors.json"><span class="pid">03-crypto-keysets</span><span class="role">Signatures</span><span>Signatures and keysets.</span></a>
+      <a href="spec/vectors/v0.5/04-bitcoin-opreturn-baton/vectors.json"><span class="pid">04-bitcoin-baton</span><span class="role">Anchors</span><span>Bitcoin anchors and baton continuity.</span></a>
+      <a href="spec/vectors/v0.5/05-nostr-kind2003-bridge/vectors.json"><span class="pid">05-nostr-bridge</span><span class="role">Bridge</span><span>NostrFace kind 2003. Case 0 is the tree ID on the overview.</span></a>
+    </div>
+  </section>
 </main>
-<footer><span>Open Archive Protocol · v0.6 Working Draft / v0.5 implementation</span><a href="reference.html#schemas">JSON schemas</a><a href="reference.html#vectors">Test vectors</a><a href="spec/LICENSE">Spec license</a></footer>
+<footer>
+  <div class="wrap bar">
+    <span>Open Archive Protocol <span class="quiet">v0.6 working draft, v0.5 records</span></span>
+    <nav aria-label="Footer">
+      <a href="reference.html#schemas">JSON schemas</a>
+      <a href="reference.html#vectors">Test vectors</a>
+      <a href="spec/LICENSE">Spec license</a>
+    </nav>
+  </div>
+</footer>
 </body>
 </html>

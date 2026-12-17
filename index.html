@@ -4,72 +4,108 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Overview · Open Archive Protocol</title>
-<meta name="description" content="Use signed, portable catalogs to verify files, follow publishers and find mirrors across independent archives.">
+<meta name="description" content="A shared standard for signed digital catalogs. Verify files against the publisher’s original record across independent mirrors.">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="site">
 <header>
-  <a class="brand" href="index.html" aria-label="Open Archive Protocol home"><img src="mark.svg" width="36" height="36" alt="">OAP</a>
-  <nav aria-label="Main"><a href="index.html" aria-current="page">Overview</a>
-    <a href="ecosystem.html">Ecosystem</a>
-    <a href="reference.html">Specification</a>
-    <a href="start.html">Get started</a></nav>
+  <a class="skip" href="#content">Skip to content</a>
+  <div class="wrap bar">
+    <a class="brand" href="index.html" aria-label="Open Archive Protocol home"><img src="mark.svg" width="36" height="36" alt="">OAP</a>
+    <nav aria-label="Main">
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="ecosystem.html">Ecosystem</a>
+      <a href="reference.html">Specification</a>
+      <a href="start.html">Get started</a>
+    </nav>
+  </div>
 </header>
-<main>
-<section class="hero">
-  <div>
-    <span class="status">v0.6 Working Draft</span>
-    <h1>Open Archive Protocol</h1>
-    <p class="lead">Sign a digital catalog once. Anyone can find a copy on an independent mirror and verify it against the publisher’s original record.</p>
-    <div class="actions"><a class="button primary" href="start.html">Get started →</a><a class="button" href="reference.html">Read specification</a></div>
+<main id="content" class="wrap">
+  <div class="hero">
+    <div>
+      <a class="label" href="reference.html">v0.6 Working Draft</a>
+      <h1>Open Archive<br>Protocol</h1>
+      <p class="lede">A shared standard for signed digital catalogs.</p>
+      <blockquote>
+        <p>Applications may disappear. Packers and relays may evolve. Classical cryptography may fall. <strong>The protocol and its verifiable records are built to outlive them all.</strong></p>
+      </blockquote>
+      <div class="actions">
+        <a class="button primary" href="spec/drafts/v0.6/core/index.html">Read the draft</a>
+        <a class="button" href="start.html">Try the CLI <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <figure>
+      <img src="folio.jpg" width="1200" height="896" alt="A thread connects one stack of archived pages to two identical copies.">
+      <figcaption><span>Fig. 01</span> One record, multiple mirrors</figcaption>
+    </figure>
   </div>
-  <figure>
-    <img src="topology.jpg" width="1200" height="896" alt="Blueprint of a signed manifest linked to file indexes and mirrored archives.">
-    <figcaption>Fig. 01 &nbsp; Catalog distribution <span>OAP / 0.6</span></figcaption>
-  </figure>
-</section>
-<section>
-  <div class="intro">
-    <div><small>Section 01 / Architecture</small><h2>How it works</h2></div>
-    <p>A research group publishes a model in 12 files. A university mirrors it. A year later, the original link breaks.</p>
-  </div>
-  <div class="grid">
-    <div><small>01 / Publish<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 3h9l5 5v6M14 3v6h5M5 3v18h7M9 13h4M15 18l2 2 5-6"/></svg></small><h3>Sign the release</h3><p>The group signs a manifest that ties its publisher identity to a content ID for the whole directory. Changing a weight file changes that ID.</p></div>
-    <div><small>02 / Discover<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6 7a3 3 0 1 0 0-6 3 3 0 1 0 0 6M18 14a3 3 0 1 0 0-6 3 3 0 1 0 0 6M6 23a3 3 0 1 0 0-6 3 3 0 1 0 0 6M9 5l6 4M9 18l6-5"/></svg></small><h3>Find another copy</h3><p>The university announces a new location for the same ID. An independent catalog can share the mirror without asking the group to sign the release again.</p></div>
-    <div><small>03 / Verify<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2l9 4v5q0 7-9 11-9-4-9-11V6zM8 11l3 3 5-6"/></svg></small><h3>Check the files</h3><p>A reader checks the publisher’s signature and recomputes the directory ID. A match confirms the mirror delivered the release described in the manifest.</p></div>
-  </div>
-</section>
-<section>
-  <div class="intro">
-    <div><small>Section 02 / Specification</small><h2>Core and optional profiles</h2></div>
-    <p>The core defines how to identify content and verify records. Choose the profiles that fit your archive.</p>
-  </div>
-  <dl class="matrix">
-    <dt>Core <span>Required</span></dt><dd><a href="spec/drafts/v0.6/core/index.html">Core specification</a></dd>
-    <dt>Discovery</dt><dd><a href="spec/profiles/discovery/nostr/index.html">Nostr</a><a href="spec/drafts/v0.6/http-sync/index.html">HTTP sync</a></dd>
-    <dt>Distribution</dt><dd><a href="spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent 1.1</a><a href="spec/drafts/v0.6/core/index.html#6-canonical-bittorrent-piece-length">v0.6 piece sizes</a><a href="spec/profiles/distribution/blossom/index.html">Blossom</a></dd>
-    <dt>Distribution <span>v0.6</span></dt><dd><a href="spec/drafts/v0.6/ipfs/index.html">IPFS</a><a href="spec/drafts/v0.6/https/index.html">HTTPS</a></dd>
-    <dt>Anchoring</dt><dd><a href="spec/drafts/v0.6/bitcoin/index.html">Bitcoin OP_RETURN</a></dd>
-    <dt>Domains</dt><dd><a href="spec/profiles/domains/ai-models/index.html">AI models</a><a href="spec/profiles/domains/library/index.html">Digital libraries</a></dd>
-    <dt>Convention</dt><dd><a href="spec/drafts/v0.6/nostrface/index.html">NostrFace</a></dd>
-  </dl>
-  <a href="reference.html">Browse the specification, schemas and test vectors →</a>
-</section>
-<section class="split">
-  <div><small>Section 03 / Adoption</small><h2>Starting with NostrFace</h2></div>
-  <div><p>The Go bridge already reads signed NostrFace torrent announcements. The next step is to bring the catalog onto OAP while existing clients and seeders keep working. Bitcoin discovery through opreturn.xyz is planned to follow.</p><a href="ecosystem.html">Follow the migration plan →</a></div>
-</section>
-<section class="split">
-  <div><small>Section 04 / FAQ</small><h2>Common questions</h2></div>
-  <div>
-    <details open><summary>Does OAP store my files?</summary><p>OAP describes the files and where to find them. Recovery still requires a reachable copy of the catalog and someone hosting or seeding the files.</p></details>
-    <details><summary>Do I need Bitcoin or Nostr?</summary><p>No. Both are optional. Two independent nodes can exchange signed catalog records over HTTP alone.</p></details>
-    <details><summary>What does a valid signature establish?</summary><p>It ties a record to a signing key. You still decide which publishers to trust, whether a claim is accurate and whether a file is safe to open.</p></details>
-    <details><summary>Can I keep my existing signing key?</summary><p>The Nostr bridge accepts existing Schnorr signatures. Publishers can adopt hybrid or post-quantum signing later. <a href="ecosystem.html#keys">Compare the verification policies</a>.</p></details>
-  </div>
-</section>
+  <section class="process">
+    <h2>What stays the same when a file moves?</h2>
+    <div class="columns">
+      <div><h3>01 / Publish</h3><p>A research group signs a record that identifies a model by the contents and paths of its files.</p></div>
+      <div><h3>02 / Mirror</h3><p>A library hosts a copy and announces its location. The model keeps the same ID and the original signature still applies.</p></div>
+      <div><h3>03 / Verify</h3><p>A reader checks the signature and computes the ID from the downloaded files. A match confirms they have the same release.</p></div>
+    </div>
+  </section>
+  <section class="folio">
+    <div><small>Worked example</small><h2>NostrFace</h2></div>
+    <div>
+      <p>A signed Nostr event lists seven files and their hashes. The Go bridge checks the signature and derives the tree ID <code>8942dec1…ae64db3</code> without downloading the model.</p>
+      <details class="record">
+        <summary>Inspect the file list and record IDs</summary>
+        <table><thead><tr><th>File path</th><th>Bytes</th></tr></thead><tbody><tr><td>.gitattributes</td><td>1,519</td></tr><tr><td>Juno-e10.ckpt</td><td>155,312,502</td></tr><tr><td>Juno-e15.ckpt</td><td>155,312,205</td></tr><tr><td>Juno-e5.ckpt</td><td>155,312,502</td></tr><tr><td>Juno_e4_s188.pth</td><td>85,007,424</td></tr><tr><td>Juno_e8_s376.pth</td><td>85,007,424</td></tr><tr><td>README.md</td><td>24</td></tr></tbody></table>
+        <dl><dt>Tree ID</dt><dd>oap:tree:sha256:8942dec1e93bdb288e80286ebfb096ae2357a93704dce189433137f58ae64db3</dd><dt>Nostr event · kind 2003</dt><dd>ea20f65989b9298230e2a25eab7dae0ad7a25860f4dd05d8a9d50c7c8d58128a</dd><dt>Publisher ID</dt><dd>oap-pub:blake3:b051f78448a6b93d10a00e2c45f55ee3b34a31f398c62c4bd1c416fa33fd942a</dd><dt>Torrent infohash</dt><dd>aa90dfa9c48381412c9e6ae04f2af5f52f497896</dd></dl>
+        <p>The event records what the publisher signed. To check a mirror, recompute the tree ID from the files it serves.</p>
+        <a href="spec/vectors/v0.5/05-nostr-kind2003-bridge/vectors.json">Source event · fixture 05, case 0</a>
+      </details>
+      <a href="start.html#bridge">Reproduce this result with the CLI →</a>
+    </div>
+  </section>
+  <section class="folio">
+    <div><small>Specification</small><h2>Core and profiles</h2><p>Every catalog uses the core. Choose the profiles that fit your archive.</p></div>
+    <div>
+      <dl class="groups">
+        <dt>Core</dt><dd><a href="spec/drafts/v0.6/core/index.html">Content IDs, signatures and checkpoints</a></dd>
+        <dt>Discovery</dt><dd><a href="spec/profiles/discovery/nostr/index.html">Nostr</a>, <a href="spec/drafts/v0.6/http-sync/index.html">HTTP sync</a></dd>
+        <dt>Distribution</dt><dd><a href="spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a> (<a href="spec/drafts/v0.6/core/index.html#6-canonical-bittorrent-piece-length">v0.6 piece sizes</a>), <a href="spec/profiles/distribution/blossom/index.html">Blossom</a>, <a href="spec/drafts/v0.6/ipfs/index.html">IPFS</a>, <a href="spec/drafts/v0.6/https/index.html">HTTPS</a></dd>
+        <dt>Anchoring</dt><dd><a href="spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a></dd>
+        <dt>Domains</dt><dd><a href="spec/profiles/domains/ai-models/index.html">AI models</a>, <a href="spec/profiles/domains/library/index.html">digital libraries</a></dd>
+      </dl>
+      <p>The Go CLI implements v0.5. The <a href="spec/drafts/v0.6/nostrface/index.html">NostrFace migration</a> and <a href="ecosystem.html#explorer">discovery via opreturn.xyz</a> are planned.</p>
+    </div>
+  </section>
+  <section class="folio">
+    <h2>Common questions</h2>
+    <div class="notes">
+        <details>
+          <summary>Does OAP store my files?</summary>
+          <p>OAP describes the files and where to find them. Recovery still requires a reachable copy of the catalog and someone hosting or seeding the files.</p>
+        </details>
+        <details>
+          <summary>Do I need Bitcoin or Nostr?</summary>
+          <p>No. Both are optional. Two independent nodes can exchange signed catalog records over HTTP alone.</p>
+        </details>
+        <details>
+          <summary>What does a valid signature establish?</summary>
+          <p>It ties a record to a signing key. You still decide which publishers to trust, whether a claim is accurate and whether a file is safe to open.</p>
+        </details>
+        <details>
+          <summary>Can I keep my existing signing key?</summary>
+          <p>The Nostr bridge accepts existing Schnorr signatures. Publishers can adopt hybrid or post-quantum signing later. <a href="ecosystem.html#keys">Compare the verification policies</a>.</p>
+        </details>
+    </div>
+  </section>
 </main>
-<footer><span>Open Archive Protocol · v0.6 Working Draft</span><a href="reference.html#schemas">JSON schemas</a><a href="reference.html#vectors">Test vectors</a><a href="spec/LICENSE">Spec license</a></footer>
+<footer>
+  <div class="wrap bar">
+    <span>Open Archive Protocol <span class="quiet">v0.6 working draft</span></span>
+    <nav aria-label="Footer">
+      <a href="reference.html#schemas">JSON schemas</a>
+      <a href="reference.html#vectors">Test vectors</a>
+      <a href="spec/LICENSE">Spec license</a>
+    </nav>
+  </div>
+</footer>
 </body>
 </html>
