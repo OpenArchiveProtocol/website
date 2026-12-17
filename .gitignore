@@ -3,3 +3,6 @@ Thumbs.db
 *.tmp
 
 node_modules/
+
+/dist/
+/.wrangler/

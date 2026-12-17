@@ -2,11 +2,14 @@
   "name": "oap-website",
   "private": true,
   "scripts": {
-    "build": "node render-docs.mjs"
+    "build": "node render-docs.mjs",
+    "build:static": "npm run build && node build-static.mjs",
+    "deploy": "npm run build:static && wrangler deploy"
   },
   "devDependencies": {
     "highlight.js": "11.13.0",
     "katex": "0.19.1",
-    "markdown-it": "15.1.0"
+    "markdown-it": "15.1.0",
+    "wrangler": "4.175.0"
   }
 }
