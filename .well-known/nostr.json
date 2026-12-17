@@ -1,6 +1,10 @@
 {
   "names": {
-    "_": "<64-char-lowercase-hex-nostr-pubkey>"
+    "_": "c758a82bed567cb99533ade210c24012f0bdd7f3e29fe81e82b075e65bf2c995"
   },
-  "relays": {}
+  "relays": {
+    "c758a82bed567cb99533ade210c24012f0bdd7f3e29fe81e82b075e65bf2c995": [
+      "wss://relay.nostrface.co"
+    ]
+  }
 }

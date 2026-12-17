@@ -1,0 +1,105 @@
+{
+  "$id": "urn:oap:schema:v0.5:keyset",
+  "title": "OAP v0.5 Publisher Keyset Descriptor",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "oap_version",
+    "type",
+    "publisher_id",
+    "sequence",
+    "policy",
+    "created_at",
+    "keys",
+    "signatures"
+  ],
+  "properties": {
+    "oap_version": { "const": "0.5" },
+    "type": { "const": "keyset" },
+    "publisher_id": {
+      "type": "string",
+      "pattern": "^oap-pub:blake3:[0-9a-f]{64}$"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "prev_keyset_digest": {
+      "type": ["string", "null"],
+      "pattern": "^blake3:[0-9a-f]{64}$"
+    },
+    "policy": {
+      "type": "string",
+      "enum": [
+        "hybrid_required",
+        "pq_only",
+        "classical_witness",
+        "classical_ephemeral"
+      ]
+    },
+    "created_at": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "keys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key_id", "alg", "usage", "pubkey"],
+        "properties": {
+          "key_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "alg": {
+            "type": "string",
+            "enum": [
+              "ed25519",
+              "ml-dsa-65",
+              "slh-dsa-sha2-128s",
+              "secp256k1-schnorr"
+            ]
+          },
+          "usage": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": ["sign_manifest", "sign_event", "sign_keyset", "sign_location", "sign_checkpoint"]
+            }
+          },
+          "pubkey": {
+            "type": "string",
+            "pattern": "^[0-9a-f]+$"
+          }
+        }
+      }
+    },
+    "next_recovery_commitments": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "blake3", "sha3_256"],
+      "properties": {
+        "alg": { "const": "slh-dsa-sha2-128s" },
+        "blake3": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "sha3_256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "signatures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key_id", "alg", "sig"],
+        "properties": {
+          "key_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "alg": {
+            "type": "string",
+            "enum": ["ed25519", "ml-dsa-65", "slh-dsa-sha2-128s", "secp256k1-schnorr"]
+          },
+          "sig": { "type": "string", "pattern": "^[0-9a-f]+$" }
+        }
+      }
+    }
+  }
+}

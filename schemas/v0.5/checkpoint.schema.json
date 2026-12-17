@@ -1,0 +1,102 @@
+{
+  "$id": "urn:oap:schema:v0.5:checkpoint",
+  "title": "OAP v0.5 Portable Catalog Checkpoint Header",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "oap_version",
+    "type",
+    "checkpoint_id",
+    "authority_id",
+    "keyset_sequence",
+    "catalog_namespace",
+    "namespace_tag_hex",
+    "mode",
+    "sequence",
+    "prev_checkpoint_id",
+    "item_count",
+    "catalog_super_root_blake3",
+    "catalog_super_root_sha3_256",
+    "delta_bundle_blake3",
+    "created_at",
+    "signatures"
+  ],
+  "properties": {
+    "oap_version": { "const": "0.5" },
+    "type": { "const": "checkpoint" },
+    "checkpoint_id": {
+      "type": "string",
+      "pattern": "^oap-chk:blake3:[0-9a-f]{64}$"
+    },
+    "authority_id": {
+      "type": "string",
+      "pattern": "^oap-pub:blake3:[0-9a-f]{64}$"
+    },
+    "keyset_sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "catalog_namespace": {
+      "type": "string",
+      "minLength": 1
+    },
+    "namespace_tag_hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["full", "incremental"]
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "prev_checkpoint_id": {
+      "type": ["string", "null"],
+      "pattern": "^oap-chk:blake3:[0-9a-f]{64}$"
+    },
+    "prev_chain_txid": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "commitment_digest_blake3": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "item_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "catalog_super_root_blake3": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "catalog_super_root_sha3_256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "delta_bundle_blake3": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "created_at": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "signatures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key_id", "alg", "sig"],
+        "properties": {
+          "key_id": { "type": "string" },
+          "alg": { "type": "string" },
+          "sig": { "type": "string", "pattern": "^[0-9a-f]+$" }
+        }
+      }
+    }
+  }
+}

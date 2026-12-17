@@ -1,0 +1,65 @@
+{
+  "$id": "urn:oap:schema:v0.5:tree",
+  "title": "OAP v0.5 Detached FileTree Object",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "oap_version",
+    "type",
+    "tree_object_id",
+    "content_id",
+    "hash_alg",
+    "total_size",
+    "file_count",
+    "entries"
+  ],
+  "properties": {
+    "oap_version": { "const": "0.5" },
+    "type": { "const": "tree" },
+    "tree_object_id": {
+      "type": "string",
+      "pattern": "^oap-treeobj:blake3:[0-9a-f]{64}$"
+    },
+    "content_id": {
+      "type": "string",
+      "pattern": "^oap:tree:(blake3|sha256|sha3-256):[0-9a-f]{64}$"
+    },
+    "hash_alg": {
+      "type": "string",
+      "enum": ["blake3", "sha256", "sha3-256"]
+    },
+    "total_size": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "file_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "size", "hash"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "size": { "type": "integer", "minimum": 0 },
+          "hash": {
+            "type": "string",
+            "pattern": "^(blake3|sha256|sha3-256):[0-9a-f]{64}$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "btmh_pieces_root": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  }
+}
