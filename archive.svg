@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 456" stroke="#244cca" fill="none" stroke-linejoin="round">
+<defs>
+<pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r=".9" fill="#b5c1dc" stroke="none"/></pattern>
+<pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M1 0v4"/></pattern>
+<pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" opacity=".5"/></pattern>
+<g id="sheet" stroke-width="1.4">
+<path d="M53 93v10l170 85 170-85V93" fill="url(#hatch)"/>
+<path d="M53 93 223 8l170 85-170 85Z" fill="#f5f7ff"/>
+<path d="M223 178v10M65 93l158-79 158 79-158 79Z" stroke-width=".8"/>
+</g>
+<g id="node"><circle r="10" fill="#faf9f4" stroke-width="2"/><circle r="4" fill="#244cca"/></g>
+</defs>
+<path d="M0 0h510v456H0z" fill="url(#dots)" stroke="none"/>
+<path d="M53 93v238m340-238v238M223 8v425" stroke-dasharray="4 4"/>
+<use href="#sheet" y="238"/>
+<g transform="matrix(1 .5 -1 .5 223 259)">
+<path d="M0 0h144v144H0z" fill="url(#grid)"/>
+<path d="M24 24h96v96H24zM72 24v96M24 72h96" stroke-width="2"/>
+<use href="#node" x="24" y="24"/><use href="#node" x="120" y="24"/><use href="#node" x="24" y="120"/><use href="#node" x="120" y="120"/><use href="#node" x="72" y="72"/>
+</g>
+<use href="#sheet" y="119"/>
+<g transform="matrix(1 .5 -1 .5 223 140)">
+<path d="M72 12v30M24 68V42h96v26M24 68v22m96-22v22M8 114V90h32v24m64 0V90h32v24" stroke-width="2"/>
+<use href="#node" x="72" y="12"/><use href="#node" x="24" y="68"/><use href="#node" x="120" y="68"/>
+<path d="M0 114h16v16H0zm32 0h16v16H32zm64 0h16v16H96zm32 0h16v16h-16z" fill="#244cca"/>
+</g>
+<use href="#sheet"/>
+<g transform="matrix(1 .5 -1 .5 223 21)">
+<path d="M10 15h124v114H10z" fill="#e2eaff" stroke-width="2"/>
+<path d="M10 15h124v17H10zM24 46h38v11H24z" fill="#244cca"/>
+<path d="M24 72h94M24 83h74M24 94h94M24 105h53" stroke-width="3"/>
+<path d="M86 107v12" stroke-width="2"/>
+<path d="M88 107v12" stroke-width="1"/>
+<path d="M90 107v12" stroke-width="1"/>
+<path d="M92 107v12" stroke-width="2"/>
+<path d="M94 107v12" stroke-width="1"/>
+<path d="M96 107v12" stroke-width="1"/>
+<path d="M98 107v12" stroke-width="2"/>
+<path d="M100 107v12" stroke-width="1"/>
+<path d="M102 107v12" stroke-width="1"/>
+<path d="M104 107v12" stroke-width="2"/>
+<path d="M106 107v12" stroke-width="1"/>
+<path d="M108 107v12" stroke-width="1"/>
+<path d="M110 107v12" stroke-width="2"/>
+<path d="M112 107v12" stroke-width="1"/>
+<path d="M114 107v12" stroke-width="1"/>
+<path d="M116 107v12" stroke-width="2"/>
+</g>
+<g transform="translate(0 0)"><path d="M332 63l32-22h128"/><circle cx="332" cy="63" r="3" fill="#244cca"/><text x="490" y="32" text-anchor="end" font-family="monospace" font-size="13" letter-spacing="1" fill="#244cca" stroke="none">01 MANIFEST</text></g>
+<g transform="translate(0 119)"><path d="M332 63l32-22h128"/><circle cx="332" cy="63" r="3" fill="#244cca"/><text x="490" y="32" text-anchor="end" font-family="monospace" font-size="13" letter-spacing="1" fill="#244cca" stroke="none">02 PROOF</text></g>
+<g transform="translate(0 238)"><path d="M332 63l32-22h128"/><circle cx="332" cy="63" r="3" fill="#244cca"/><text x="490" y="32" text-anchor="end" font-family="monospace" font-size="13" letter-spacing="1" fill="#244cca" stroke="none">03 MIRRORS</text></g>
+</svg>
