@@ -22,7 +22,7 @@ Verify the original NIP-01 event ID and Schnorr signature before mapping a kind 
 
 ## 3. Run both indexes
 
-Index events idempotently by event ID. Keep existing relay feeds, torrent names, infohashes and clients operational. Compare publisher mappings, logical items, file counts and retrieval results before enabling native records. Do not collapse conflicting releases based on display names. Retain a reversible mapping to the original events.
+Index events idempotently by event ID. Keep existing relay feeds, torrent names, infohashes and clients operational. When dual-emitting native `oap.nostr@1.0` records, emit append-only catalog records (`manifest`, `keyset`, `event`) as NIP-01 regular **Kind `3420`** (`1000..9999` range, so unmodified NIP-01 relays never collapse multiple releases per publisher key via `10000..19999` replacement) and parameterized replaceable `location` heartbeats as **Kind `33420`**; OAP-aware relays SHOULD continue accepting historical **Kind `13420`** catalog events without per-pubkey replacement. Compare publisher mappings, logical items, file counts and retrieval results before enabling native records. Do not collapse conflicting releases based on display names. Retain a reversible mapping to the original events.
 
 A classical publisher can keep its key. A post-quantum signed checkpoint attests to the snapshot. It cannot replace the original publisher signature. Require independently authorized rotation for a stronger publisher policy.
 

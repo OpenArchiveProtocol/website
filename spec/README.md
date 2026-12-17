@@ -1,24 +1,32 @@
-# Open Archive Protocol (OAP) Specification
+<img src="./.github/heading.svg" alt="Open Archive Protocol" width="100%">
 
-**Organization:** `https://github.com/OpenArchiveProtocol` (`spec` repository)  
-**Domain & Go Vanity Root:** `openarchiveprotocol.org`  
-**Go Module Path:** `openarchiveprotocol.org/oap`  
-**HTTP sync:** `/.well-known/open-archive/v0.6/` (draft), `/.well-known/open-archive/v0.5/` (Go CLI)  
-**License:** Dual-licensed under `CC0-1.0` and `OWFa-1.0`
+# Protocol specification
+
+The rules for identifying files, signing releases and verifying a catalog across independent archives. Start with the v0.6 changes, then consult the historical core for inherited record formats.
+
+[Working draft](drafts/v0.6/core.md) · [Open issues](drafts/v0.6/core.md#8-open-issues) · [Record schemas](schemas/v0.5) · [Conformance fixtures](drafts/v0.6/vectors.json)
+
+Run the draft checks offline with Python 3.
+
+```sh
+python3 drafts/v0.6/verify.py
+```
+
+The [specification license](LICENSE) offers a choice of CC0-1.0 or OWFa-1.0.
 
 ## Current Working Draft · v0.6-draft.2
 
-Start with the [v0.6 Working Draft](drafts/v0.6/core.md) and its [open issues](drafts/v0.6/core.md#8-open-issues). This snapshot is for testing and review. The original core and profiles supply inherited rules. Existing signed records, schemas, test vectors and cryptographic domain separators stay unchanged.
+This snapshot is for testing and review. The original core and profiles supply inherited rules. Existing signed records, schemas, test vectors and cryptographic domain separators stay unchanged.
 
 - [IPFS](drafts/v0.6/ipfs.md) and [HTTPS](drafts/v0.6/https.md) distribution
 - [HTTP discovery and sync](drafts/v0.6/http-sync.md)
 - [Bitcoin recovery and explorer integration](drafts/v0.6/bitcoin.md)
 - [NostrFace onboarding](drafts/v0.6/nostrface.md)
-- [Distribution and recovery fixtures](drafts/v0.6/vectors.json). Run `python3 drafts/v0.6/verify.py` to check them.
+- [Distribution and recovery fixtures](drafts/v0.6/vectors.json)
 
 ## Historical Draft · v0.5
 
-The following overview and registry describe the v0.5 baseline at commit `d78bad6`. For v0.6, apply the changes above.
+The following overview and registry describe the v0.5 baseline at commit `2635a9c`. For v0.6, apply the changes above.
 
 Open Archive Protocol (OAP) separates its timeless cryptographic data model from transport-, chain-, and domain-specific conventions using an `nginx.conf`-style modular include architecture:
 
