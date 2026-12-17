@@ -1,9 +1,9 @@
 # OAP v0.6 — Distribution and recovery
 
 **Profile ID:** `oap.core@0.6`  
-**Status:** Working Draft · v0.6-draft.1
+**Status:** Working Draft · v0.6-draft.2
 
-This Working Draft extends the v0.5 core. Read the two together. All v0.5 rules remain in force except the changes listed here. The published Go examples target v0.5. No migration or Bitcoin genesis is assumed.
+This Working Draft extends the v0.5 core. Read the two together. All v0.5 rules remain in force except the changes listed here. No migration or Bitcoin genesis is assumed.
 
 ## 1. Version boundaries
 
@@ -61,18 +61,18 @@ Equality keeps the smaller size. Even one byte over a threshold triggers the nex
 
 For v0.6, the following rules supersede the compression language in v0.5 core §9 and the full-bundle hash wording in v0.5 anchoring §3.2.
 
-1. Encode the inner map containing exactly `mode`, `oap_version` (the string `0.5`), `records` and `sequence` using Core Deterministic CBOR. Take the mode and sequence from the checkpoint header and preserve record order. Hash those bytes with BLAKE3 for `header.delta_bundle_blake3` and the corresponding 32-byte input to the recursive commitment.
-2. Assemble the signed header, keysets and records into the outer deterministic CBOR file defined in Bitcoin recovery §2. The canonical file is uncompressed. Use these file bytes for BitTorrent packing and IPFS import. The BTIH hashes the encoded torrent info dictionary.
+1. Emit `records` in topological dependency order (`keyset` $\rightarrow$ detached `tree` $\rightarrow$ `manifest` $\rightarrow$ `event` $\rightarrow$ `location`) so restoring nodes can verify in a single pass. Encode the inner map containing exactly `mode`, `oap_version` (the string `0.5`), `records` and `sequence` using Core Deterministic CBOR, preserving that exact record order. Hash those inner CBOR bytes with BLAKE3 for `header.delta_bundle_blake3`, and with the envelope's selected hash algorithm $H$ (`blake3`, `sha256` or `sha3-256`) for the 32-byte payload input $B_N$ to the recursive commitment.
+2. Assemble the signed `header`, contiguous authority `keysets`, `records` and any intervening `transitions` into the outer deterministic CBOR file `checkpoint.oap.cbor` defined in Bitcoin recovery §3. The canonical file is uncompressed. Use these file bytes for BitTorrent packing and IPFS import. The BTIH hashes the encoded torrent info dictionary.
 3. A transport MAY apply Zstandard framing only when its binding permits it and the recipient explicitly accepts it. A receiver MUST enforce a decoded size limit and recover the exact original bytes before checking the file. Compressed bytes MUST NOT enter the checkpoint digest or canonical torrent. The HTTPS mirror profile requires identity encoding.
 
 ## 8. Open issues
 
 This snapshot does not freeze the wire format or authorize production genesis.
 
-- **Bitcoin recovery.** Specify the exact commitment inputs for batch and rotation modes, including how later bundles prove each intervening transition. Resolve hash selector interoperability before freezing the envelope.
-- **NostrFace.** Test conflicting releases, missing digests, publisher upgrades and rollback against the legacy catalog before cutover.
-- **Interoperability.** Compare independent implementations at every piece-size boundary. Test a signed full snapshot, batch, rotation and incremental restore, including failures and chain reorganizations. Define the cross-language release criteria from those results.
+- **Autonomous recovery proof.** Exercise all four anchor modes, key rotation, corrupt mirrors, missing checkpoints and chain reorganizations end-to-end against an imported NostrFace catalog with the original relay shut down.
+- **NostrFace cutover.** Test conflicting releases, missing digests, publisher upgrades and rollback against the legacy catalog before dual-publishing native records.
+- **Cross-language verification.** Compare independent implementations (`oap-go`, TypeScript and Rust) across every piece-size boundary and commitment mode before tagging a release candidate.
 
 ## 9. Fixture scope
 
-Run `python3 verify.py` in this directory. Fixtures cover mirror byte identity, piece-size transitions, the 252-byte hybrid info dictionary and envelope framing. The 79-byte CBOR packing example has a deliberately incomplete unsigned header. Its envelope uses a placeholder commitment. It cannot establish signature validity, baton continuity, catalog recovery or network availability.
+Run `python3 verify.py` in this directory. Fixtures cover mirror byte identity, all 22 piece-size transitions, the 252-byte hybrid info dictionary, envelope framing, and a 4-step recursive commitment chain exercising `full` (`0x01`), `batch` (`0x03`), `key_lifecycle` (`0x04`) and `incremental` (`0x02`) modes.

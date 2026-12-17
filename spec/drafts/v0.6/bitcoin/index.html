@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bitcoin recovery · oap.bitcoin-opreturn@0.6 · OAP</title>
-<meta name="description" content="Bitcoin recovery · oap.bitcoin-opreturn@0.6 · Working Draft · v0.6-draft.1 of the Open Archive Protocol.">
+<meta name="description" content="Bitcoin recovery · oap.bitcoin-opreturn@0.6 · Working Draft · v0.6-draft.2 of the Open Archive Protocol.">
 <link rel="icon" href="../../../../mark.svg">
 <link rel="stylesheet" href="../../../../style.css">
 </head>
@@ -36,7 +36,7 @@
 <a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
   <article>
-    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.1 · oap.bitcoin-opreturn@0.6</span>
+    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.2 · oap.bitcoin-opreturn@0.6</span>
       <div class="sources"><a href="../../../../spec/drafts/v0.6/bitcoin.md">Raw Markdown</a>
       <a href="../../../../spec-v0.6.zip" download>Source ZIP</a></div>
     </div>
@@ -54,13 +54,14 @@
 <a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></details>
     <details class="mobile-toc"><summary>On this page</summary><a href="#1-envelope">1. Envelope</a>
-<a href="#2-bundle-and-locator">2. Bundle and locator</a>
-<a href="#3-restore">3. Restore</a>
-<a href="#4-explorer-integration">4. Explorer integration</a></details>
+<a href="#2-commitment-preimages-for-all-four-modes">2. Commitment preimages for all four modes</a>
+<a href="#3-bundle-and-locator">3. Bundle and locator</a>
+<a href="#4-restore">4. Restore</a>
+<a href="#5-explorer-integration">5. Explorer integration</a></details>
 
     <h1 id="bitcoin-recovery-and-independent-discovery">Bitcoin recovery and independent discovery</h1>
 <p><strong>Profile ID:</strong> <code>oap.bitcoin-opreturn@0.6</code><br>
-<strong>Status:</strong> Working Draft · v0.6-draft.1</p>
+<strong>Status:</strong> Working Draft · v0.6-draft.2</p>
 <p>This wire format is open for testing before genesis. No production deployment is implied. The v0.5 anchoring profile supplies the base layout, baton spend rule and recursive digest.</p>
 <h2 id="1-envelope">1. Envelope <a class="anchor" href="#1-envelope" aria-label="Link to 1. Envelope">#</a></h2>
 <p>Dispatch by the first four bytes. Decode <code>4f415005</code> only as v0.5. The new magic <code>4f415006</code> selects the following rules. Never reinterpret an old slug as a locator.</p>
@@ -86,7 +87,7 @@
 </tr>
 <tr>
 <td>24–55</td>
-<td>Unchanged v0.5 recursive commitment, including its original domain separator</td>
+<td>32-byte recursive commitment <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">D_N</annotation></semantics></math></span> under byte 22's hash selector <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span> (<code>0x01</code> <code>blake3</code>, <code>0x02</code> <code>sha256</code>, <code>0x03</code> <code>sha3-256</code>)</td>
 </tr>
 <tr>
 <td>56–59</td>
@@ -99,33 +100,81 @@
 </tbody>
 </table></div>
 <p>Every baton spend on a lineage increments <code>sequence</code> by 1 across all four modes (<code>0x01</code>..<code>0x04</code>). Modes <code>1</code> and <code>2</code> MUST set bit 1 and carry exactly 80 bytes. Modes <code>3</code> and <code>4</code> MUST clear bit 1 and carry exactly 56 bytes. Other modes, lengths and locator tags are unsupported and MUST NOT advance a verified tip. This first encoding supports BitTorrent only. A full CID does not fit this field. Never truncate a CID.</p>
-<h2 id="2-bundle-and-locator">2. Bundle and locator <a class="anchor" href="#2-bundle-and-locator" aria-label="Link to 2. Bundle and locator">#</a></h2>
-<p>For each full or incremental checkpoint, encode a single uncompressed RFC 8949 Core Deterministic CBOR file named <code>checkpoint.oap.cbor</code> (no <code>.zst</code> wrapper inside the torrent) containing a three-key map:</p>
+<h2 id="2-commitment-preimages-for-all-four-modes">2. Commitment preimages for all four modes <a class="anchor" href="#2-commitment-preimages-for-all-four-modes" aria-label="Link to 2. Commitment preimages for all four modes">#</a></h2>
+<p>Every anchor at sequence <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span> computes its 32-byte recursive commitment over a 160-byte preimage using the hash function <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span> selected at byte 22:</p>
+<p><span class="equation" tabindex="0"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>D</mi><mi>N</mi></msub><mo>=</mo><mi>H</mi><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mrow><mtext>&quot;OAP-CHK-COMMIT-v0.5\</mtext><mrow></mrow><mtext>x00&quot;</mtext></mrow><mo>∥</mo><msub><mtext>ns</mtext><mn>8</mn></msub><mo>∥</mo><mtext>u32be</mtext><mo stretchy="false">(</mo><msub><mtext>seq</mtext><mi>N</mi></msub><mo stretchy="false">)</mo><mo>∥</mo><msub><mi>D</mi><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>∥</mo><msub><mtext>prev_chain_txid</mtext><mn>32</mn></msub><mo>∥</mo><msub><mi>R</mi><mi>N</mi></msub><mo>∥</mo><msub><mi>B</mi><mi>N</mi></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">D_N = H\big(\text{&quot;OAP-CHK-COMMIT-v0.5\textbackslash{}x00&quot;} \parallel \text{ns}_{8} \parallel \text{u32be}(\text{seq}_N) \parallel D_{N-1} \parallel \text{prev\_chain\_txid}_{32} \parallel R_N \parallel B_N\big)</annotation></semantics></math></span></span></p>
+<p>At genesis (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>seq</mtext><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\text{seq}_0 = 0</annotation></semantics></math></span>), <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">D_{-1}</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>prev_chain_txid</mtext><mn>32</mn></msub></mrow><annotation encoding="application/x-tex">\text{prev\_chain\_txid}_{32}</annotation></semantics></math></span> are 32 zero bytes each. On later steps, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>prev_chain_txid</mtext><mn>32</mn></msub></mrow><annotation encoding="application/x-tex">\text{prev\_chain\_txid}_{32}</annotation></semantics></math></span> is the 32-byte big-endian display hex decoding of the immediately preceding baton transaction ID. Count fields saturate at <code>0xFFFFFFFF</code>.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Wire bytes</th>
+<th><code>item_count</code></th>
+<th>State root <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">R_N</annotation></semantics></math></span></th>
+<th>Payload digest <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">B_N</annotation></semantics></math></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x01</code> (<code>full</code>)</td>
+<td>80 (<code>BTIH</code>)</td>
+<td>Active catalog objects</td>
+<td>Catalog Super-Root under <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span> over all active objects</td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false">(</mo><mtext>CoreDetCBOR</mtext><mo stretchy="false">(</mo><mo stretchy="false">{</mo><msub><mtext>&quot;mode&quot;:&quot;full&quot;,&quot;oap_version&quot;:&quot;0.5&quot;,&quot;records&quot;:records,&quot;sequence&quot;:seq</mtext><mi>N</mi></msub><mo stretchy="false">}</mo><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">H(\text{CoreDetCBOR}(\{\text{&quot;mode&quot;:&quot;full&quot;,&quot;oap\_version&quot;:&quot;0.5&quot;,&quot;records&quot;:records,&quot;sequence&quot;:seq}_N\}))</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td><code>0x02</code> (<code>incremental</code>)</td>
+<td>80 (<code>BTIH</code>)</td>
+<td><code>len(records)</code> in delta</td>
+<td>Cumulative Catalog Super-Root under <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span> after applying delta</td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false">(</mo><mtext>CoreDetCBOR</mtext><mo stretchy="false">(</mo><mo stretchy="false">{</mo><msub><mtext>&quot;mode&quot;:&quot;incremental&quot;,&quot;oap_version&quot;:&quot;0.5&quot;,&quot;records&quot;:records,&quot;sequence&quot;:seq</mtext><mi>N</mi></msub><mo stretchy="false">}</mo><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">H(\text{CoreDetCBOR}(\{\text{&quot;mode&quot;:&quot;incremental&quot;,&quot;oap\_version&quot;:&quot;0.5&quot;,&quot;records&quot;:records,&quot;sequence&quot;:seq}_N\}))</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td><code>0x03</code> (<code>batch</code>)</td>
+<td>56</td>
+<td><code>len(batch_records)</code></td>
+<td>Cumulative Catalog Super-Root under <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span> after applying <code>batch_records</code></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false">(</mo><mtext>CoreDetCBOR</mtext><mo stretchy="false">(</mo><mo stretchy="false">{</mo><msub><mtext>&quot;mode&quot;:&quot;batch&quot;,&quot;oap_version&quot;:&quot;0.5&quot;,&quot;records&quot;:batch_records,&quot;sequence&quot;:seq</mtext><mi>N</mi></msub><mo stretchy="false">}</mo><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">H(\text{CoreDetCBOR}(\{\text{&quot;mode&quot;:&quot;batch&quot;,&quot;oap\_version&quot;:&quot;0.5&quot;,&quot;records&quot;:batch\_records,&quot;sequence&quot;:seq}_N\}))</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td><code>0x04</code> (<code>key_lifecycle</code>)</td>
+<td>56</td>
+<td>New authority <code>keyset.sequence</code></td>
+<td>Unchanged active Catalog Super-Root <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">R_{N-1}</annotation></semantics></math></span> under <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false">(</mo><mrow><mtext>&quot;OAP-KEYSET-v0.5\</mtext><mrow></mrow><mtext>x00&quot;</mtext></mrow><mo>∥</mo><mtext>JCS</mtext><mo stretchy="false">(</mo><mtext>signed_keyset</mtext><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">H(\text{&quot;OAP-KEYSET-v0.5\textbackslash{}x00&quot;} \parallel \text{JCS}(\text{signed\_keyset}))</annotation></semantics></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Keeping <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>N</mi></msub><mo>=</mo><msub><mi>R</mi><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">R_N = R_{N-1}</annotation></semantics></math></span> on <code>Mode 0x04</code> lets an air-gapped cold recovery key construct and broadcast an emergency authority key rotation knowing only <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>D</mi><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msub><mo separator="true">,</mo><msub><mtext>txid</mtext><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msub><mo separator="true">,</mo><msub><mi>R</mi><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(D_{N-1}, \text{txid}_{N-1}, R_{N-1})</annotation></semantics></math></span> and the new signed <code>keyset</code> JCS, without holding the catalog database.</p>
+<h2 id="3-bundle-and-locator">3. Bundle and locator <a class="anchor" href="#3-bundle-and-locator" aria-label="Link to 3. Bundle and locator">#</a></h2>
+<p>For each full or incremental checkpoint, encode a single uncompressed RFC 8949 Core Deterministic CBOR file named <code>checkpoint.oap.cbor</code> (no <code>.zst</code> wrapper inside the torrent) containing:</p>
 <ul>
 <li><code>header</code>: The signed <code>oap_version: &quot;0.5&quot;</code>, <code>type: &quot;checkpoint&quot;</code> header object.</li>
-<li><code>keysets</code>: Array of signed <code>type: &quot;keyset&quot;</code> records establishing the checkpoint authority's key history (genesis through current sequence on a <code>full</code> snapshot, or any authority keysets rotated since the prior checkpoint—including intervening <code>Mode 0x04</code> anchors—on an <code>incremental</code> bundle).</li>
-<li><code>records</code>: Array of signed catalog records (all active catalog objects on a <code>full</code> snapshot, or delta objects added/updated since the prior checkpoint—including intervening <code>Mode 0x03</code> payload batches—on an <code>incremental</code> bundle).</li>
+<li><code>keysets</code>: Strictly contiguous, non-empty array of signed <code>type: &quot;keyset&quot;</code> records for <code>header.authority_id</code> ending at <code>header.keyset_sequence</code> (genesis through current sequence on a <code>full</code> snapshot, or authority keysets needed to advance from the prior checkpoint on an <code>incremental</code> bundle), with no duplicate or unrelated keysets.</li>
+<li><code>records</code>: Topologically ordered array (<code>keyset</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> detached <code>tree</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> <code>manifest</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> <code>event</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> <code>location</code>) of signed catalog records (all active catalog objects on a <code>full</code> snapshot, or delta objects added/updated at <code>header.sequence</code> on an <code>incremental</code> bundle).</li>
+<li><code>transitions</code> <em>(optional; omitted when empty)</em>: Strictly ascending-sequence array proving every intervening 56-byte <code>Mode 0x03</code> (<code>{&quot;mode&quot;: &quot;batch&quot;, &quot;records&quot;: [...], &quot;sequence&quot;: k, &quot;txid&quot;: &quot;&lt;64-hex&gt;&quot;}</code>) or <code>Mode 0x04</code> (<code>{&quot;keyset&quot;: {...}, &quot;mode&quot;: &quot;key_lifecycle&quot;, &quot;sequence&quot;: k, &quot;txid&quot;: &quot;&lt;64-hex&gt;&quot;}</code>) baton step between the prior checkpoint and <code>header.sequence</code>.</li>
 </ul>
-<p>For v0.6 this rule supersedes the full snapshot hash wording in v0.5 anchoring §3.2. Use BLAKE3 (selector 0x01) for this draft’s checkpoint fixtures. <code>header.delta_bundle_blake3</code> (and <code>delta_bundle_hash_N</code> inside <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">D_N</annotation></semantics></math></span>) hashes the Deterministic CBOR encoding of <code>{&quot;mode&quot;: header.mode, &quot;oap_version&quot;: &quot;0.5&quot;, &quot;records&quot;: records, &quot;sequence&quot;: header.sequence}</code>, while the <code>BTIH</code> locator hashes the bencoded <code>info</code> dictionary of the outer <code>checkpoint.oap.cbor</code> file.</p>
+<p><code>header.delta_bundle_blake3</code> always hashes the inner CBOR map (<code>{&quot;mode&quot;: header.mode, &quot;oap_version&quot;: &quot;0.5&quot;, &quot;records&quot;: records, &quot;sequence&quot;: header.sequence}</code>) with BLAKE3, while <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">B_N</annotation></semantics></math></span> inside <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">D_N</annotation></semantics></math></span> hashes those exact inner CBOR bytes with byte 22's selector <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span>.</p>
 <p>Package <code>checkpoint.oap.cbor</code> using the Canonical BitTorrent <code>1.1</code> hybrid multi-file dictionary layout (<code>forceMultiFile = true</code>, <code>meta version = 2</code>, <code>name = &quot;oap-checkpoint&quot;</code>, <code>path = [&quot;checkpoint.oap.cbor&quot;]</code>, <code>piece length</code> selected by the exact v0.6 core §6 ladder over the uncompressed file size). Because the torrent contains a single file, zero <code>.pad</code> entries are emitted in <code>info.files</code>. Compute the 20-byte <code>BTIH</code> locator as <code>SHA-1(bencode(info))</code>. The bundle MUST NOT include its own torrent locator or current transaction ID.</p>
 <p>Obtain metadata via the swarm using the v1 infohash. Verify that the info dictionary matches the locator and enforce the expected single-file <code>oap-checkpoint</code> layout and size budget. The locator assists discovery only. It does not authorize content. Alternative HTTPS or IPFS sources MAY supply the identical <code>checkpoint.oap.cbor</code> bytes.</p>
-<h2 id="3-restore">3. Restore <a class="anchor" href="#3-restore" aria-label="Link to 3. Restore">#</a></h2>
+<h2 id="4-restore">4. Restore <a class="anchor" href="#4-restore" aria-label="Link to 4. Restore">#</a></h2>
 <ol>
 <li>Begin with a trusted genesis transaction, namespace and publisher authority. Follow confirmed baton spends on the selected chain. Reject sequence gaps and unapproved resets.</li>
-<li>Locate the latest full checkpoint on that lineage and all later baton transactions. Require a new full snapshot after at most eleven incremental checkpoints. Intervening 56-byte <code>Mode 0x03</code> or <code>Mode 0x04</code> baton spends advance <code>sequence</code> and lock <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>D</mi><mi>k</mi></msub><mo separator="true">,</mo><msub><mtext>txid</mtext><mi>k</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(D_k, \text{txid}_k)</annotation></semantics></math></span> into the recursive digest chain; their rotated authority <code>keysets</code> or batch <code>records</code> MUST appear in the next <code>Mode 0x02</code> or <code>Mode 0x01</code> <code>checkpoint.oap.cbor</code> bundle. Stop if any required bundle is unavailable.</li>
-<li>For each checkpoint bundle in order, decode <code>checkpoint.oap.cbor</code>, advance and verify the authority <code>keysets</code> chain, recompute the inner <code>records</code> CBOR digest against <code>header.delta_bundle_blake3</code>, and verify <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">D_N</annotation></semantics></math></span> against the on-chain commitment using the immediately preceding baton transaction's <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>D</mi><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msub><mo separator="true">,</mo><msub><mtext>txid</mtext><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(D_{N-1}, \text{txid}_{N-1})</annotation></semantics></math></span> (32 zero bytes each at genesis). Validate <code>header.signatures</code>, namespace, sequence and computed catalog Super-Roots. A snapshot lacking genesis-to-tip authority <code>keysets</code> requires a separately trusted key history.</li>
+<li>Locate the latest full checkpoint on that lineage and all later baton transactions. Require a new full snapshot after at most eleven incremental checkpoints. Stop if any required checkpoint bundle is unavailable.</li>
+<li>For each checkpoint bundle in order, decode <code>checkpoint.oap.cbor</code>, enforce contiguous non-empty authority <code>keysets</code>, replay any <code>transitions</code> step-by-step against the intervening on-chain <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>D</mi><mi>k</mi></msub><mo separator="true">,</mo><msub><mtext>txid</mtext><mi>k</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(D_k, \text{txid}_k)</annotation></semantics></math></span> anchors, recompute the inner <code>records</code> CBOR digest against <code>header.delta_bundle_blake3</code> (and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">B_N</annotation></semantics></math></span> under selector <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span>), and verify <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">D_N</annotation></semantics></math></span> against the on-chain commitment. Validate <code>header.signatures</code>, namespace, sequence and computed catalog Super-Roots. A snapshot lacking genesis-to-tip authority <code>keysets</code> requires a separately trusted key history.</li>
 <li>Apply only to staged state. Publish the restored catalog after the final root matches. This recovers catalog records. Model files still need reachable mirrors.</li>
 </ol>
-<h2 id="4-explorer-integration">4. Explorer integration <a class="anchor" href="#4-explorer-integration" aria-label="Link to 4. Explorer integration">#</a></h2>
+<h2 id="5-explorer-integration">5. Explorer integration <a class="anchor" href="#5-explorer-integration" aria-label="Link to 5. Explorer integration">#</a></h2>
 <p>An observer such as opreturn.xyz can index block hash, height, transaction ID, first input outpoint, baton output, header and locator. Validate the transaction layout before checking the v0.5 baton rule. Track tips by network and trusted genesis transaction ID, never by the 8-byte namespace tag alone. Roll back orphaned records and replay the replacement branch on reorganization.</p>
 <p>Expose chain continuity separately from bundle verification. An unfamiliar genesis is a candidate. A reset is a claim until independently authorized. A chain-only observer MUST NOT report a verified catalog or post-quantum signature based solely on flags. Suppress automatic recovery links for untrusted lineages.</p>
 
     <a href="#top">Back to top ↑</a>
   </article>
   <nav class="rail toc" aria-label="On this page"><small>On this page</small><a href="#1-envelope">1. Envelope</a>
-<a href="#2-bundle-and-locator">2. Bundle and locator</a>
-<a href="#3-restore">3. Restore</a>
-<a href="#4-explorer-integration">4. Explorer integration</a></nav>
+<a href="#2-commitment-preimages-for-all-four-modes">2. Commitment preimages for all four modes</a>
+<a href="#3-bundle-and-locator">3. Bundle and locator</a>
+<a href="#4-restore">4. Restore</a>
+<a href="#5-explorer-integration">5. Explorer integration</a></nav>
 </main>
 <footer>
   <div class="wrap bar">

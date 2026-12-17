@@ -1,12 +1,22 @@
-# `website` — `openarchiveprotocol.org` Static Docs & Vanity Go Root
+<img src="./.github/heading.svg" alt="Open Archive Protocol" width="100%">
 
-**Organization:** `https://github.com/OpenArchiveProtocol` (`website` repository)  
-**Domain:** `openarchiveprotocol.org`  
-**Design:** Zero-JavaScript static HTML, schema hosting, NIP-05 identity, and `<meta name="go-import">` vanity module routing (`openarchiveprotocol.org/oap`) decoupling Go imports from any single code forge (GitHub, Codeberg, Radicle).
+# Website and documentation
+
+The static site for Open Archive Protocol. Read the working draft, inspect real test vectors and follow a signed NostrFace event from its file list to a verifiable tree ID.
+
+[Homepage](index.html) · [Specification index](reference.html) · [Developer guide](start.html) · [Documentation renderer](render-docs.mjs)
+
+## Preview locally
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+Open [the local site](http://127.0.0.1:8080/). All pages work without a build step. Node.js is needed only to regenerate the reader.
 
 ## Layout
 
-- `index.html` — Zero-JS protocol overview, `oap.core@0.5` architecture, and pluggable profile registry.
+- `index.html` — Zero-JavaScript overview, signed catalog example and profile registry.
 - `oap/index.html` — Go vanity module endpoint (`openarchiveprotocol.org/oap?go-get=1`).
 - `.well-known/nostr.json` — NIP-05 protocol identity (`_@openarchiveprotocol.org`).
 - `schemas/v0.5/` — Static JSON Schema hosting directory (`/.well-known/open-archive/v0.5/` compatible).
@@ -15,7 +25,7 @@
 
 Open `index.html` directly or serve this directory as a static site. The overview links to the ecosystem roadmap, specification reference and CLI guide. All four pages share `style.css` and require no build or browser scripts.
 
-Run `sh sync-spec.sh` from this directory with sibling `spec` and `oap-go` Git repositories to refresh the ZIP downloads, Markdown, JSON schemas and vectors using the pinned v0.5 spec commit, the v0.6-draft.1 spec tag and the committed Go HEAD. Requires Git, unzip and the build dependencies below. Review removed or renamed files separately and update the links in `reference.html`. For a local preview of the next committed spec revision use `SPEC_REF=HEAD sh sync-spec.sh`. The ZIPs contain their source commit IDs in the archive comment (`unzip -z`).
+Run `sh sync-spec.sh` from this directory with sibling `spec` and `oap-go` Git repositories to refresh the ZIP downloads, Markdown, JSON schemas and vectors using the pinned v0.5 spec commit, the v0.6-draft.2 spec tag and the committed Go HEAD. Requires Git, unzip and the build dependencies below. Review removed or renamed files separately and update the links in `reference.html`. For a local preview of the next committed spec revision use `SPEC_REF=HEAD sh sync-spec.sh`. The ZIPs contain their source commit IDs in the archive comment (`unzip -z`).
 
 Before deploying, set the Go import metadata in `oap/index.html` to the confirmed public Git repository URL. The current organization URL is a placeholder.
 

@@ -3,10 +3,10 @@
 **Organization:** `https://github.com/OpenArchiveProtocol` (`spec` repository)  
 **Domain & Go Vanity Root:** `openarchiveprotocol.org`  
 **Go Module Path:** `openarchiveprotocol.org/oap`  
-**HTTP sync:** `/.well-known/open-archive/v0.6/` (draft), `/.well-known/open-archive/v0.5/` (Go CLI)
+**HTTP sync:** `/.well-known/open-archive/v0.6/` (draft), `/.well-known/open-archive/v0.5/` (Go CLI)  
 **License:** Dual-licensed under `CC0-1.0` and `OWFa-1.0`
 
-## Current Working Draft · v0.6-draft.1
+## Current Working Draft · v0.6-draft.2
 
 Start with the [v0.6 Working Draft](drafts/v0.6/core.md) and its [open issues](drafts/v0.6/core.md#8-open-issues). This snapshot is for testing and review. The original core and profiles supply inherited rules. Existing signed records, schemas, test vectors and cryptographic domain separators stay unchanged.
 

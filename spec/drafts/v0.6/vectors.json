@@ -38,6 +38,84 @@
     "envelope_hex": "4f4150060101c1930f20a2b661dd00000000000000000102000000000000000000000000000000000000000000000000000000000000000042544948897d18835046903ee8cd7d2c9afafc46f453a710",
     "scope": "packing and locator only, unsigned header and placeholder commitment"
   },
+  "commitment_chain": {
+    "hash_alg": "sha256",
+    "hash_code": 2,
+    "namespace_hex": "c1930f20a2b661dd",
+    "steps": [
+      {
+        "sequence": 0,
+        "mode": "full",
+        "mode_code": 1,
+        "txid": "1010101010101010101010101010101010101010101010101010101010101010",
+        "item_count": 1,
+        "records": [
+          {
+            "manifest_id": "oap-manifest:blake3:0101010101010101010101010101010101010101010101010101010101010101",
+            "oap_version": "0.5",
+            "type": "manifest"
+          }
+        ],
+        "super_root": "27017d902f13ccad9bc10a020ce4289c40acf61409778415d33996507b49215e",
+        "payload_digest": "e85c62f85cf142eb42d481c14eb952a940d935005d1c794ef6fef5aee98cf0ed",
+        "commitment": "7a7565e8b04a41fbb391fb5d92f94048ea7812d13468d7a03657f070572ed8af",
+        "envelope_hex": "4f4150060101c1930f20a2b661dd000000000000000102037a7565e8b04a41fbb391fb5d92f94048ea7812d13468d7a03657f070572ed8af425449480101010101010101010101010101010101010101"
+      },
+      {
+        "sequence": 1,
+        "mode": "batch",
+        "mode_code": 3,
+        "txid": "2020202020202020202020202020202020202020202020202020202020202020",
+        "item_count": 1,
+        "records": [
+          {
+            "manifest_id": "oap-manifest:blake3:0202020202020202020202020202020202020202020202020202020202020202",
+            "oap_version": "0.5",
+            "type": "manifest"
+          }
+        ],
+        "super_root": "dc3a9108b3769e6f01fcbf0e232faea46c423cd35b2e4578a5f70a10d3d0da1d",
+        "payload_digest": "f6ee42db1689c137a0df1dd3cb3878da7e0195dfe16f002a312f9b8daf5922c5",
+        "commitment": "b3dd2ce2b3dabb90dd0954af0d69e8dbbf940f91e0a3118b56c98c7be5f44865",
+        "envelope_hex": "4f4150060301c1930f20a2b661dd00000001000000010201b3dd2ce2b3dabb90dd0954af0d69e8dbbf940f91e0a3118b56c98c7be5f44865"
+      },
+      {
+        "sequence": 2,
+        "mode": "key_lifecycle",
+        "mode_code": 4,
+        "txid": "3030303030303030303030303030303030303030303030303030303030303030",
+        "item_count": 1,
+        "keyset": {
+          "oap_version": "0.5",
+          "publisher_id": "oap-pub:blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sequence": 1,
+          "type": "keyset"
+        },
+        "super_root": "dc3a9108b3769e6f01fcbf0e232faea46c423cd35b2e4578a5f70a10d3d0da1d",
+        "payload_digest": "7c3a7d461630ba227a40768057b421066ca94febd78b168d806aaf052117b70f",
+        "commitment": "8bf04f2b779a3ff3f25200d8aaafa5a2b69e9abe7fc882c679e4ff1dea2b0f5d",
+        "envelope_hex": "4f4150060401c1930f20a2b661dd000000020000000102018bf04f2b779a3ff3f25200d8aaafa5a2b69e9abe7fc882c679e4ff1dea2b0f5d"
+      },
+      {
+        "sequence": 3,
+        "mode": "incremental",
+        "mode_code": 2,
+        "txid": "4040404040404040404040404040404040404040404040404040404040404040",
+        "item_count": 1,
+        "records": [
+          {
+            "manifest_id": "oap-manifest:blake3:0303030303030303030303030303030303030303030303030303030303030303",
+            "oap_version": "0.5",
+            "type": "manifest"
+          }
+        ],
+        "super_root": "07d894723a8816d10c87ed5700421fcdf15c814a894c3c10dd106d0e103d41a9",
+        "payload_digest": "2f52c109a1525a432f0b0ab78bc10e85698197707fbecbd764fb71e6267fbb40",
+        "commitment": "c41dd7740dc64905629b500cc89be9b72438dc9a68777b025c59368963cab789",
+        "envelope_hex": "4f4150060201c1930f20a2b661dd00000003000000010203c41dd7740dc64905629b500cc89be9b72438dc9a68777b025c59368963cab789425449480303030303030303030303030303030303030303"
+      }
+    ]
+  },
   "envelopes": [
     {
       "name": "full",
@@ -81,93 +159,27 @@
     }
   ],
   "piece_lengths": [
-    {
-      "size_bytes": 0,
-      "piece_bytes": 262144
-    },
-    {
-      "size_bytes": 524288000,
-      "piece_bytes": 262144
-    },
-    {
-      "size_bytes": 524288001,
-      "piece_bytes": 524288
-    },
-    {
-      "size_bytes": 1048576000,
-      "piece_bytes": 524288
-    },
-    {
-      "size_bytes": 1048576001,
-      "piece_bytes": 1048576
-    },
-    {
-      "size_bytes": 2097152000,
-      "piece_bytes": 1048576
-    },
-    {
-      "size_bytes": 2097152001,
-      "piece_bytes": 2097152
-    },
-    {
-      "size_bytes": 4194304000,
-      "piece_bytes": 2097152
-    },
-    {
-      "size_bytes": 4194304001,
-      "piece_bytes": 4194304
-    },
-    {
-      "size_bytes": 8388608000,
-      "piece_bytes": 4194304
-    },
-    {
-      "size_bytes": 8388608001,
-      "piece_bytes": 8388608
-    },
-    {
-      "size_bytes": 16777216000,
-      "piece_bytes": 8388608
-    },
-    {
-      "size_bytes": 16777216001,
-      "piece_bytes": 16777216
-    },
-    {
-      "size_bytes": 33554432000,
-      "piece_bytes": 16777216
-    },
-    {
-      "size_bytes": 33554432001,
-      "piece_bytes": 33554432
-    },
-    {
-      "size_bytes": 67108864000,
-      "piece_bytes": 33554432
-    },
-    {
-      "size_bytes": 67108864001,
-      "piece_bytes": 67108864
-    },
-    {
-      "size_bytes": 3825205248000,
-      "piece_bytes": 67108864
-    },
-    {
-      "size_bytes": 3825205248001,
-      "piece_bytes": 134217728
-    },
-    {
-      "size_bytes": 7650410496000,
-      "piece_bytes": 134217728
-    },
-    {
-      "size_bytes": 7650410496001,
-      "piece_bytes": 268435456
-    },
-    {
-      "size_bytes": 15300820992001,
-      "piece_bytes": 268435456
-    }
+    {"size_bytes": 0, "piece_bytes": 262144},
+    {"size_bytes": 524288000, "piece_bytes": 262144},
+    {"size_bytes": 524288001, "piece_bytes": 524288},
+    {"size_bytes": 1048576000, "piece_bytes": 524288},
+    {"size_bytes": 1048576001, "piece_bytes": 1048576},
+    {"size_bytes": 2097152000, "piece_bytes": 1048576},
+    {"size_bytes": 2097152001, "piece_bytes": 2097152},
+    {"size_bytes": 4194304000, "piece_bytes": 2097152},
+    {"size_bytes": 4194304001, "piece_bytes": 4194304},
+    {"size_bytes": 8388608000, "piece_bytes": 4194304},
+    {"size_bytes": 8388608001, "piece_bytes": 8388608},
+    {"size_bytes": 16777216000, "piece_bytes": 8388608},
+    {"size_bytes": 16777216001, "piece_bytes": 16777216},
+    {"size_bytes": 33554432000, "piece_bytes": 16777216},
+    {"size_bytes": 33554432001, "piece_bytes": 33554432},
+    {"size_bytes": 67108864000, "piece_bytes": 33554432},
+    {"size_bytes": 67108864001, "piece_bytes": 67108864},
+    {"size_bytes": 3825205248000, "piece_bytes": 67108864},
+    {"size_bytes": 3825205248001, "piece_bytes": 134217728},
+    {"size_bytes": 7650410496000, "piece_bytes": 134217728},
+    {"size_bytes": 7650410496001, "piece_bytes": 268435456},
+    {"size_bytes": 15300820992001, "piece_bytes": 268435456}
   ]
 }

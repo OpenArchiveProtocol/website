@@ -1,7 +1,7 @@
 # IPFS distribution
 
 **Profile ID:** `oap.ipfs@1.0`  
-**Status:** Working Draft · v0.6-draft.1
+**Status:** Working Draft · v0.6-draft.2
 
 This optional binding describes a signed location endpoint for an OAP blob or tree. It also defines how to carry a checkpoint bundle.
 

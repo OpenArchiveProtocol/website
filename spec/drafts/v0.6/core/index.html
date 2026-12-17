@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Core · v0.6 · oap.core@0.6 · OAP</title>
-<meta name="description" content="Core · v0.6 · oap.core@0.6 · Working Draft · v0.6-draft.1 of the Open Archive Protocol.">
+<meta name="description" content="Core · v0.6 · oap.core@0.6 · Working Draft · v0.6-draft.2 of the Open Archive Protocol.">
 <link rel="icon" href="../../../../mark.svg">
 <link rel="stylesheet" href="../../../../style.css">
 </head>
@@ -36,7 +36,7 @@
 <a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
   <article>
-    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.1 · oap.core@0.6</span>
+    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.2 · oap.core@0.6</span>
       <div class="sources"><a href="../../../../spec/drafts/v0.6/core.md">Raw Markdown</a>
       <a href="../../../../spec-v0.6.zip" download>Source ZIP</a></div>
     </div>
@@ -65,8 +65,8 @@
 
     <h1 id="oap-v0-6-distribution-and-recovery">OAP v0.6 — Distribution and recovery</h1>
 <p><strong>Profile ID:</strong> <code>oap.core@0.6</code><br>
-<strong>Status:</strong> Working Draft · v0.6-draft.1</p>
-<p>This Working Draft extends the v0.5 core. Read the two together. All v0.5 rules remain in force except the changes listed here. The published Go examples target v0.5. No migration or Bitcoin genesis is assumed.</p>
+<strong>Status:</strong> Working Draft · v0.6-draft.2</p>
+<p>This Working Draft extends the v0.5 core. Read the two together. All v0.5 rules remain in force except the changes listed here. No migration or Bitcoin genesis is assumed.</p>
 <h2 id="1-version-boundaries">1. Version boundaries <a class="anchor" href="#1-version-boundaries" aria-label="Link to 1. Version boundaries">#</a></h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -128,19 +128,19 @@ return P
 <h2 id="7-checkpoint-bytes-and-compression">7. Checkpoint bytes and compression <a class="anchor" href="#7-checkpoint-bytes-and-compression" aria-label="Link to 7. Checkpoint bytes and compression">#</a></h2>
 <p>For v0.6, the following rules supersede the compression language in v0.5 core §9 and the full-bundle hash wording in v0.5 anchoring §3.2.</p>
 <ol>
-<li>Encode the inner map containing exactly <code>mode</code>, <code>oap_version</code> (the string <code>0.5</code>), <code>records</code> and <code>sequence</code> using Core Deterministic CBOR. Take the mode and sequence from the checkpoint header and preserve record order. Hash those bytes with BLAKE3 for <code>header.delta_bundle_blake3</code> and the corresponding 32-byte input to the recursive commitment.</li>
-<li>Assemble the signed header, keysets and records into the outer deterministic CBOR file defined in Bitcoin recovery §2. The canonical file is uncompressed. Use these file bytes for BitTorrent packing and IPFS import. The BTIH hashes the encoded torrent info dictionary.</li>
+<li>Emit <code>records</code> in topological dependency order (<code>keyset</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> detached <code>tree</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> <code>manifest</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> <code>event</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> <code>location</code>) so restoring nodes can verify in a single pass. Encode the inner map containing exactly <code>mode</code>, <code>oap_version</code> (the string <code>0.5</code>), <code>records</code> and <code>sequence</code> using Core Deterministic CBOR, preserving that exact record order. Hash those inner CBOR bytes with BLAKE3 for <code>header.delta_bundle_blake3</code>, and with the envelope's selected hash algorithm <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span> (<code>blake3</code>, <code>sha256</code> or <code>sha3-256</code>) for the 32-byte payload input <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">B_N</annotation></semantics></math></span> to the recursive commitment.</li>
+<li>Assemble the signed <code>header</code>, contiguous authority <code>keysets</code>, <code>records</code> and any intervening <code>transitions</code> into the outer deterministic CBOR file <code>checkpoint.oap.cbor</code> defined in Bitcoin recovery §3. The canonical file is uncompressed. Use these file bytes for BitTorrent packing and IPFS import. The BTIH hashes the encoded torrent info dictionary.</li>
 <li>A transport MAY apply Zstandard framing only when its binding permits it and the recipient explicitly accepts it. A receiver MUST enforce a decoded size limit and recover the exact original bytes before checking the file. Compressed bytes MUST NOT enter the checkpoint digest or canonical torrent. The HTTPS mirror profile requires identity encoding.</li>
 </ol>
 <h2 id="8-open-issues">8. Open issues <a class="anchor" href="#8-open-issues" aria-label="Link to 8. Open issues">#</a></h2>
 <p>This snapshot does not freeze the wire format or authorize production genesis.</p>
 <ul>
-<li><strong>Bitcoin recovery.</strong> Specify the exact commitment inputs for batch and rotation modes, including how later bundles prove each intervening transition. Resolve hash selector interoperability before freezing the envelope.</li>
-<li><strong>NostrFace.</strong> Test conflicting releases, missing digests, publisher upgrades and rollback against the legacy catalog before cutover.</li>
-<li><strong>Interoperability.</strong> Compare independent implementations at every piece-size boundary. Test a signed full snapshot, batch, rotation and incremental restore, including failures and chain reorganizations. Define the cross-language release criteria from those results.</li>
+<li><strong>Autonomous recovery proof.</strong> Exercise all four anchor modes, key rotation, corrupt mirrors, missing checkpoints and chain reorganizations end-to-end against an imported NostrFace catalog with the original relay shut down.</li>
+<li><strong>NostrFace cutover.</strong> Test conflicting releases, missing digests, publisher upgrades and rollback against the legacy catalog before dual-publishing native records.</li>
+<li><strong>Cross-language verification.</strong> Compare independent implementations (<code>oap-go</code>, TypeScript and Rust) across every piece-size boundary and commitment mode before tagging a release candidate.</li>
 </ul>
 <h2 id="9-fixture-scope">9. Fixture scope <a class="anchor" href="#9-fixture-scope" aria-label="Link to 9. Fixture scope">#</a></h2>
-<p>Run <code>python3 verify.py</code> in this directory. Fixtures cover mirror byte identity, piece-size transitions, the 252-byte hybrid info dictionary and envelope framing. The 79-byte CBOR packing example has a deliberately incomplete unsigned header. Its envelope uses a placeholder commitment. It cannot establish signature validity, baton continuity, catalog recovery or network availability.</p>
+<p>Run <code>python3 verify.py</code> in this directory. Fixtures cover mirror byte identity, all 22 piece-size transitions, the 252-byte hybrid info dictionary, envelope framing, and a 4-step recursive commitment chain exercising <code>full</code> (<code>0x01</code>), <code>batch</code> (<code>0x03</code>), <code>key_lifecycle</code> (<code>0x04</code>) and <code>incremental</code> (<code>0x02</code>) modes.</p>
 
     <a href="#top">Back to top ↑</a>
   </article>

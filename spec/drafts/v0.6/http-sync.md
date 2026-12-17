@@ -1,7 +1,7 @@
 # HTTP sync capability negotiation
 
 **Profile ID:** `oap.http-sync@0.6`  
-**Status:** Working Draft · v0.6-draft.1
+**Status:** Working Draft · v0.6-draft.2
 
 This Working Draft inherits the v0.5 HTTP sync operations, response encodings, object checks and ordering. The following sections override the URL prefix, capability declaration and checkpoint transfer rules.
 

@@ -23,16 +23,16 @@
 </header>
 <main id="content">
   <div class="wrap mast">
-    <small>Developer guide / Go v0.5</small>
+    <small>Developer guide / Go v0.6-draft.2</small>
     <h1>Get started</h1>
-    <p class="lede">These examples use the v0.5 tools. Compute a content ID, then inspect a signed NostrFace record offline.</p>
+    <p class="lede">Compute a content ID, then inspect a signed NostrFace record offline.</p>
   </div>
   <section class="wrap step" id="setup">
     <p class="num" aria-hidden="true">1</p>
     <div>
       <h2>Build the CLI</h2>
       <p>Download both source snapshots and unzip them side by side. The Go module <code>openarchiveprotocol.org/oap</code> specifies Go 1.26.10 and selects toolchain 1.26.12. Run these commands from their parent directory.</p>
-      <p><a href="oap-go.zip" download>Go source</a> and <a href="spec.zip" download>specification and fixtures</a></p>
+      <p><a href="oap-go.zip" download>Go source</a> and <a href="spec-v0.6.zip" download>specification and fixtures</a></p>
       <pre>cd oap-go
 go test ./...
 go build -o bin/oap ./cmd/oap
@@ -83,7 +83,7 @@ jq '.cases[0].event' &quot;$vectors&quot; &gt; event.json
 </main>
 <footer>
   <div class="wrap bar">
-    <span>Open Archive Protocol <span class="quiet">v0.6 working draft, v0.5 tools</span></span>
+    <span>Open Archive Protocol <span class="quiet">v0.6 working draft, v0.5 records</span></span>
     <nav aria-label="Footer">
       <a href="reference.html#schemas">JSON schemas</a>
       <a href="reference.html#vectors">Test vectors</a>
