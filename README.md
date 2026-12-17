@@ -27,7 +27,7 @@ Open `index.html` directly or serve this directory as a static site. The overvie
 
 Run `sh sync-spec.sh` from this directory with sibling `spec` and `oap-go` Git repositories to refresh the ZIP downloads, Markdown, JSON schemas and vectors using the pinned v0.5 spec commit, the v0.6-draft.2 spec tag and the committed Go HEAD. Requires Git, unzip and the build dependencies below. Review removed or renamed files separately and update the links in `reference.html`. For a local preview of the next committed spec revision use `SPEC_REF=HEAD sh sync-spec.sh`. The ZIPs contain their source commit IDs in the archive comment (`unzip -z`).
 
-Before deploying, set the Go import metadata in `oap/index.html` to the confirmed public Git repository URL. The current organization URL is a placeholder.
+The Go import metadata in `oap/index.html` points to [OpenArchiveProtocol/oap-go](https://github.com/OpenArchiveProtocol/oap-go).
 
 ## Rendering the specification
 
@@ -35,7 +35,7 @@ The fourteen reader pages are generated static HTML. Install Node.js and run `np
 
 The renderer uses Markdown-it, Highlight.js for JSON and KaTeX for native MathML. No browser JavaScript, remote fonts or runtime dependencies are required. Edit the original Markdown in the spec repository. For a new profile, also add its path and title to `render-docs.mjs` and link it from `reference.html`.
 
-Raw Markdown and the source ZIP are always linked. After the GitHub mirror is public, build with `SPEC_GITHUB_REPO=OpenArchiveProtocol/spec npm run build` to include GitHub source and edit links to its main branch. Use the same variable with `sh sync-spec.sh` for subsequent refreshes.
+Reader pages link to raw Markdown, the source ZIP and [OpenArchiveProtocol/spec](https://github.com/OpenArchiveProtocol/spec). Set `SPEC_GITHUB_REPO=owner/repo` to use another mirror or an empty value to omit GitHub links.
 
 ## Visual assets
 

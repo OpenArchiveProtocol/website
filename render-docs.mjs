@@ -55,7 +55,7 @@ const baseline = [
   ['profiles/domains/library', 'Digital libraries']
 ]
 const docs = [...draft, ...baseline]
-const repo = process.env.SPEC_GITHUB_REPO
+const repo = process.env.SPEC_GITHUB_REPO ?? 'OpenArchiveProtocol/spec'
 if (repo && !/^[\w.-]+\/[\w.-]+$/.test(repo)) throw Error('Expected SPEC_GITHUB_REPO=owner/repo')
 const template = readFileSync('reference.html', 'utf8')
 const shell = template.replace(/<main\b[^>]*>[\s\S]*?<\/main>/, '<!-- document -->')
