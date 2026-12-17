@@ -1,7 +1,7 @@
 # NostrFace onboarding convention
 
 **Profile ID:** `oap.nostrface@0.1`  
-**Status:** v0.6 proposal
+**Status:** Working Draft · v0.6-draft.1
 
 NostrFace is the first proposed ecosystem adoption. This document describes a migration plan. The existing Go bridge validates legacy events. The full rollout and explorer integration remain proposed.
 

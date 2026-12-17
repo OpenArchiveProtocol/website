@@ -1,9 +1,9 @@
 # HTTP sync capability negotiation
 
 **Profile ID:** `oap.http-sync@0.6`  
-**Status:** v0.6 proposal
+**Status:** Working Draft · v0.6-draft.1
 
-This proposal inherits the v0.5 HTTP sync operations, response encodings, object checks and ordering. It changes the URL prefix and capability declaration only.
+This Working Draft inherits the v0.5 HTTP sync operations, response encodings, object checks and ordering. The following sections override the URL prefix, capability declaration and checkpoint transfer rules.
 
 ## 1. Discovery
 
@@ -26,3 +26,9 @@ Mount all inherited resources under the selected version prefix. On 404 or 410 a
 ## 3. Bootstrap
 
 A client restoring a checkpoint MUST verify its authority, namespace and complete chain of required increments before applying updates. Use a cursor supplied by the same node for that snapshot. If none is available, replay from the beginning and deduplicate. A Bitcoin anchor sequence is not a sync cursor.
+
+## 4. Checkpoint transfer
+
+For v0.6, advertise the uncompressed `.oap.cbor` resource in `bundle_url`. Serve identity encoding by default. A client that accepts Zstandard MAY request `Accept-Encoding: zstd`. When selected, the server MUST send `Content-Encoding: zstd` and vary the response on `Accept-Encoding`. Do not add a second compression wrapper.
+
+Compute descriptor fields `bundle_sha256` and `bundle_blake3` over the complete uncompressed outer file. Verify these after bounded decompression. Separately verify the signed header's `delta_bundle_blake3` over the inner map defined by core §7. Preserve historical v0.5 URLs and their representation semantics.

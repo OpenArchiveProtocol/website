@@ -26,6 +26,18 @@
       "cid": "bafkreiaowprwx6ze3tm3whi35tqvgeqwwwkttkh54f7oqarev4dfhsjkum"
     }
   ],
+  "checkpoint_pack": {
+    "root_name": "oap-checkpoint",
+    "file_path": "checkpoint.oap.cbor",
+    "piece_length": 262144,
+    "cbor_hex": "a366686561646572a4646d6f64656466756c6c64747970656a636865636b706f696e746873657175656e6365006b6f61705f76657273696f6e63302e35676b65797365747380677265636f72647380",
+    "btmh_pieces_root": "67fa13ee97f8a66bcc9e96debb278343767817d1e2ff879965ca98ded567e6f3",
+    "info_byte_length": 252,
+    "expected_btih": "897d18835046903ee8cd7d2c9afafc46f453a710",
+    "expected_btmh": "6c8b7e6dd21d1bb1467aec0efea6309e28ddc3315e9871a5f64cc42a0e1fa9f6",
+    "envelope_hex": "4f4150060101c1930f20a2b661dd00000000000000000102000000000000000000000000000000000000000000000000000000000000000042544948897d18835046903ee8cd7d2c9afafc46f453a710",
+    "scope": "packing and locator only, unsigned header and placeholder commitment"
+  },
   "envelopes": [
     {
       "name": "full",
@@ -66,6 +78,96 @@
       "name": "unexpected tail",
       "hex": "4f4150060401c1930f20a2b661dd00000000000009ec01012b854c18f1807e1f13e90116ae68d99a6a03d2e9551ac6a877505e70445b1c0b42544948000102030405060708090a0b0c0d0e0f10111213",
       "expected": "reject"
+    }
+  ],
+  "piece_lengths": [
+    {
+      "size_bytes": 0,
+      "piece_bytes": 262144
+    },
+    {
+      "size_bytes": 524288000,
+      "piece_bytes": 262144
+    },
+    {
+      "size_bytes": 524288001,
+      "piece_bytes": 524288
+    },
+    {
+      "size_bytes": 1048576000,
+      "piece_bytes": 524288
+    },
+    {
+      "size_bytes": 1048576001,
+      "piece_bytes": 1048576
+    },
+    {
+      "size_bytes": 2097152000,
+      "piece_bytes": 1048576
+    },
+    {
+      "size_bytes": 2097152001,
+      "piece_bytes": 2097152
+    },
+    {
+      "size_bytes": 4194304000,
+      "piece_bytes": 2097152
+    },
+    {
+      "size_bytes": 4194304001,
+      "piece_bytes": 4194304
+    },
+    {
+      "size_bytes": 8388608000,
+      "piece_bytes": 4194304
+    },
+    {
+      "size_bytes": 8388608001,
+      "piece_bytes": 8388608
+    },
+    {
+      "size_bytes": 16777216000,
+      "piece_bytes": 8388608
+    },
+    {
+      "size_bytes": 16777216001,
+      "piece_bytes": 16777216
+    },
+    {
+      "size_bytes": 33554432000,
+      "piece_bytes": 16777216
+    },
+    {
+      "size_bytes": 33554432001,
+      "piece_bytes": 33554432
+    },
+    {
+      "size_bytes": 67108864000,
+      "piece_bytes": 33554432
+    },
+    {
+      "size_bytes": 67108864001,
+      "piece_bytes": 67108864
+    },
+    {
+      "size_bytes": 3825205248000,
+      "piece_bytes": 67108864
+    },
+    {
+      "size_bytes": 3825205248001,
+      "piece_bytes": 134217728
+    },
+    {
+      "size_bytes": 7650410496000,
+      "piece_bytes": 134217728
+    },
+    {
+      "size_bytes": 7650410496001,
+      "piece_bytes": 268435456
+    },
+    {
+      "size_bytes": 15300820992001,
+      "piece_bytes": 268435456
     }
   ]
 }

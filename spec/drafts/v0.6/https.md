@@ -1,7 +1,7 @@
 # HTTPS mirrors and resumable downloads
 
 **Profile ID:** `oap.https@1.0`  
-**Status:** v0.6 proposal
+**Status:** Working Draft · v0.6-draft.1
 
 This optional distribution profile serves artifact bytes. HTTP sync separately exchanges catalog records.
 

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Core changes · oap.core@0.6 · OAP</title>
-<meta name="description" content="Core changes · oap.core@0.6 · v0.6 proposal of the Open Archive Protocol.">
+<title>Core · v0.6 · oap.core@0.6 · OAP</title>
+<meta name="description" content="Core · v0.6 · oap.core@0.6 · Working Draft · v0.6-draft.1 of the Open Archive Protocol.">
 <link rel="icon" href="../../../../mark.svg">
 <link rel="stylesheet" href="../../../../style.css">
 </head>
@@ -17,12 +17,12 @@
     <a href="../../../../start.html">Get started</a></nav>
 </header>
 <main class="reader">
-  <nav class="rail" aria-label="Documents"><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html" aria-current="page">Core changes</a>
+  <nav class="rail" aria-label="Documents"><small>Working Draft</small><a href="../../../../spec/drafts/v0.6/core/index.html" aria-current="page">Core · v0.6</a>
 <a href="../../../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
 <a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
 <a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
-<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Historical · v0.5</small><a href="../../../../spec/core/index.html">Core specification</a>
 <a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
 <a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
@@ -31,16 +31,16 @@
 <a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
   <article>
-    <div class="doc-meta"><span class="status">v0.6 proposal · oap.core@0.6</span>
+    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.1 · oap.core@0.6</span>
       <div class="sources"><a href="../../../../spec/drafts/v0.6/core.md">Raw Markdown</a>
       <a href="../../../../spec-v0.6.zip" download>Source ZIP</a></div>
     </div>
-    <details class="mobile-docs"><summary>All documents</summary><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html" aria-current="page">Core changes</a>
+    <details class="mobile-docs"><summary>All documents</summary><small>Working Draft</small><a href="../../../../spec/drafts/v0.6/core/index.html" aria-current="page">Core · v0.6</a>
 <a href="../../../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
 <a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
 <a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
-<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Historical · v0.5</small><a href="../../../../spec/core/index.html">Core specification</a>
 <a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
 <a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
@@ -52,12 +52,16 @@
 <a href="#2-what-identifies-a-release">2. What identifies a release?</a>
 <a href="#3-verification-and-availability">3. Verification and availability</a>
 <a href="#4-profile-registry">4. Profile registry</a>
-<a href="#5-release-criteria">5. Release criteria</a>
-<a href="#6-fixture-scope">6. Fixture scope</a></details>
+<a href="#5-release-candidate-criteria">5. Release candidate criteria</a>
+<a href="#6-canonical-bittorrent-piece-length">6. Canonical BitTorrent piece length</a>
+<a href="#7-checkpoint-bytes-and-compression">7. Checkpoint bytes and compression</a>
+<a href="#8-open-issues">8. Open issues</a>
+<a href="#9-fixture-scope">9. Fixture scope</a></details>
+
     <h1 id="oap-v0-6-distribution-and-recovery">OAP v0.6 — Distribution and recovery</h1>
 <p><strong>Profile ID:</strong> <code>oap.core@0.6</code><br>
-<strong>Status:</strong> v0.6 proposal</p>
-<p>This proposal extends the v0.5 core. Read the two together. All v0.5 rules remain in force except the changes listed here. The published Go examples target v0.5. No migration or Bitcoin genesis is assumed.</p>
+<strong>Status:</strong> Working Draft · v0.6-draft.1</p>
+<p>This Working Draft extends the v0.5 core. Read the two together. All v0.5 rules remain in force except the changes listed here. The published Go examples target v0.5. No migration or Bitcoin genesis is assumed.</p>
 <h2 id="1-version-boundaries">1. Version boundaries <a class="anchor" href="#1-version-boundaries" aria-label="Link to 1. Version boundaries">#</a></h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -94,7 +98,7 @@
 <p>For a blob, hash the exact file bytes using the algorithm named by the OAP ID. For a tree, reproduce the v0.5 ordered entries and Merkle root. Matching a file digest does not establish a tree root. A changed path can change that root.</p>
 <p>A URL, CID or torrent infohash identifies a retrieval method or representation. An indexer MUST NOT substitute it for a content ID. A mirror MAY announce another endpoint in a new signed location without modifying the manifest.</p>
 <h2 id="3-verification-and-availability">3. Verification and availability <a class="anchor" href="#3-verification-and-availability" aria-label="Link to 3. Verification and availability">#</a></h2>
-<p>Clients MUST track record authenticity, availability and byte verification separately. Verify the announcer and expiration before selecting a location. A mirror signature says who made the offer. Resolve publisher authority from the manifest and its key history.</p>
+<p>Clients MUST track record authenticity, availability and byte verification separately. Verify the announcer signature before selecting a location, reject any location whose <code>expires_at</code> is in the past, and require <code>expires_at</code> whenever <code>pinned: true</code> is asserted. A mirror signature says who made the offer. Resolve publisher authority from the manifest and its key history.</p>
 <ol>
 <li>Resolve a supported endpoint. Unknown optional fields remain part of the signed bytes.</li>
 <li>Obtain the selected object, bound resource use and reject paths escaping the target directory.</li>
@@ -104,10 +108,34 @@
 <p>A client that only verifies a record can report its signature status. It MUST NOT report the underlying files as locally verified.</p>
 <h2 id="4-profile-registry">4. Profile registry <a class="anchor" href="#4-profile-registry" aria-label="Link to 4. Profile registry">#</a></h2>
 <p>New optional profiles are <code>oap.ipfs@1.0</code> and <code>oap.https@1.0</code>. Existing Nostr 1.0, BitTorrent canonical 1.1, Blossom 1.0, AI models 0.5 and library 0.5 retain their identifiers and v0.5 record dependencies. NostrFace 0.1 combines profiles as an application convention. Independent explorers can implement only the Bitcoin observer rules.</p>
-<h2 id="5-release-criteria">5. Release criteria <a class="anchor" href="#5-release-criteria" aria-label="Link to 5. Release criteria">#</a></h2>
-<p>Before a release, compare at least two independent decoders, replay v0.5 fixtures unchanged, exercise interrupted mirror downloads and restore a catalog without its original relay. A draft locator alone does not demonstrate recovery.</p>
-<h2 id="6-fixture-scope">6. Fixture scope <a class="anchor" href="#6-fixture-scope" aria-label="Link to 6. Fixture scope">#</a></h2>
-<p>Run <code>python3 verify.py</code> in the draft directory. The mirror fixtures compare the same file with and without its trailing newline. Even a valid raw CID can identify the wrong file. The recovery fixtures use synthetic locator bytes to test header dispatch and framing only. They do not validate a checkpoint, a real swarm or a Bitcoin transaction.</p>
+<h2 id="5-release-candidate-criteria">5. Release candidate criteria <a class="anchor" href="#5-release-candidate-criteria" aria-label="Link to 5. Release candidate criteria">#</a></h2>
+<p>Before a release candidate, compare at least two independent decoders, replay v0.5 fixtures unchanged, exercise interrupted mirror downloads and restore a catalog without its original relay. A draft locator alone does not demonstrate recovery.</p>
+<h2 id="6-canonical-bittorrent-piece-length">6. Canonical BitTorrent piece length <a class="anchor" href="#6-canonical-bittorrent-piece-length" aria-label="Link to 6. Canonical BitTorrent piece length">#</a></h2>
+<p>For v0.6 producers using <code>oap.bt-canonical@1.1</code>, this replaces the approximate range in the historical BitTorrent profile §2, item 3. Let S be the sum of real file lengths in bytes after exclusions, before virtual padding. Select the piece length P in bytes using exact integer comparisons.</p>
+<pre><code class="language-text">P = 262144
+while P &lt; 67108864 and S &gt; 2000 * P:
+    P = 2 * P
+while P &lt; 268435456 and S &gt; 57000 * P:
+    P = 2 * P
+return P
+</code></pre>
+<p>Equality keeps the smaller size. Even one byte over a threshold triggers the next step unless capped. The maximum is 256 MiB. Do not round down S/P. Existing torrents retain their original piece size and identifiers when imported. Never repack an existing swarm to infer its ID.</p>
+<h2 id="7-checkpoint-bytes-and-compression">7. Checkpoint bytes and compression <a class="anchor" href="#7-checkpoint-bytes-and-compression" aria-label="Link to 7. Checkpoint bytes and compression">#</a></h2>
+<p>For v0.6, the following rules supersede the compression language in v0.5 core §9 and the full-bundle hash wording in v0.5 anchoring §3.2.</p>
+<ol>
+<li>Encode the inner map containing exactly <code>mode</code>, <code>oap_version</code> (the string <code>0.5</code>), <code>records</code> and <code>sequence</code> using Core Deterministic CBOR. Take the mode and sequence from the checkpoint header and preserve record order. Hash those bytes with BLAKE3 for <code>header.delta_bundle_blake3</code> and the corresponding 32-byte input to the recursive commitment.</li>
+<li>Assemble the signed header, keysets and records into the outer deterministic CBOR file defined in Bitcoin recovery §2. The canonical file is uncompressed. Use these file bytes for BitTorrent packing and IPFS import. The BTIH hashes the encoded torrent info dictionary.</li>
+<li>A transport MAY apply Zstandard framing only when its binding permits it and the recipient explicitly accepts it. A receiver MUST enforce a decoded size limit and recover the exact original bytes before checking the file. Compressed bytes MUST NOT enter the checkpoint digest or canonical torrent. The HTTPS mirror profile requires identity encoding.</li>
+</ol>
+<h2 id="8-open-issues">8. Open issues <a class="anchor" href="#8-open-issues" aria-label="Link to 8. Open issues">#</a></h2>
+<p>This snapshot does not freeze the wire format or authorize production genesis.</p>
+<ul>
+<li><strong>Bitcoin recovery.</strong> Specify the exact commitment inputs for batch and rotation modes, including how later bundles prove each intervening transition. Resolve hash selector interoperability before freezing the envelope.</li>
+<li><strong>NostrFace.</strong> Test conflicting releases, missing digests, publisher upgrades and rollback against the legacy catalog before cutover.</li>
+<li><strong>Interoperability.</strong> Compare independent implementations at every piece-size boundary. Test a signed full snapshot, batch, rotation and incremental restore, including failures and chain reorganizations. Define the cross-language release criteria from those results.</li>
+</ul>
+<h2 id="9-fixture-scope">9. Fixture scope <a class="anchor" href="#9-fixture-scope" aria-label="Link to 9. Fixture scope">#</a></h2>
+<p>Run <code>python3 verify.py</code> in this directory. Fixtures cover mirror byte identity, piece-size transitions, the 252-byte hybrid info dictionary and envelope framing. The 79-byte CBOR packing example has a deliberately incomplete unsigned header. Its envelope uses a placeholder commitment. It cannot establish signature validity, baton continuity, catalog recovery or network availability.</p>
 
     <a href="#top">Back to top ↑</a>
   </article>
@@ -115,8 +143,11 @@
 <a href="#2-what-identifies-a-release">2. What identifies a release?</a>
 <a href="#3-verification-and-availability">3. Verification and availability</a>
 <a href="#4-profile-registry">4. Profile registry</a>
-<a href="#5-release-criteria">5. Release criteria</a>
-<a href="#6-fixture-scope">6. Fixture scope</a></nav>
-</main><footer><span>Open Archive Protocol · v0.6 draft / v0.5 implementation</span><a href="../../../../reference.html#schemas">JSON schemas</a><a href="../../../../reference.html#vectors">Test vectors</a><a href="../../../../spec/LICENSE">Spec license</a></footer>
+<a href="#5-release-candidate-criteria">5. Release candidate criteria</a>
+<a href="#6-canonical-bittorrent-piece-length">6. Canonical BitTorrent piece length</a>
+<a href="#7-checkpoint-bytes-and-compression">7. Checkpoint bytes and compression</a>
+<a href="#8-open-issues">8. Open issues</a>
+<a href="#9-fixture-scope">9. Fixture scope</a></nav>
+</main><footer><span>Open Archive Protocol · v0.6 Working Draft / v0.5 implementation</span><a href="../../../../reference.html#schemas">JSON schemas</a><a href="../../../../reference.html#vectors">Test vectors</a><a href="../../../../spec/LICENSE">Spec license</a></footer>
 </body>
 </html>

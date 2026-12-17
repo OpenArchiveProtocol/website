@@ -1,9 +1,9 @@
 # OAP v0.6 — Distribution and recovery
 
 **Profile ID:** `oap.core@0.6`  
-**Status:** v0.6 proposal
+**Status:** Working Draft · v0.6-draft.1
 
-This proposal extends the v0.5 core. Read the two together. All v0.5 rules remain in force except the changes listed here. The published Go examples target v0.5. No migration or Bitcoin genesis is assumed.
+This Working Draft extends the v0.5 core. Read the two together. All v0.5 rules remain in force except the changes listed here. The published Go examples target v0.5. No migration or Bitcoin genesis is assumed.
 
 ## 1. Version boundaries
 
@@ -25,7 +25,7 @@ A URL, CID or torrent infohash identifies a retrieval method or representation. 
 
 ## 3. Verification and availability
 
-Clients MUST track record authenticity, availability and byte verification separately. Verify the announcer and expiration before selecting a location. A mirror signature says who made the offer. Resolve publisher authority from the manifest and its key history.
+Clients MUST track record authenticity, availability and byte verification separately. Verify the announcer signature before selecting a location, reject any location whose `expires_at` is in the past, and require `expires_at` whenever `pinned: true` is asserted. A mirror signature says who made the offer. Resolve publisher authority from the manifest and its key history.
 
 1. Resolve a supported endpoint. Unknown optional fields remain part of the signed bytes.
 2. Obtain the selected object, bound resource use and reject paths escaping the target directory.
@@ -38,10 +38,41 @@ A client that only verifies a record can report its signature status. It MUST NO
 
 New optional profiles are `oap.ipfs@1.0` and `oap.https@1.0`. Existing Nostr 1.0, BitTorrent canonical 1.1, Blossom 1.0, AI models 0.5 and library 0.5 retain their identifiers and v0.5 record dependencies. NostrFace 0.1 combines profiles as an application convention. Independent explorers can implement only the Bitcoin observer rules.
 
-## 5. Release criteria
+## 5. Release candidate criteria
 
-Before a release, compare at least two independent decoders, replay v0.5 fixtures unchanged, exercise interrupted mirror downloads and restore a catalog without its original relay. A draft locator alone does not demonstrate recovery.
+Before a release candidate, compare at least two independent decoders, replay v0.5 fixtures unchanged, exercise interrupted mirror downloads and restore a catalog without its original relay. A draft locator alone does not demonstrate recovery.
 
-## 6. Fixture scope
+## 6. Canonical BitTorrent piece length
 
-Run `python3 verify.py` in the draft directory. The mirror fixtures compare the same file with and without its trailing newline. Even a valid raw CID can identify the wrong file. The recovery fixtures use synthetic locator bytes to test header dispatch and framing only. They do not validate a checkpoint, a real swarm or a Bitcoin transaction.
+For v0.6 producers using `oap.bt-canonical@1.1`, this replaces the approximate range in the historical BitTorrent profile §2, item 3. Let S be the sum of real file lengths in bytes after exclusions, before virtual padding. Select the piece length P in bytes using exact integer comparisons.
+
+```text
+P = 262144
+while P < 67108864 and S > 2000 * P:
+    P = 2 * P
+while P < 268435456 and S > 57000 * P:
+    P = 2 * P
+return P
+```
+
+Equality keeps the smaller size. Even one byte over a threshold triggers the next step unless capped. The maximum is 256 MiB. Do not round down S/P. Existing torrents retain their original piece size and identifiers when imported. Never repack an existing swarm to infer its ID.
+
+## 7. Checkpoint bytes and compression
+
+For v0.6, the following rules supersede the compression language in v0.5 core §9 and the full-bundle hash wording in v0.5 anchoring §3.2.
+
+1. Encode the inner map containing exactly `mode`, `oap_version` (the string `0.5`), `records` and `sequence` using Core Deterministic CBOR. Take the mode and sequence from the checkpoint header and preserve record order. Hash those bytes with BLAKE3 for `header.delta_bundle_blake3` and the corresponding 32-byte input to the recursive commitment.
+2. Assemble the signed header, keysets and records into the outer deterministic CBOR file defined in Bitcoin recovery §2. The canonical file is uncompressed. Use these file bytes for BitTorrent packing and IPFS import. The BTIH hashes the encoded torrent info dictionary.
+3. A transport MAY apply Zstandard framing only when its binding permits it and the recipient explicitly accepts it. A receiver MUST enforce a decoded size limit and recover the exact original bytes before checking the file. Compressed bytes MUST NOT enter the checkpoint digest or canonical torrent. The HTTPS mirror profile requires identity encoding.
+
+## 8. Open issues
+
+This snapshot does not freeze the wire format or authorize production genesis.
+
+- **Bitcoin recovery.** Specify the exact commitment inputs for batch and rotation modes, including how later bundles prove each intervening transition. Resolve hash selector interoperability before freezing the envelope.
+- **NostrFace.** Test conflicting releases, missing digests, publisher upgrades and rollback against the legacy catalog before cutover.
+- **Interoperability.** Compare independent implementations at every piece-size boundary. Test a signed full snapshot, batch, rotation and incremental restore, including failures and chain reorganizations. Define the cross-language release criteria from those results.
+
+## 9. Fixture scope
+
+Run `python3 verify.py` in this directory. Fixtures cover mirror byte identity, piece-size transitions, the 252-byte hybrid info dictionary and envelope framing. The 79-byte CBOR packing example has a deliberately incomplete unsigned header. Its envelope uses a placeholder commitment. It cannot establish signature validity, baton continuity, catalog recovery or network availability.

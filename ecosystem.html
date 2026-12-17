@@ -38,7 +38,7 @@
   <div><small>03 / Planned discovery</small><h2>opreturn.xyz</h2></div>
   <div><p><a href="https://opreturn.xyz/">opreturn.xyz</a> already indexes Bitcoin transactions. The proposed integration would let anyone find OAP anchors and follow a catalog’s history independently of the publisher’s website.</p>
   <p>Starting from a trusted first transaction, an observer checks that each new anchor spends the designated output of its predecessor. This continuity check needs no catalog download.</p>
-  <p>Verifying the catalog itself requires obtaining the checkpoint bundle, checking its signatures and matching the commitment. The <a href="spec/drafts/v0.6/bitcoin/index.html">v0.6 recovery proposal</a> adds a torrent locator alongside the digest. Recovery still depends on surviving peers.</p>
+  <p>Verifying the catalog itself requires obtaining the checkpoint bundle, checking its signatures and matching the commitment. The <a href="spec/drafts/v0.6/bitcoin/index.html">v0.6 recovery draft</a> adds a torrent locator alongside the digest. Recovery still depends on surviving peers.</p>
   <a href="spec/profiles/anchoring/bitcoin-opreturn/index.html">Read the v0.5 anchoring draft →</a></div>
 </section>
 <section id="keys">
@@ -47,6 +47,6 @@
   <div class="entry"><strong>Upgrade future signatures</strong><p>Publishers can rotate to <code>hybrid_required</code>, which requires both classical and post-quantum signatures, or <code>pq_only</code>. Once upgraded, the draft forbids a return to a classical-only policy.</p></div>
 </section>
 </main>
-<footer><span>Open Archive Protocol · v0.6 draft / v0.5 implementation</span><a href="reference.html#schemas">JSON schemas</a><a href="reference.html#vectors">Test vectors</a><a href="spec/LICENSE">Spec license</a></footer>
+<footer><span>Open Archive Protocol · v0.6 Working Draft / v0.5 implementation</span><a href="reference.html#schemas">JSON schemas</a><a href="reference.html#vectors">Test vectors</a><a href="spec/LICENSE">Spec license</a></footer>
 </body>
 </html>

@@ -15,7 +15,7 @@
 
 Open `index.html` directly or serve this directory as a static site. The overview links to the ecosystem roadmap, specification reference and CLI guide. All four pages share `style.css` and require no build or browser scripts.
 
-Run `sh sync-spec.sh` from this directory with sibling `spec` and `oap-go` Git repositories to refresh the ZIP downloads, Markdown, JSON schemas and vectors using the pinned v0.5 spec commit, the committed draft and Go HEADs. Requires Git, unzip and the build dependencies below. Review removed or renamed files separately and update the links in `reference.html`. The ZIPs contain their source commit IDs in the archive comment (`unzip -z`).
+Run `sh sync-spec.sh` from this directory with sibling `spec` and `oap-go` Git repositories to refresh the ZIP downloads, Markdown, JSON schemas and vectors using the pinned v0.5 spec commit, the v0.6-draft.1 spec tag and the committed Go HEAD. Requires Git, unzip and the build dependencies below. Review removed or renamed files separately and update the links in `reference.html`. For a local preview of the next committed spec revision use `SPEC_REF=HEAD sh sync-spec.sh`. The ZIPs contain their source commit IDs in the archive comment (`unzip -z`).
 
 Before deploying, set the Go import metadata in `oap/index.html` to the confirmed public Git repository URL. The current organization URL is a placeholder.
 

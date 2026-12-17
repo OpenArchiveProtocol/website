@@ -37,7 +37,7 @@ md.renderer.rules.table_open = () => '<div class="table-scroll" tabindex="0"><ta
 md.renderer.rules.table_close = () => '</table></div>\n'
 
 const draft = [
-  ['drafts/v0.6/core', 'Core changes'],
+  ['drafts/v0.6/core', 'Core · v0.6'],
   ['drafts/v0.6/ipfs', 'IPFS'],
   ['drafts/v0.6/https', 'HTTPS'],
   ['drafts/v0.6/http-sync', 'HTTP sync'],
@@ -66,7 +66,7 @@ for (const [path, name] of docs) {
   const root = '../'.repeat(dir.split('/').length)
   const source = readFileSync(dir + '.md', 'utf8')
   const profile = source.match(/\*\*Profile ID:\*\* `([^`]+)`/)[1]
-  const status = source.match(/\*\*Status:\*\* (.+)/)[1].trim()
+  const status = !path.startsWith("drafts/") ? "Historical Draft · v0.5" : source.match(/\*\*Status:\*\* (.+)/)[1].trim()
   const tokens = md.parse(source, {})
   const toc = []
   const ids = new Set()
@@ -90,7 +90,7 @@ for (const [path, name] of docs) {
   const group = items => items.map(([slug, label]) =>
     `<a href="${root}spec/${slug}/index.html"${path === slug ? ' aria-current="page"' : ''}>${label}</a>`
   ).join('\n')
-  const sidebar = `<small>v0.6 proposal</small>${group(draft)}<small>v0.5 baseline</small>${group(baseline)}`
+  const sidebar = `<small>Working Draft</small>${group(draft)}<small>Historical · v0.5</small>${group(baseline)}`
   const sections = toc.join('\n')
   const github = repo ? `<a href="https://github.com/${repo}/blob/main/${path}.md">View source</a>
     <a href="https://github.com/${repo}/edit/main/${path}.md">Edit on GitHub</a>` : ''
@@ -103,6 +103,7 @@ for (const [path, name] of docs) {
     </div>
     <details class="mobile-docs"><summary>All documents</summary>${sidebar}</details>
     <details class="mobile-toc"><summary>On this page</summary>${sections}</details>
+${draftPage ? '' : `<p><a href="${root}spec/drafts/v0.6/core/index.html">Read the current v0.6 Working Draft →</a></p>`}
     ${content}
     <a href="#top">Back to top ↑</a>
   </article>

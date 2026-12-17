@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HTTP sync · oap.http-sync@0.6 · OAP</title>
-<meta name="description" content="HTTP sync · oap.http-sync@0.6 · v0.6 proposal of the Open Archive Protocol.">
+<meta name="description" content="HTTP sync · oap.http-sync@0.6 · Working Draft · v0.6-draft.1 of the Open Archive Protocol.">
 <link rel="icon" href="../../../../mark.svg">
 <link rel="stylesheet" href="../../../../style.css">
 </head>
@@ -17,12 +17,12 @@
     <a href="../../../../start.html">Get started</a></nav>
 </header>
 <main class="reader">
-  <nav class="rail" aria-label="Documents"><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core changes</a>
+  <nav class="rail" aria-label="Documents"><small>Working Draft</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core · v0.6</a>
 <a href="../../../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
 <a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
 <a href="../../../../spec/drafts/v0.6/http-sync/index.html" aria-current="page">HTTP sync</a>
 <a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
-<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Historical · v0.5</small><a href="../../../../spec/core/index.html">Core specification</a>
 <a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
 <a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
@@ -31,16 +31,16 @@
 <a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
   <article>
-    <div class="doc-meta"><span class="status">v0.6 proposal · oap.http-sync@0.6</span>
+    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.1 · oap.http-sync@0.6</span>
       <div class="sources"><a href="../../../../spec/drafts/v0.6/http-sync.md">Raw Markdown</a>
       <a href="../../../../spec-v0.6.zip" download>Source ZIP</a></div>
     </div>
-    <details class="mobile-docs"><summary>All documents</summary><small>v0.6 proposal</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core changes</a>
+    <details class="mobile-docs"><summary>All documents</summary><small>Working Draft</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core · v0.6</a>
 <a href="../../../../spec/drafts/v0.6/ipfs/index.html">IPFS</a>
 <a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
 <a href="../../../../spec/drafts/v0.6/http-sync/index.html" aria-current="page">HTTP sync</a>
 <a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
-<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>v0.5 baseline</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Historical · v0.5</small><a href="../../../../spec/core/index.html">Core specification</a>
 <a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
 <a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
@@ -50,11 +50,13 @@
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></details>
     <details class="mobile-toc"><summary>On this page</summary><a href="#1-discovery">1. Discovery</a>
 <a href="#2-compatibility">2. Compatibility</a>
-<a href="#3-bootstrap">3. Bootstrap</a></details>
+<a href="#3-bootstrap">3. Bootstrap</a>
+<a href="#4-checkpoint-transfer">4. Checkpoint transfer</a></details>
+
     <h1 id="http-sync-capability-negotiation">HTTP sync capability negotiation</h1>
 <p><strong>Profile ID:</strong> <code>oap.http-sync@0.6</code><br>
-<strong>Status:</strong> v0.6 proposal</p>
-<p>This proposal inherits the v0.5 HTTP sync operations, response encodings, object checks and ordering. It changes the URL prefix and capability declaration only.</p>
+<strong>Status:</strong> Working Draft · v0.6-draft.1</p>
+<p>This Working Draft inherits the v0.5 HTTP sync operations, response encodings, object checks and ordering. The following sections override the URL prefix, capability declaration and checkpoint transfer rules.</p>
 <h2 id="1-discovery">1. Discovery <a class="anchor" href="#1-discovery" aria-label="Link to 1. Discovery">#</a></h2>
 <p>Request <code>GET /.well-known/open-archive/v0.6/node</code>. The node response retains the v0.5 fields and adds <code>spec_version</code>. The following fragment describes a node serving existing records with two new mirror types.</p>
 <pre><code class="language-json"><span class="hljs-punctuation">{</span>
@@ -68,12 +70,16 @@
 <p>Mount all inherited resources under the selected version prefix. On 404 or 410 a client MAY discover the v0.5 node independently. Never downgrade after a signature failure, TLS error or inconsistent response. Keep cursors scoped to origin, catalog namespace, version and filters. Establish a new cursor when switching versions and deduplicate by verified record ID.</p>
 <h2 id="3-bootstrap">3. Bootstrap <a class="anchor" href="#3-bootstrap" aria-label="Link to 3. Bootstrap">#</a></h2>
 <p>A client restoring a checkpoint MUST verify its authority, namespace and complete chain of required increments before applying updates. Use a cursor supplied by the same node for that snapshot. If none is available, replay from the beginning and deduplicate. A Bitcoin anchor sequence is not a sync cursor.</p>
+<h2 id="4-checkpoint-transfer">4. Checkpoint transfer <a class="anchor" href="#4-checkpoint-transfer" aria-label="Link to 4. Checkpoint transfer">#</a></h2>
+<p>For v0.6, advertise the uncompressed <code>.oap.cbor</code> resource in <code>bundle_url</code>. Serve identity encoding by default. A client that accepts Zstandard MAY request <code>Accept-Encoding: zstd</code>. When selected, the server MUST send <code>Content-Encoding: zstd</code> and vary the response on <code>Accept-Encoding</code>. Do not add a second compression wrapper.</p>
+<p>Compute descriptor fields <code>bundle_sha256</code> and <code>bundle_blake3</code> over the complete uncompressed outer file. Verify these after bounded decompression. Separately verify the signed header's <code>delta_bundle_blake3</code> over the inner map defined by core §7. Preserve historical v0.5 URLs and their representation semantics.</p>
 
     <a href="#top">Back to top ↑</a>
   </article>
   <nav class="rail toc" aria-label="On this page"><small>On this page</small><a href="#1-discovery">1. Discovery</a>
 <a href="#2-compatibility">2. Compatibility</a>
-<a href="#3-bootstrap">3. Bootstrap</a></nav>
-</main><footer><span>Open Archive Protocol · v0.6 draft / v0.5 implementation</span><a href="../../../../reference.html#schemas">JSON schemas</a><a href="../../../../reference.html#vectors">Test vectors</a><a href="../../../../spec/LICENSE">Spec license</a></footer>
+<a href="#3-bootstrap">3. Bootstrap</a>
+<a href="#4-checkpoint-transfer">4. Checkpoint transfer</a></nav>
+</main><footer><span>Open Archive Protocol · v0.6 Working Draft / v0.5 implementation</span><a href="../../../../reference.html#schemas">JSON schemas</a><a href="../../../../reference.html#vectors">Test vectors</a><a href="../../../../spec/LICENSE">Spec license</a></footer>
 </body>
 </html>

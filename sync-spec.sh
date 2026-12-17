@@ -1,5 +1,5 @@
 #!/bin/sh
-# Export committed baseline and draft sources. Run with sibling spec and oap-go checkouts.
+# Export versioned snapshots with their source commit IDs. Run with sibling spec and oap-go checkouts.
 set -eu
 cd "$(dirname "$0")"
 out=$PWD
@@ -10,8 +10,9 @@ git -C ../oap-go archive --format=zip --prefix=oap-go/ -o "$out/oap-go.zip" HEAD
   LICENSE README.md go.mod go.sum conformance_test.go core adapters cmd
 unzip -oq spec.zip 'spec/core.md' 'spec/LICENSE' 'spec/profiles/*.md' 'spec/vectors/v0.5/*/vectors.json'
 unzip -ojq spec.zip 'spec/schemas/v0.5/*.json' -d schemas/v0.5
-# Keep the historical spec.zip independent of the next draft.
-git -C ../spec archive --format=zip --prefix=spec/ -o "$out/spec-v0.6.zip" HEAD \
+# Export one tree so the ZIP comment and every draft file share the same commit.
+draft_ref=${SPEC_REF:-v0.6-draft.1}
+git -C ../spec archive --format=zip --prefix=spec/ -o "$out/spec-v0.6.zip" "$draft_ref" \
   LICENSE README.md core.md profiles schemas vectors drafts/v0.6
 unzip -oq spec-v0.6.zip 'spec/README.md' 'spec/drafts/v0.6/*'
 npm run build

@@ -1,7 +1,7 @@
 # IPFS distribution
 
 **Profile ID:** `oap.ipfs@1.0`  
-**Status:** v0.6 proposal
+**Status:** Working Draft · v0.6-draft.1
 
 This optional binding describes a signed location endpoint for an OAP blob or tree. It also defines how to carry a checkpoint bundle.
 
@@ -29,8 +29,8 @@ An existing swarm or pin MAY use a different importer. Do not reimport it to inf
 
 Native clients verify each block against its CID and follow only links reachable from the selected root. Reject unsafe path traversal and enforce traversal, block and total byte limits. When using a gateway that returns only file bytes, report only OAP verification unless the DAG was independently checked. Directory listing HTML is never a tree.
 
-`pinned: true` is a signed statement by the announcer that it retains the entire selected object. Such announcements MUST have an expiry. Count distinct announcers separately and never equate a pin claim with tested replication.
+`pinned: true` is a signed statement by the announcer that it retains the entire selected object. Such announcements MUST set `expires_at` (optional on unpinned v0.5 locations) and clients MUST ignore expired announcements. Count distinct announcers separately and never equate a pin claim with tested replication.
 
 ## 4. Checkpoint transport
 
-A [CARv1 archive](https://ipld.io/specs/transport/car/carv1/) carrying one checkpoint MUST name exactly one root, matching the advertised CID for the bundle file. Require the complete reachable DAG and reject conflicting blocks. Reconstruct the original CBOR bytes before checking the bundle digest, checkpoint authority and prior state. CAR ordering and container bytes are outside OAP identity.
+A [CARv1 archive](https://ipld.io/specs/transport/car/carv1/) carrying one checkpoint MUST name exactly one root, matching the advertised CID for `checkpoint.oap.cbor`. Encode the bundle bytes as a single `raw` block (`0x55`) or a `unixfs-v1-2025` DAG-PB file root—never re-encode the OAP map as IPLD `dag-cbor` (`0x71`), whose key sorting and tag rules can alter the signed byte stream. Require the complete reachable DAG and reject conflicting blocks. Reconstruct the exact `checkpoint.oap.cbor` file bytes before checking the inner delta digest, checkpoint authority and prior state. CAR ordering and container bytes are outside OAP identity.
