@@ -822,6 +822,9 @@ def main():
         assert d_n.hex() == step["commitment"], seq
         env = bytes.fromhex(step["envelope_hex"])
         assert env[4] == step["mode_code"] and env[24:56] == d_n
+        assert struct.unpack(">I", env[18:22])[0] == step["item_count"], seq
+        if mode == "key_lifecycle":
+            assert step["item_count"] == min(step["keyset"]["sequence"], 0xFFFFFFFF), seq
         assert decode_opreturn_v06(env) != "reject"
         prev_d = d_n
         prev_txid = bytes.fromhex(step["txid"])
@@ -833,7 +836,70 @@ def main():
         got_winner = select_winning_baton_reset(tb["candidates"], tb["min_confirmations"])
         assert got_winner == tb["expected_winner_txid"], (tb["name"], got_winner)
 
-    print("PASS (Python): JCS/Det-CBOR parity, negative vectors, FileTree v1.1, keyset rules, checkpoint BTIH, 4-mode commitments & baton_reset tie-break")
+    for cr in vectors["cold_recovery_precedence"]:
+        for order in (cr["rotations"], list(reversed(cr["rotations"]))):
+            got_chain, got_eq = resolve_cold_recovery_precedence(order)
+            assert got_chain == cr["expected_active_chain"], (cr["name"], got_chain)
+            assert got_eq == cr["expected_equivocation"], (cr["name"], got_eq)
+
+    print("PASS (Python): JCS/Det-CBOR parity, negative vectors, FileTree v1.1, keyset rules, checkpoint BTIH, 4-mode commitments, baton_reset & cold_recovery precedence")
+
+
+def _cold_reveal_wins(cand: dict, inc: dict) -> bool:
+    c_chk, i_chk = cand["finalized_checkpoint_seq"], inc["finalized_checkpoint_seq"]
+    if c_chk != i_chk:
+        if c_chk > 0 and i_chk == 0:
+            return True
+        if c_chk == 0 and i_chk > 0:
+            return False
+        return c_chk < i_chk
+    return cand["replacement_keyset_digest"] < inc["replacement_keyset_digest"]
+
+
+def resolve_cold_recovery_precedence(rotations: list) -> tuple:
+    active = {0: {"id": "genesis"}}
+    cold_at = set()
+    equivocated = False
+    pending = list(rotations)
+    while pending:
+        progressed = False
+        nxt_pending = []
+        for r in pending:
+            base_s, new_s = r["base_sequence"], r["new_sequence"]
+            assert new_s == base_s + 1
+            parent = active.get(base_s)
+            if parent is None:
+                nxt_pending.append(r)
+                continue
+            if parent["id"] != r["parent_id"]:
+                continue
+            if not r["is_cold_reveal"]:
+                if new_s not in cold_at and new_s not in active:
+                    active[new_s] = r
+                    progressed = True
+                continue
+            if new_s in cold_at:
+                inc = active[new_s]
+                if inc["id"] != r["id"]:
+                    equivocated = True
+                    if _cold_reveal_wins(r, inc):
+                        for k in [k for k in active if k > new_s]:
+                            del active[k]
+                            cold_at.discard(k)
+                        active[new_s] = r
+                        progressed = True
+            else:
+                for k in [k for k in active if k >= new_s]:
+                    del active[k]
+                    cold_at.discard(k)
+                active[new_s] = r
+                cold_at.add(new_s)
+                progressed = True
+        pending = nxt_pending
+        if not progressed:
+            break
+    chain = [active[s]["id"] for s in sorted(active)]
+    return chain, equivocated
 
 
 if __name__ == "__main__":

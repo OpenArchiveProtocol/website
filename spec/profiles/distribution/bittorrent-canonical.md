@@ -2,8 +2,8 @@
 
 **Profile ID:** `oap.bt-canonical@1.1`  
 **Requires:** `oap.core@0.5`  
-**Status:** Working Draft · `v0.6-draft.3`  
-**Date:** `2026-12-17`  
+**Status:** Working Draft · `v0.6-draft.4`  
+**Date:** `2026-12-18`  
 **Author:** `@xbtoshi`
 
 ---

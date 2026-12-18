@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HTTP sync · oap.http-sync@0.6 · OAP</title>
-<meta name="description" content="HTTP sync · oap.http-sync@0.6 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
+<meta name="description" content="HTTP sync · oap.http-sync@0.6 · Working Draft · v0.6-draft.4 of the Open Archive Protocol.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Open Archive Protocol">
 <meta property="og:title" content="HTTP sync · oap.http-sync@0.6 · OAP">
-<meta property="og:description" content="HTTP sync · oap.http-sync@0.6 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
+<meta property="og:description" content="HTTP sync · oap.http-sync@0.6 · Working Draft · v0.6-draft.4 of the Open Archive Protocol.">
 <meta property="og:image" content="/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Open Archive Protocol — A shared standard for signed digital catalogs.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="HTTP sync · oap.http-sync@0.6 · OAP">
-<meta name="twitter:description" content="HTTP sync · oap.http-sync@0.6 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
+<meta name="twitter:description" content="HTTP sync · oap.http-sync@0.6 · Working Draft · v0.6-draft.4 of the Open Archive Protocol.">
 <meta name="twitter:image" content="/og.jpg">
 <link rel="icon" href="../../../../mark.svg">
 <link rel="stylesheet" href="../../../../style.css">
@@ -49,7 +49,7 @@
 <a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
   <article>
-    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.3 · oap.http-sync@0.6</span>
+    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.4 · oap.http-sync@0.6</span>
       <div class="sources"><a href="../../../../spec/profiles/discovery/http-sync.md">Raw Markdown</a>
       <a href="../../../../spec-v0.6.zip" download>Source ZIP</a><a href="https://github.com/OpenArchiveProtocol/spec/blob/main/profiles/discovery/http-sync.md">View source</a>
     <a href="https://github.com/OpenArchiveProtocol/spec/edit/main/profiles/discovery/http-sync.md">Edit on GitHub</a></div>
@@ -77,8 +77,8 @@
     <h1 id="oap-discovery-sync-profile-http-delta-sync-catalog-federation">OAP Discovery &amp; Sync Profile: HTTP Delta-Sync &amp; Catalog Federation</h1>
 <p><strong>Profile ID:</strong> <code>oap.http-sync@0.6</code> (backward-compatible with <code>oap.http-sync@0.5</code>)<br>
 <strong>Requires:</strong> <code>oap.core@0.5</code><br>
-<strong>Status:</strong> Working Draft · <code>v0.6-draft.3</code><br>
-<strong>Date:</strong> <code>2026-12-17</code><br>
+<strong>Status:</strong> Working Draft · <code>v0.6-draft.4</code><br>
+<strong>Date:</strong> <code>2026-12-18</code><br>
 <strong>Author:</strong> <code>@xbtoshi</code></p>
 <hr>
 <h2 id="1-scope-and-versioned-namespace-prefix">1. Scope and Versioned Namespace Prefix <a class="anchor" href="#1-scope-and-versioned-namespace-prefix" aria-label="Link to 1. Scope and Versioned Namespace Prefix">#</a></h2>
@@ -116,22 +116,23 @@
 <h2 id="3-topological-ndjson-delta-sync-endpoint">3. Topological NDJSON Delta-Sync Endpoint <a class="anchor" href="#3-topological-ndjson-delta-sync-endpoint" aria-label="Link to 3. Topological NDJSON Delta-Sync Endpoint">#</a></h2>
 <h3 id="get-well-known-open-archive-v0-6-sync"><code>GET /.well-known/open-archive/v0.6/sync</code> <a class="anchor" href="#get-well-known-open-archive-v0-6-sync" aria-label="Link to GET /.well-known/open-archive/v0.6/sync">#</a></h3>
 <p>Streams newly ingested, cryptographically verified OAP records in <strong>topological dependency order</strong> so syncing peers never need to quarantine child records due to missing parent <code>keyset</code> or detached <code>tree</code> dependencies.</p>
-<h4 id="query-parameters">Query Parameters <a class="anchor" href="#query-parameters" aria-label="Link to Query Parameters">#</a></h4>
+<h4 id="query-parameters-resource-caps">Query Parameters &amp; Resource Caps <a class="anchor" href="#query-parameters-resource-caps" aria-label="Link to Query Parameters &amp; Resource Caps">#</a></h4>
 <ul>
 <li><code>after</code> <em>(optional, string)</em> — Opaque monotonic cursor returned by the previous sync batch (omit or pass <code>&quot;0&quot;</code> to sync from the beginning after loading a baseline checkpoint).</li>
-<li><code>limit</code> <em>(optional, integer, default <code>500</code>, max <code>5000</code>)</em> — Maximum number of records to emit in this response.</li>
-<li><code>types</code> <em>(optional, comma-separated list)</em> — Filter subset of <code>keyset,tree,manifest,event,location</code> (default: all supported core types).</li>
-<li><code>domain</code> <em>(optional, string)</em> — Filter by catalog domain tag or profile extension if supported by the server.</li>
-<li><code>publisher_prefix</code> <em>(optional, string)</em> — Selective subscription filter matching <code>publisher_id</code> (or <code>announcer_id</code>) prefix (e.g., <code>oap-pub:blake3:da34</code>), emitting required prerequisite <code>keyset</code> and detached <code>tree</code> objects for matching records.</li>
+<li><code>limit</code> <em>(optional, integer, default <code>500</code>, clamped to <code>[1, 5000]</code>)</em> — Maximum number of records to emit in this response.</li>
+<li><code>types</code> <em>(optional, comma-separated list, max <code>16</code> tokens)</em> — Filter subset of <code>keyset,tree,manifest,event,location,checkpoint</code> (default: all supported core types).</li>
+<li><code>domain</code> <em>(optional, string, max <code>64</code> ASCII bytes)</em> — Filter by catalog domain tag or <code>metadata.extensions[&quot;oap.&lt;domain&gt;&quot;]</code> / <code>oap-item:&lt;domain&gt;:*</code> namespace.</li>
+<li><code>publisher_prefix</code> <em>(optional, string, max <code>80</code> ASCII bytes)</em> — Selective subscription filter matching <code>publisher_id</code> (or <code>announcer_id</code>) prefix (e.g., <code>oap-pub:blake3:da34</code>).</li>
 </ul>
+<p>Servers MUST return HTTP <code>400 Bad Request</code> if <code>after</code> or <code>limit</code> is negative/malformed or if <code>types</code>, <code>domain</code>, or <code>publisher_prefix</code> exceeds the bounds above.</p>
 <h4 id="response-format-application-x-ndjson">Response Format (<code>application/x-ndjson</code>) <a class="anchor" href="#response-format-application-x-ndjson" aria-label="Link to Response Format (application/x-ndjson)">#</a></h4>
 <p>Each <code>\n</code>-delimited line is a JSON envelope containing a monotonic <code>&quot;cursor&quot;</code>, <code>&quot;received_at&quot;</code>, and canonical <code>&quot;record&quot;</code>:</p>
 <pre><code class="language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;cursor&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;104827&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;received_at&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1797500120</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;record&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;oap_version&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;0.5&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;keyset&quot;</span><span class="hljs-punctuation">,</span>...<span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span>
 <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;cursor&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;104828&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;received_at&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1797500121</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;record&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;oap_version&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;0.5&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;tree&quot;</span><span class="hljs-punctuation">,</span>...<span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span>
 <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;cursor&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;104829&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;received_at&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1797500122</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;record&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;oap_version&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;0.5&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;manifest&quot;</span><span class="hljs-punctuation">,</span>...<span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span>
 </code></pre>
-<h4 id="mandatory-topological-emission-rule">Mandatory Topological Emission Rule <a class="anchor" href="#mandatory-topological-emission-rule" aria-label="Link to Mandatory Topological Emission Rule">#</a></h4>
-<p>Within any stream, if a <code>manifest</code> or <code>event</code> depends on a <code>keyset</code> (<code>(publisher_id, keyset_sequence)</code>), a detached <code>tree</code> (<code>tree_object_id</code>), or a <code>prev_event_id</code>, the server MUST assign and emit those prerequisite objects at strictly earlier cursor positions than the dependent record.</p>
+<h4 id="mandatory-topological-emission-selective-prerequisite-closure-rule">Mandatory Topological Emission &amp; Selective Prerequisite Closure Rule <a class="anchor" href="#mandatory-topological-emission-selective-prerequisite-closure-rule" aria-label="Link to Mandatory Topological Emission &amp; Selective Prerequisite Closure Rule">#</a></h4>
+<p>Within any stream, if a <code>manifest</code>, <code>event</code>, or <code>location</code> depends on a <code>keyset</code> (<code>(publisher_id, 0..keyset_sequence)</code>), a detached <code>tree</code> (<code>tree_object_id</code>), or a <code>prev_event_id</code>, the server MUST assign and emit those prerequisite objects at strictly earlier cursor positions than the dependent record—including when <code>domain</code> or <code>publisher_prefix</code> selective filters are active (unless the caller explicitly excluded <code>&quot;keyset&quot;</code> or <code>&quot;tree&quot;</code> via <code>types</code>, in which case the caller resolves prerequisites via <code>GET /objects/&lt;id&gt;</code>).</p>
 <p>Response headers MUST include <code>X-OAP-Next-Cursor: &lt;last_emitted_cursor&gt;</code> and <code>X-OAP-Has-More: &lt;true|false&gt;</code>.</p>
 <hr>
 <h2 id="4-content-addressed-object-resolver">4. Content-Addressed Object Resolver <a class="anchor" href="#4-content-addressed-object-resolver" aria-label="Link to 4. Content-Addressed Object Resolver">#</a></h2>
@@ -184,10 +185,10 @@
 <p>Independent OAP indexers federate peer-to-peer without any central master index:</p>
 <ol>
 <li><strong>Catalog Namespaces:</strong> Each catalog advertises its <code>catalog_namespace</code> (<code>oap-ns:...</code>), <code>node_id</code>, and active <code>profiles</code> via <code>GET /node</code>. A node MAY host or aggregate records from multiple publishers across federated peers.</li>
-<li><strong>Selective Synchronization:</strong> Indexers MAY subscribe to filtered subsets of a peer's stream (<code>?types=...</code>, <code>?domain=...</code>, <code>?publisher_prefix=...</code>) without mirroring the peer's entire catalog.</li>
+<li><strong>Selective Synchronization &amp; Prerequisite Closure:</strong> Indexers MAY subscribe to filtered subsets of a peer's stream (<code>?types=...</code>, <code>?domain=...</code>, <code>?publisher_prefix=...</code>) with transitive <code>keyset</code> and detached <code>tree</code> prerequisite closure and bounded query parameters (Section 3).</li>
 <li><strong>Scoped Incremental Cursors:</strong> Followers MUST scope persisted sync cursors to <code>(peer_origin, catalog_namespace, spec_version, filter_tuple)</code>. Switching protocol versions or filter parameters establishes a fresh cursor while deduplicating against already-stored <code>object_id</code> rows. A Bitcoin anchor <code>sequence</code> is never an HTTP sync cursor.</li>
 <li><strong>Local Source Provenance:</strong> Syncing indexers SHOULD record local ingestion provenance (<code>source_peer_origin</code>, <code>source_node_id</code>, <code>received_at</code>) in local storage metadata without modifying the publisher's signed JCS record bytes.</li>
-<li><strong>Idempotent Deduplication &amp; Conflict Resolution:</strong> Identical <code>object_id</code> records deduplicate idempotently across overlapping peers. Same-sequence lifecycle equivocations (<code>(publisher_id, sequence)</code>) resolve deterministically across all peers via <code>core.md</code> Section 8.2 (cold <code>slh-dsa-sha2-128s</code> recovery <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> higher verification tier <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> finalized PQ checkpoint inclusion <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> lexicographically lowest <code>event_id</code>).</li>
+<li><strong>Idempotent Deduplication &amp; Conflict Resolution:</strong> Identical <code>object_id</code> records deduplicate idempotently across overlapping peers. Same-sequence lifecycle equivocations (<code>(publisher_id, sequence)</code>) resolve deterministically across all peers via <code>core.md</code> Section 8.2 (mechanical lowest-base-sequence cold <code>slh-dsa-sha2-128s</code> recovery <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>→</mo></mrow></math></span> higher verification tier <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>→</mo></mrow></math></span> finalized PQ checkpoint inclusion <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>→</mo></mrow></math></span> lexicographically lowest <code>event_id</code>).</li>
 <li><strong>Bounded Checkpoint Exchange:</strong> Peers exchange consolidated <code>full</code> snapshots and <code>incremental</code> <code>.oap.cbor</code> bundles (with optional HTTP <code>Content-Encoding: zstd</code>) for bounded cold-start catch-up prior to tailing <code>/sync</code>.</li>
 </ol>
 
@@ -207,6 +208,7 @@
       <a href="../../../../reference.html#schemas">JSON schemas</a>
       <a href="../../../../reference.html#vectors">Test vectors</a>
       <a href="../../../../spec/LICENSE">Spec license</a>
+      <a href="../../../../LICENSE">Site license</a>
       <a href="https://github.com/OpenArchiveProtocol">GitHub</a>
     </nav>
   </div>

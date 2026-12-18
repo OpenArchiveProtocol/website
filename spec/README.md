@@ -9,7 +9,7 @@
 - **Decoupled axes:** Content domain, discovery transport, byte distribution, and durable anchoring are strictly orthogonal and independently replaceable.
 - **Profile Guardrails:** Every profile MUST obey *Extend, Never Redefine*, *Explicit Profile Declaration*, and *Graceful Ignore*.
 
-[Working draft](drafts/v0.6/core.md) · [Open issues](drafts/v0.6/core.md#8-open-issues) · [Record schemas](schemas/v0.5) · [v0.5 vectors](vectors/v0.5) · [v0.6 fixtures](drafts/v0.6/vectors.json)
+[Working draft](drafts/v0.6/core.md) · [Open issues](drafts/v0.6/core.md#8-open-issues-before-v10-freeze) · [Record schemas](schemas/v0.5) · [v0.5 vectors](vectors/v0.5) · [v0.6 fixtures](drafts/v0.6/vectors.json)
 
 Run the offline conformance verifiers with Python 3 and Node.js:
 
@@ -26,15 +26,15 @@ To prevent drift across core records, pluggable profiles, and software implement
 
 | Version Tier | Meaning | Example |
 | :--- | :--- | :--- |
-| **Core Record Version** | Signed JSON/CBOR wire schema, deterministic ID derivation, and cryptographic domain separators (`-v0.5\x00`) | `oap_version: "0.5"` (unchanged across v0.6 profiles) |
-| **Profile Interface Version** | Transport, discovery, distribution, anchoring, or domain profile contract | `oap.nostr@1.0`, `oap.http-sync@0.6`, `oap.bitcoin-opreturn@0.6`, `oap.ipfs@1.0`, `oap.https@1.0` |
-| **Adapter / Implementation Version** | Software release or ecosystem migration convention implementing one or more profiles | `oap-go v0.6.0-draft.3`, `oap.nostrface@0.1` |
+| **Core Record Version** | Signed JSON/CBOR wire schema, deterministic ID derivation, and cryptographic domain separators (`-v0.5\x00`) | `oap_version: "0.5"` (`oap.core@0.5` record schema, unchanged across v0.6 profiles) |
+| **Profile Interface Version** | Transport, discovery, distribution, anchoring, or capability-bundle contract | `oap.core@0.6`, `oap.nostr@1.0`, `oap.http-sync@0.6`, `oap.bitcoin-opreturn@0.6`, `oap.ipfs@1.0`, `oap.https@1.0` |
+| **Adapter / Implementation Version** | Software release or ecosystem migration convention implementing one or more profiles | `oap-go v0.6.0-draft.4`, `oap.nostrface@0.1` |
 
-A transport or profile upgrade MUST NOT force publishers to re-sign existing `oap_version: "0.5"` records or alter any `oap:blob` / `oap:tree` content identifier.
+`oap.core@0.5` identifies the signed JSON/CBOR wire record schema (`"oap_version": "0.5"`), whereas `oap.core@0.6` is the capability identifier advertised on `GET /node` by implementations supporting the `v0.6` safe-integer, piece-ladder, and uncompressed `checkpoint.oap.cbor` profile suite. A transport or profile upgrade MUST NOT force publishers to re-sign existing `oap_version: "0.5"` records or alter any `oap:blob` / `oap:tree` content identifier.
 
-## Current Working Draft · v0.6-draft.3
+## Current Working Draft · v0.6-draft.4
 
-This snapshot reconciles the pre-1.0 architecture across distribution, catalog federation, and autonomous Bitcoin recovery while preserving `oap_version: "0.5"` signed records, schemas, and cryptographic domain separators unchanged.
+This snapshot tightens mechanical lowest-base-sequence cold-recovery precedence, Trusted-Genesis / TOFU pinning, 80-byte `OP_RETURN` confirmed-only & RBF/CPFP baton rules, SHA-1 `BTIH` DoS/privacy bounds, `http-sync` selective-filter prerequisite closure, and Nostr `["mode", ...]` tag hygiene while preserving `oap_version: "0.5"` signed records, schemas, and cryptographic domain separators unchanged.
 
 - [Core v0.6 rules, exact piece lengths & uncompressed checkpoint CBOR](drafts/v0.6/core.md)
 - [IPFS distribution & single-root CARv1 checkpoint transport](drafts/v0.6/ipfs.md)
@@ -42,7 +42,7 @@ This snapshot reconciles the pre-1.0 architecture across distribution, catalog f
 - [HTTP discovery, version negotiation & catalog federation](drafts/v0.6/http-sync.md)
 - [Bitcoin OP_RETURN v0.6 recovery, 4-mode preimages & baton-reset tie-breaking](drafts/v0.6/bitcoin.md)
 - [NostrFace onboarding convention (`Kind 3420` & `Kind 33420`)](drafts/v0.6/nostrface.md)
-- [Distribution, commitment chain & negative conformance fixtures](drafts/v0.6/vectors.json)
+- [Distribution, commitment chain, cold-recovery & negative conformance fixtures](drafts/v0.6/vectors.json)
 
 ## Repository Layout & Historical Baseline (`v0.5`)
 
@@ -51,16 +51,16 @@ The frozen `v0.5` baseline is preserved at commit `2635a9c`. Current specificati
 ```text
 spec/
 ├── README.md                        # Guiding principle, 3-tier versioning, and profile registry
-├── core.md                          # Domain-neutral core (IDs, strict JCS/CBOR, hybrid PQ sigs, lifecycle, checkpoints)
+├── core.md                          # Domain-neutral core (IDs, strict JCS/CBOR, hybrid PQ sigs, lifecycle, threat model)
 ├── schemas/
 │   └── v0.5/                        # Core JSON Schemas (enforcing [0, 2^53 - 1] safe integer bounds)
 ├── vectors/
 │   └── v0.5/                        # Positive and negative conformance vector suites (01..05)
 ├── drafts/
-│   └── v0.6/                        # v0.6-draft.3 distribution, federation, recovery & dual-language verifiers
+│   └── v0.6/                        # v0.6-draft.4 distribution, federation, recovery & dual-language verifiers
 └── profiles/                        # Optional, independently versioned pluggable profile RFCs
     ├── discovery/
-    │   ├── nostr.md                 # Kind 3420 (append-only), Kind 33420 (locations) & legacy Kind 13420/2003
+    │   ├── nostr.md                 # Kind 3420 (regular), Kind 33420 (locations), PQ upgrade & legacy Kind 13420/2003
     │   └── http-sync.md             # /.well-known/open-archive/ NDJSON delta-sync & catalog federation
     ├── distribution/
     │   ├── bittorrent-canonical.md  # Canonical Packing Standard v1.1 single-pass alignment & exact piece ladder
@@ -82,17 +82,17 @@ spec/
 
 | Profile ID | Document Path | Scope | Status |
 | :--- | :--- | :--- | :--- |
-| `oap.core@0.5` / `@0.6` | `core.md`, `drafts/v0.6/core.md` | Content IDs (`blob`/`tree`), `keyset`, strict `[-(2^53-1), 2^53-1]` JCS, schema-free Deterministic CBOR, hybrid PQ & bridge signatures, lifecycle, checkpoints | Working Draft · `v0.6-draft.3` |
-| `oap.nostr@1.0` | `profiles/discovery/nostr.md` | Nostr **`Kind 3420`** (normative append-only catalog records), **`Kind 33420`** (replaceable `location` heartbeats), legacy `Kind 13420` read-compat & NIP-35 `kind:2003` bridge | Working Draft · `v0.6-draft.3` |
-| `oap.http-sync@0.6` | `drafts/v0.6/http-sync.md`, `profiles/discovery/http-sync.md` | `/.well-known/open-archive/v0.6/` capability negotiation, NDJSON topological delta-sync, catalog federation, and uncompressed `.oap.cbor` bootstrap (optional `Content-Encoding: zstd`) | Working Draft · `v0.6-draft.3` |
-| `oap.bt-canonical@1.1` | `profiles/distribution/bittorrent-canonical.md` | Canonical Packing Standard v1.1 hybrid v1+v2 torrents, exact `uint64` piece-length ladder, `btmh_pieces_root`, virtual BEP-47 `.pad` synthesis | Working Draft · `v0.6-draft.3` |
-| `oap.ipfs@1.0` | `drafts/v0.6/ipfs.md` | Canonical lowercase base32 CIDv1 (`0x55`/`0x70`), `unixfs-v1-2025` exports, pin expiry rules, and single-root CARv1 checkpoint transport | Working Draft · `v0.6-draft.3` |
-| `oap.https@1.0` | `drafts/v0.6/https.md` | HTTPS mirror path safety, identity encoding, and RFC 9110 strong-ETag `If-Range` resumable downloads | Working Draft · `v0.6-draft.3` |
+| `oap.core@0.5` / `@0.6` | `core.md`, `drafts/v0.6/core.md` | Content IDs (`blob`/`tree`), `keyset`, strict `[-(2^53-1), 2^53-1]` JCS, schema-free Deterministic CBOR, hybrid PQ & bridge signatures, mechanical cold-recovery lifecycle, threat model, checkpoints | Working Draft · `v0.6-draft.4` |
+| `oap.nostr@1.0` | `profiles/discovery/nostr.md` | Nostr **`Kind 3420`** (regular non-replaceable catalog records), **`Kind 33420`** (replaceable `location` heartbeats), `["mode", ...]` tag, PQ key-upgrade paths, legacy `Kind 13420` read-compat & NIP-35 `kind:2003` bridge | Working Draft · `v0.6-draft.4` |
+| `oap.http-sync@0.6` | `drafts/v0.6/http-sync.md`, `profiles/discovery/http-sync.md` | `/.well-known/open-archive/v0.6/` capability negotiation, NDJSON topological delta-sync, bounded selective prerequisite closure, and uncompressed `.oap.cbor` bootstrap (optional `Content-Encoding: zstd`) | Working Draft · `v0.6-draft.4` |
+| `oap.bt-canonical@1.1` | `profiles/distribution/bittorrent-canonical.md` | Canonical Packing Standard v1.1 hybrid v1+v2 torrents, exact `uint64` piece-length ladder, `btmh_pieces_root`, virtual BEP-47 `.pad` synthesis | Working Draft · `v0.6-draft.4` |
+| `oap.ipfs@1.0` | `drafts/v0.6/ipfs.md` | Canonical lowercase base32 CIDv1 (`0x55`/`0x70`), `unixfs-v1-2025` exports, pin expiry rules, and single-root CARv1 checkpoint transport | Working Draft · `v0.6-draft.4` |
+| `oap.https@1.0` | `drafts/v0.6/https.md` | HTTPS mirror path safety, identity encoding, and RFC 9110 strong-ETag `If-Range` resumable downloads | Working Draft · `v0.6-draft.4` |
 | `oap.blossom@1.0` | `profiles/distribution/blossom.md` | Blossom (`BUD-01`/`BUD-02`) content-addressed SHA-256 blob & cover distribution | Working Draft |
-| `oap.bitcoin-opreturn@0.6` | `drafts/v0.6/bitcoin.md`, `profiles/anchoring/bitcoin-opreturn.md` | 56–80 byte `"OAP\x06"` `OP_RETURN` envelope (`"BTIH"` + 20B infohash locator), 4-mode commitment preimages, `(network, genesis_txid)` baton lineage, and `baton_reset` tie-breaking | Working Draft · `v0.6-draft.3` |
+| `oap.bitcoin-opreturn@0.6` | `drafts/v0.6/bitcoin.md`, `profiles/anchoring/bitcoin-opreturn.md` | 56–80 byte `"OAP\x06"` `OP_RETURN` envelope (`"BTIH"` + 20B infohash locator), confirmed-only & RBF/CPFP baton policy, 4-mode commitments, `(network, genesis_txid)` lineage, and `baton_reset` tie-breaking | Working Draft · `v0.6-draft.4` |
 | `oap.ai-models@0.5` | `profiles/domains/ai-models.md` | AI weights, quantizations, LoRA adapters, datasets, upstream Git commit provenance, safety flags | Working Draft |
 | `oap.library@0.5` | `profiles/domains/library.md` | Digital books, periodicals, academic papers, bibliographic identifiers (`isbn`, `doi`, `issn`), MARC/BibTeX/OPF | Working Draft |
-| `oap.nostrface@0.1` | `drafts/v0.6/nostrface.md` | NostrFace dual-index migration convention (`kind:2003` trustless import + native `Kind 3420`/`33420` dual-emission) | Working Draft · `v0.6-draft.3` |
+| `oap.nostrface@0.1` | `drafts/v0.6/nostrface.md` | NostrFace dual-index migration convention (`kind:2003` trustless import + native `Kind 3420`/`33420` dual-emission + classical-to-PQ publisher upgrade) | Working Draft · `v0.6-draft.4` |
 
 ## Example Composable Deployments
 
@@ -106,9 +106,9 @@ spec/
 ## Pre-1.0 Release Gates & Deferred Items
 
 Before freezing `v1.0`:
-1. **Core & Crypto Stability:** Frozen core schemas, normative Nostr `Kind 3420`, explicit 3-tier versioning, and negative conformance vectors across JCS/CBOR, paths, keyset policy downgrades, and baton spoofs.
-2. **Independent Multi-Implementation Parity:** At least two independent implementations exchanging and round-tripping byte-identical RFC 8785 JCS and RFC 8949 Core Deterministic CBOR records.
-3. **End-to-End Autonomous Bitcoin Recovery:** Demonstrating full catalog reconstruction from a Bitcoin anchor + surviving BitTorrent/IPFS/HTTPS mirrors with the original website, database, and Nostr relay shut down.
+1. **Core & Crypto Stability:** Frozen core schemas, formal NIP kind registration (`3420` & `33420`), explicit 3-tier versioning, mechanical cold-recovery precedence, and negative conformance vectors across JCS/CBOR, paths, keyset policy downgrades, and baton spoofs.
+2. **Independently Authored Multi-Implementation Parity:** At least two independent implementations **authored by distinct teams/maintainers** exchanging and round-tripping byte-identical RFC 8785 JCS and RFC 8949 Core Deterministic CBOR records, plus external cryptographic review.
+3. **End-to-End Autonomous Bitcoin Recovery:** Clean-room catalog reconstruction from a Bitcoin mainnet/regtest anchor + surviving BitTorrent/IPFS/HTTPS mirrors with the original website, database, and Nostr relay shut down.
 
 Deferred outside the `v1.0` critical path:
 - **`oApC` Visual PNG / QR Image Cards:** Reserved as an experimental carrier extension outside `oap.core`.

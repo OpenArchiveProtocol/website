@@ -1,9 +1,9 @@
 # Open Archive Protocol (OAP) — Core Specification
 
 **Profile ID:** `oap.core@0.5`  
-**Status:** Working Draft  
+**Status:** Working Draft · `v0.6-draft.4`  
 **Version:** `0.5` (Core Record Wire Version)  
-**Date:** `2026-12-17`  
+**Date:** `2026-12-18`  
 **Author:** `@xbtoshi`  
 **Canonical Namespace:** `https://openarchiveprotocol.org`  
 **Go Module Path:** `openarchiveprotocol.org/oap`  
@@ -35,11 +35,11 @@ All OAP specifications and implementations MUST distinguish three separate versi
 
 | Version Tier | Meaning | Example |
 | :--- | :--- | :--- |
-| **Core Record Version** | Signed JSON/CBOR wire schema, canonical ID derivation, and cryptographic domain separators (`-v0.5\x00`) | `"oap_version": "0.5"` |
-| **Profile Interface Version** | Discovery, sync, distribution, anchoring, or domain profile contract | `oap.nostr@1.0`, `oap.http-sync@0.6`, `oap.bitcoin-opreturn@0.6` |
-| **Adapter / Implementation Version** | Software release or ecosystem onboarding convention implementing one or more profiles | `oap-go v0.6.0-draft.3`, `oap.nostrface@0.1` |
+| **Core Record Version** | Signed JSON/CBOR wire schema, canonical ID derivation, and cryptographic domain separators (`-v0.5\x00`) | `"oap_version": "0.5"` (`oap.core@0.5` record schema) |
+| **Profile Interface Version** | Discovery, sync, distribution, anchoring, or capability-bundle contract | `oap.core@0.6`, `oap.nostr@1.0`, `oap.http-sync@0.6`, `oap.bitcoin-opreturn@0.6` |
+| **Adapter / Implementation Version** | Software release or ecosystem onboarding convention implementing one or more profiles | `oap-go v0.6.0-draft.4`, `oap.nostrface@0.1` |
 
-Upgrading a transport, sync, or anchoring profile interface MUST NOT change `"oap_version": "0.5"` inside signed records, alter `-v0.5\x00` cryptographic domain separators, or require publishers to re-sign existing manifests.
+**`oap.core@0.5` vs. `oap.core@0.6`:** `oap.core@0.5` names the immutable signed wire record format (`"oap_version": "0.5"` and `-v0.5\x00` domain separators defined in this document). `oap.core@0.6` (`drafts/v0.6/core.md`) is the profile capability token advertised on `GET /node` by implementations that enforce the `v0.6` safe-integer `[-(2^53-1), 2^53-1]` cap, exact `uint64` BitTorrent piece ladder, and uncompressed `checkpoint.oap.cbor` container rules over `oap_version: "0.5"` records. Upgrading a transport, sync, or anchoring profile interface MUST NOT change `"oap_version": "0.5"` inside signed records, alter `-v0.5\x00` cryptographic domain separators, or require publishers to re-sign existing manifests.
 
 ---
 
@@ -168,13 +168,17 @@ When `content.kind == "tree"`, the directory snapshot MUST be walked and hashed 
 
 Implementations MUST enforce exact byte-length checks on all public keys and signatures before invoking cryptographic verification routines, and MUST reject any `keyset` or `signatures` entry declaring `"fn-dsa-512"`.
 
-### 5.2 Publisher ID (`oap-pub`) and Genesis Keyset (`sequence == 0`)
+### 5.2 Publisher ID (`oap-pub`), Trusted Genesis, and TOFU Pinning
 
 A publisher's permanent identifier is derived from their unsigned canonical Genesis Keyset Descriptor (`sequence == 0`, excluding top-level `"publisher_id"` and `"signatures"`):
 
 $$\text{publisher\_id} = \text{"oap-pub:blake3:"} \parallel \text{hex}\big(\text{BLAKE3}(\text{"OAP-KEYSET-ID-v0.5\x00"} \parallel \text{jcs}(\text{unsigned\_genesis\_keyset}))\big)$$
 
 On genesis (`sequence == 0`), the keyset's `"publisher_id"` field MUST equal this computed identifier, and `"signatures"` MUST satisfy the genesis keyset's declared `policy` (except deterministic unsigned bridged `classical_witness` genesis descriptors synthesized at `created_at == 0` under bridge profiles, whose authenticity is self-certified by `publisher_id` hash derivation and per-record witness signatures).
+
+**Trusted-Genesis Binding & TOFU Pinning Rule:**
+1. Verifiers MUST never accept or follow a keyset lineage whose `sequence == 0` Genesis Keyset Descriptor does not deterministically derive the expected `publisher_id`.
+2. Cryptographic signature verification proves unbroken key continuity from a Genesis Keyset, not real-world organizational identity. Clients and followers MUST either pin expected `publisher_id` values (and checkpoint `authority_id` / `(network, genesis_txid)` tuples) out-of-band, or enforce explicit Trust-On-First-Use (TOFU) pinning per `logical_item_id` / `catalog_namespace` and surface an explicit publisher-mismatch error rather than silently switching a pinned stream to a different `publisher_id`.
 
 ### 5.3 Keyset Policies, Verification Tiers, and Strict No-Downgrade Rule
 
@@ -199,7 +203,7 @@ A `keyset` SHOULD include `next_recovery_commitments`, committing to an unexpose
 }
 ```
 
-Revealing the pre-committed `slh-dsa-sha2-128s` public key and signing a `rotate_keys` event + replacement `keyset` (which commits to a fresh unexposed recovery key) supersedes a compromised hot keyset at the same or higher sequence number.
+Revealing the pre-committed `slh-dsa-sha2-128s` public key against a specific `base_keyset_sequence` $S$ (`rotate_keys.keyset_sequence == S`, `new_keyset_sequence == S + 1`, `prev_keyset_digest == BLAKE3("OAP-KEYSET-v0.5\x00" || JCS(keyset_S))`) and signing a `rotate_keys` event + replacement `keyset` (which SHOULD commit to a fresh unexposed recovery key) deterministically evicts any hot-rotated keysets at sequence $\ge S + 1$ and any later cold reveals rooted at $S' > S$, as specified mechanically in Section 8.2.
 
 ---
 
@@ -271,7 +275,7 @@ All signed OAP Core objects (`keyset`, `manifest`, `event`, `location`, `checkpo
 
 - **`manifest_id` Derivation:** `"oap-manifest:blake3:" || hex(BLAKE3("OAP-MANIFEST-ID-v0.5\x00" || jcs(manifest_without_manifest_id_and_signatures)))`.
 - **`metadata.previews` Rule:** Core manifests MUST NOT embed raw Base64 image data. Previews pair a compact `inline_blurhash` ($\le 64$ printable ASCII characters) with either `"blob_id"` (`oap:blob:<alg>:<hex>`) or `"tree_path"` (relative path inside `content`).
-- **Extensible `relations`:** Array of `{ "rel": "<verb>", "target_id": "<oap:... | oap-manifest:... | oap-item:...>", "note": "..." }`. Core defines `"part_of_collection"` and `"derived_from"`; domain profiles define specialized verbs (such as `"quantization_of"` or `"edition_of"`).
+- **Extensible `relations`:** Array of `{ "rel": "<verb>", "target_id": "<oap:... | oap-manifest:... | oap-item:... | oap-pub:...>", "note": "..." }`. Core defines `"part_of_collection"`, `"derived_from"`, and `"migrated_from_publisher"`; domain profiles define specialized verbs (such as `"quantization_of"` or `"edition_of"`).
 
 ### 6.3 Location Announcement (`type: "location"`)
 
@@ -353,7 +357,10 @@ Each `event` references `publisher_id`, monotonic integer `sequence`, `prev_even
 
 Given any unordered set of valid records, every conforming indexer MUST converge to the exact same active state for a `publisher_id` and `logical_item_id` using this precedence order:
 
-1. **Cold Recovery Precedence:** A valid `rotate_keys` event revealing the pre-committed `slh-dsa-sha2-128s` key matching `next_recovery_commitments` (`blake3` **and** `sha3_256`) of the last uncompromised `keyset` overrides any competing hot-key rotation or subsequent hot-key events from the superseded keyset sequence.
+1. **Cold Recovery Precedence (Mechanical Lowest-Base-Sequence Rule):**
+   - A cold-recovery rotation explicitly names `base_keyset_sequence` $S$ (`rotate_keys.keyset_sequence == S` and `new_keyset_sequence == S + 1`) and reveals the `slh-dsa-sha2-128s` public key matching both `blake3` and `sha3_256` in `keyset[S].next_recovery_commitments`.
+   - **Lowest Base Sequence $S$ Wins:** If hot key $S$ is compromised, an attacker can sign hot rotations $S \rightarrow S+1 \rightarrow S+2$ planting attacker-chosen `next_recovery_commitments` at $S+1$. Therefore, a valid cold-recovery reveal targeting base sequence $S$ deterministically evicts **all** hot-rotated keysets at sequence $\ge S + 1$, **all** cold-recovery reveals targeting any higher base sequence $S' > S$, and all lifecycle events signed under evicted keysets.
+   - **Competing Cold Reveals at Identical Base Sequence $S$:** If two distinct valid cold-recovery rotations target the *same* `base_keyset_sequence` $S$ (indicating cold key $S$ itself leaked or double-signed), every conforming verifier MUST flag `equivocation_detected` on `publisher_id` and select the winning replacement keyset deterministically by: (a) earliest confirmed on-chain `Mode 0x04` `(block_height, tx_index)` or earliest finalized post-quantum `checkpoint` sequence (when evaluated within an anchored/checkpointed catalog), else (b) lexicographically lowest `ComputeKeysetDigest(replacement_keyset)` (`"blake3:<64-hex>"`).
 2. **Causal Sequence Ordering:** Higher valid `sequence` with unbroken `prev_event_id` supersedes lower `sequence`. Records referencing unknown `prev_event_id` or future `keyset_sequence` MUST be held in a bounded quarantine buffer until dependencies arrive.
 3. **Equivocation Tie-Breaking (Same `publisher_id` and `sequence`):**
    - Higher verification tier wins (`pq_native` / `hybrid_pq` > `classical_verified`).
@@ -375,16 +382,27 @@ A `checkpoint` captures a tamper-evident snapshot of an entire catalog (or prefi
 
 ---
 
-## 10. Security, Rights, and Governance Boundaries
+## 10. Security, Threat Model, and Governance Boundaries
 
 ### 10.1 Mandatory Security Controls
 
-- **Strict Byte-Length, Safe-Integer & Downgrade Enforcement:** Reject integers outside `[-(2^53-1), 2^53-1]`, forbidden `fn-dsa-512` records, and malformed key/signature lengths prior to crypto verification; enforce the Strict No-Downgrade Rule (Section 5.3).
+- **Strict Byte-Length, Safe-Integer & Downgrade Enforcement:** Reject integers outside `[-(2^53-1), 2^53-1]`, forbidden `fn-dsa-512` records, and malformed key/signature lengths prior to crypto verification; enforce the Strict No-Downgrade Rule (Section 5.3) and Trusted-Genesis Binding (Section 5.2).
 - **Path Traversal & Symlink Containment:** Reject `..`, `.`, leading/trailing `/`, empty segments, NUL bytes, duplicate paths, and root-escaping symlinks during `FileTree` walking and extraction.
 - **Unsafe Executable Artifact Flagging:** Indexers and clients SHOULD inspect `content.entries` (and `preview_entries`) before download to warn users when repositories contain arbitrary code execution formats (e.g., `.pkl`, `.pickle`, `.pt` without `safetensors`, `.py`, `.sh`, `.exe`).
 - **Decompression & Allocation Caps:** Enforce bounded memory limits when decoding transport-compressed `zstd` streams, CARv1 archives, detached `tree` objects, and `inline_blurhash` strings.
 
-### 10.2 Rights and Governance Neutrality
+### 10.2 Protocol Threat Model
+
+| Threat / Adversary | Scope & Impact | Normative OAP Mitigation |
+| :--- | :--- | :--- |
+| **Compromised mirror or poisoned swarm** | Serves altered, truncated, or malicious files for a valid `location` URL/magnet/CID | Clients verify exact file sizes, per-file digests, and reconstructed `oap:blob` / `oap:tree` Merkle `ContentID` before exposing bytes (`verify record != verified bytes`). |
+| **SHA-1 `BTIH` chosen-prefix collision** | Attacker crafts a poisoned torrent matching the 20-byte `BTIH` checkpoint locator in an `OAP\x06` anchor | `BTIH` is strictly an untrusted discovery hint; poisoned bundles fail 256-bit `BLAKE3` + `SHA3-256` outer/inner digest and PQ signature checks (at worst a bandwidth-DoS mitigated by HTTPS/IPFS mirror failover). |
+| **DHT / mirror query surveillance** | Passive DHT or mirror observers correlate client IP addresses with queried `BTIH`, `CIDv1`, or `content_id` | Route DHT/HTTP fetches over Tor/VPN or private federated `oap.http-sync@0.6` replicas when query unlinkability is required. |
+| **Hot signing key compromise** | Attacker signs unauthorized manifests, rotations, or `baton_reset` claims under active hot keys | Strict No-Downgrade blocks PQ-to-classical stripping; revealing pre-committed offline `slh-dsa-sha2-128s` cold recovery at base sequence $S$ evicts all attacker hot/cold rotations $\ge S + 1$. |
+| **Cold `slh-dsa-sha2-128s` leak / double-reveal** | Two competing valid cold-recovery rotations target the same `base_keyset_sequence` $S$ | Deterministic tie-break (earliest confirmed anchor / finalized PQ checkpoint, then lowest replacement keyset digest) guarantees identical convergence while raising `equivocation_detected`. |
+| **Relay pruning or single-transport censorship** | Public Nostr relays prune old events, or an HTTP domain / gateway goes offline | Discovery (`nostr`, `http-sync`), byte distribution (`bt-canonical`, `ipfs`, `https`, `blossom`), and Bitcoin UTXO baton checkpoints are orthogonal; any surviving mirror + Bitcoin chain restores the full catalog. |
+
+### 10.3 Rights and Governance Neutrality
 
 OAP Core is a neutral technical interoperability specification. Publishing or indexing an OAP record conveys no copyright license beyond what the rights-holder lawfully grants in `metadata.license`. Indexer operators retain full local autonomy over curation, moderation, allowlists/denylists, and honoring `revoke` / `tombstone` events.
 
@@ -401,15 +419,16 @@ openarchiveprotocol.org/oap/
 │   ├── filetree/     # Component-wise raw UTF-8 walker, symlink containment & Merkle builder
 │   ├── keyset/       # Genesis ID derivation, Strict No-Downgrade & cold SLH-DSA recovery
 │   ├── manifest/     # Manifest validation, slices, Batch Witness & bridged_nostr_nip01
-│   ├── lifecycle/    # Deterministic causal & equivocation state resolver
+│   ├── lifecycle/    # Deterministic causal, cold-recovery & equivocation state resolver
 │   └── checkpoint/   # Dual-hash Super-Roots & uncompressed v0.6 checkpoint.oap.cbor bundles
 ├── adapters/         # Optional pluggable profile implementations
 │   ├── bridges/nostrface/     # oap.nostr@1.0 & oap.nostrface@0.1 NIP-35 kind:2003 migration
-│   ├── discovery/httpsync/    # oap.http-sync@0.6 & @0.5 + bounded Zstd negotiation
+│   ├── discovery/httpsync/    # oap.http-sync@0.6 & @0.5 + /files/ range serving & Zstd
 │   ├── distribution/          # btcanonical (@1.1), ipfsdist (@1.0 + CARv1), httpsdist (@1.0)
 │   ├── indexing/sqlite/       # Pure-Go SQLite topological store & catalog auditor
-│   └── recovery/              # bitcoin (OAP\x06 & OAP\x05) and engine (autonomous recovery)
-└── cmd/oap/          # Reference CLI (import, checkpoint, anchor, recover, verify, serve, sync)
+│   ├── recovery/              # bitcoin (OAP\x06 & OAP\x05) and engine (autonomous recovery)
+│   └── workflow/              # End-to-end keygen, publish & verified fetch orchestration
+└── cmd/oap/          # Reference CLI (keygen, publish, serve, fetch, sync, verify, checkpoint, anchor, recover)
 ```
 
 ---
@@ -418,7 +437,7 @@ openarchiveprotocol.org/oap/
 
 An implementation claiming conformance to OAP Core MUST pass all positive and negative golden test vectors under `spec/vectors/v0.5/` and `spec/drafts/v0.6/vectors.json`:
 
-1. **Strict JCS & Deterministic CBOR Round-Trip (`01-jcs-cbor`):** Float rejection (`1.0`, `1e5`), safe-integer overflow rejection (`9007199254740992`, `-9007199254740992`), duplicate-key rejection (literal and `\uXXXX`-escaped), lone-surrogate rejection, RFC 8785 UTF-16 key sorting, non-deterministic CBOR rejection, and byte-identical CBOR $\leftrightarrow$ JCS round-trip across at least two independent language implementations.
+1. **Strict JCS & Deterministic CBOR Round-Trip (`01-jcs-cbor`):** Float rejection (`1.0`, `1e5`), safe-integer overflow rejection (`9007199254740992`, `-9007199254740992`), duplicate-key rejection (literal and `\uXXXX`-escaped), lone-surrogate rejection, RFC 8785 UTF-16 key sorting, non-deterministic CBOR rejection, and byte-identical CBOR $\leftrightarrow$ JCS round-trip across at least two independently authored implementations.
 2. **`FileTree` Walker & Merkle Root (`02-packing-v1.1`):** Component-wise UTF-8 sorting (`"a/b"` before `"a.txt"`), zero Unicode normalization, `.gitattributes` retention, `.git`/`.pad`/`.DS_Store` exclusion, odd-leaf promotion without duplication, exact integer piece-length transitions, and explicit rejection of `..`, leading `/`, NUL bytes, and root-escaping symlinks.
-3. **Keyset & Signature Policies (`03-crypto-keysets`):** Genesis `oap-pub` derivation, `ed25519` + `ml-dsa-65` hybrid verification, `classical_witness` BIP-340 Schnorr verification, forbidden `fn-dsa-512` rejection, Strict No-Downgrade (`hybrid_required` $\rightarrow$ `classical_witness`) rejection, and `slh-dsa-sha2-128s` cold recovery override.
-4. **Bitcoin Baton Continuity & Autonomous Recovery (`04-bitcoin-opreturn-baton` & `drafts/v0.6/vectors.json`):** 4-mode commitment preimages, spoofed `vin[0]` baton spend rejection, `baton_reset` tie-breaking, and end-to-end catalog restoration without the original website, database, or relay.
+3. **Keyset & Signature Policies (`03-crypto-keysets` & `cold_recovery_precedence`):** Genesis `oap-pub` derivation, `ed25519` + `ml-dsa-65` hybrid verification, `classical_witness` BIP-340 Schnorr verification, forbidden `fn-dsa-512` rejection, Strict No-Downgrade (`hybrid_required` $\rightarrow$ `classical_witness`) rejection, mechanical lowest-base-sequence `slh-dsa-sha2-128s` cold recovery override, and competing-reveal tie-breaking.
+4. **Bitcoin Baton Continuity & Autonomous Recovery (`04-bitcoin-opreturn-baton` & `drafts/v0.6/vectors.json`):** 4-mode commitment preimages (including high-bit `>= 0x80` `prev_chain_txid` bytes and `Mode 0x04` `item_count`), spoofed `vin[0]` baton spend rejection, `baton_reset` tie-breaking, and end-to-end catalog restoration without the original website, database, or relay.

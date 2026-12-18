@@ -148,7 +148,7 @@
 <h2 id="5-cover-thumbnails-metadata-previews">5. Cover Thumbnails (<code>metadata.previews</code>) <a class="anchor" href="#5-cover-thumbnails-metadata-previews" aria-label="Link to 5. Cover Thumbnails (metadata.previews)">#</a></h2>
 <p>Library catalogs SHOULD include a <code>&quot;role&quot;: &quot;cover&quot;</code> entry in <code>metadata.previews</code> (<code>oap.core@0.5</code> Section 6.2) containing:</p>
 <ul>
-<li><code>&quot;inline_blurhash&quot;</code> (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">\le 64</annotation></semantics></math></span> ASCII chars) for immediate zero-latency shelf rendering; and</li>
+<li><code>&quot;inline_blurhash&quot;</code> (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>≤</mo><mn>64</mn></mrow></math></span> ASCII chars) for immediate zero-latency shelf rendering; and</li>
 <li><code>&quot;blob_id&quot;: &quot;oap:blob:sha256:&lt;64-char-hex&gt;&quot;</code> (or <code>&quot;tree_path&quot;: &quot;cover.webp&quot;</code> for <code>tree</code> releases) referencing an external cover image (<code>image/webp</code> or <code>image/jpeg</code>, recommended width <code>400–800 px</code>). Raw Base64 image data MUST NOT be inlined in the manifest.</li>
 </ul>
 <hr>
@@ -206,6 +206,7 @@
       <a href="../../../../reference.html#schemas">JSON schemas</a>
       <a href="../../../../reference.html#vectors">Test vectors</a>
       <a href="../../../../spec/LICENSE">Spec license</a>
+      <a href="../../../../LICENSE">Site license</a>
       <a href="https://github.com/OpenArchiveProtocol">GitHub</a>
     </nav>
   </div>

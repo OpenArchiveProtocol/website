@@ -50,13 +50,13 @@
     <section class="letter">
       <h2>The NostrFace 0.4 rollout</h2>
       <p>A convention describes how one ecosystem uses several profiles together. The <a href="spec/drafts/v0.6/nostrface/index.html">NostrFace convention</a> combines AI metadata, Nostr discovery (<code>Kind 3420</code> and <code>Kind 33420</code>) and canonical BitTorrent packing across TypeScript, Go (<code>nf-go v0.2.0</code>) and Rust (<code>nf-rs v0.2.0</code>).</p>
-      <p>NostrFace 0.4 indexes existing <code>kind:2003</code> events beside native OAP records and verifies Content IDs before introducing mainnet signed catalog checkpoints. Publishers continue without republishing their collections or replacing their keys.</p>
+      <p>NostrFace 0.4 indexes existing <code>kind:2003</code> events beside native OAP records, verifies Content IDs and anchors weekly signed catalog checkpoints on Bitcoin mainnet. Publishers continue without republishing their collections or replacing their keys.</p>
       <p><a href="spec/profiles/discovery/nostr/index.html">Nostr profile rules</a></p>
     </section>
     <section class="letter" id="explorer">
       <h2>Discovery through opreturn.xyz</h2>
       <p><a href="https://opreturn.xyz/">opreturn.xyz</a> indexes Bitcoin transactions and decodes both <code>OAP\x05</code> and <code>OAP\x06</code> anchors, letting anyone inspect BTIH checkpoint locators and follow a catalog’s baton history apart from the publisher’s website.</p>
-      <p>Starting from a trusted genesis transaction, an observer checks that each new anchor spends <code>vout[1]</code> of its predecessor. Verifying the catalog itself still means obtaining the checkpoint bundle, checking its signatures and matching the commitment. The <a href="spec/drafts/v0.6/bitcoin/index.html">v0.6 recovery draft</a> pairs a 20-byte torrent locator with the digest, gated on full offline recovery testing prior to mainnet genesis.</p>
+      <p>Starting from a pinned genesis transaction—such as the live <code>oap-ns:nostrface.co</code> mainnet genesis <code>42bd3027…ff2588c</code>—an observer checks that each confirmed anchor spends <code>vout[1]</code> of its predecessor. Verifying the catalog itself still means obtaining the checkpoint bundle, checking its signatures and matching the commitment. The <a href="spec/drafts/v0.6/bitcoin/index.html">v0.6 recovery draft</a> pairs a 20-byte torrent locator with the digest; freezing <code>v1.0</code> remains gated on an independent non-author verifier implementation and offline disaster-recovery verification.</p>
       <p><a href="spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchoring profile</a></p>
       <details><summary>How an explorer checks a Bitcoin anchor</summary>
     <ol class="baton" aria-label="Fixture 04 baton chain, including a rejected copycat">
@@ -109,6 +109,7 @@
       <a href="reference.html#schemas">JSON schemas</a>
       <a href="reference.html#vectors">Test vectors</a>
       <a href="spec/LICENSE">Spec license</a>
+      <a href="LICENSE">Site license</a>
       <a href="https://github.com/OpenArchiveProtocol">GitHub</a>
     </nav>
   </div>

@@ -1,7 +1,7 @@
 # IPFS distribution
 
 **Profile ID:** `oap.ipfs@1.0`  
-**Status:** Working Draft · v0.6-draft.3
+**Status:** Working Draft · v0.6-draft.4
 
 This optional binding describes a signed location endpoint for an OAP blob or tree. It also defines how to carry a checkpoint bundle.
 
@@ -21,7 +21,7 @@ This optional binding describes a signed location endpoint for an OAP blob or tr
 
 ## 2. Deterministic export
 
-New reproducible UnixFS exports MUST use the [UnixFS unixfs-v1-2025 profile](https://specs.ipfs.tech/unixfs/), including its chunking, layout and raw leaf rules. Omit optional mode and modification time. Export a blob as the file itself and a tree as the directory contents without a wrapper directory. Preserve names byte for byte. Skip export if a node cannot be represented losslessly.
+New reproducible UnixFS exports MUST conform to the [IPFS UnixFS Specification](https://specs.ipfs.tech/unixfs/) deterministic profile **`unixfs-v1-2025`** (*Profile: `unixfs-v1-2025`*, fixed 256 KiB chunker, balanced DAG width 174, raw leaves `0x55`, SHA2-256 `0x12`), omitting optional `mode` and `mtime` metadata fields. Export a blob as the file itself and a tree as the directory contents without a wrapper directory. Preserve names byte for byte. Skip export if a node cannot be represented losslessly.
 
 An existing swarm or pin MAY use a different importer. Do not reimport it to infer its CID. Verify the reconstructed file bytes or tree against OAP regardless of packing.
 

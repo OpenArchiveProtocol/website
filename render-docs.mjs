@@ -30,7 +30,11 @@ md.renderer.rules.math = (tokens, i) => {
   const displayMode = tokens[i].markup === '$$'
   // The spec uses literal null-byte notation inside TeX text.
   const tex = tokens[i].content.replaceAll('\\x00', '\\textbackslash{}x00')
-  const math = katex.renderToString(tex, { output: 'mathml', displayMode, strict: 'error' })
+  const rawMath = katex.renderToString(tex, { output: 'mathml', displayMode, strict: 'error' })
+  // Strip KaTeX's embedded raw-TeX <annotation> node so browsers/readers without katex.css never render formulas twice.
+  const math = rawMath
+    .replace(/<annotation\b[^>]*>[\s\S]*?<\/annotation>/g, '')
+    .replace(/<semantics>([\s\S]*?)<\/semantics>/g, '$1')
   return displayMode ? '<span class="equation" tabindex="0">' + math + '</span>' : math
 }
 md.renderer.rules.table_open = () => '<div class="table-scroll" tabindex="0"><table>\n'
@@ -67,7 +71,7 @@ for (const [path, name] of docs) {
   const source = readFileSync(dir + '.md', 'utf8')
   const profile = source.match(/\*\*Profile ID:\*\* `([^`]+)`/)[1]
   const statusMatch = source.match(/\*\*Status:\*\* (.+)/)
-  const status = statusMatch ? statusMatch[1].replaceAll('`', '').trim() : 'Working Draft · v0.6-draft.3'
+  const status = statusMatch ? statusMatch[1].replaceAll('`', '').trim() : 'Working Draft · v0.6-draft.4'
   const tokens = md.parse(source, {})
   const toc = []
   const ids = new Set()

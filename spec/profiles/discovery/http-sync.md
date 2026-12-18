@@ -2,8 +2,8 @@
 
 **Profile ID:** `oap.http-sync@0.6` (backward-compatible with `oap.http-sync@0.5`)  
 **Requires:** `oap.core@0.5`  
-**Status:** Working Draft · `v0.6-draft.3`  
-**Date:** `2026-12-17`  
+**Status:** Working Draft · `v0.6-draft.4`  
+**Date:** `2026-12-18`  
 **Author:** `@xbtoshi`
 
 ---
@@ -61,13 +61,15 @@ Servers MUST advertise only profile interfaces they implement, though they MAY s
 
 Streams newly ingested, cryptographically verified OAP records in **topological dependency order** so syncing peers never need to quarantine child records due to missing parent `keyset` or detached `tree` dependencies.
 
-#### Query Parameters
+#### Query Parameters & Resource Caps
 
 - `after` *(optional, string)* — Opaque monotonic cursor returned by the previous sync batch (omit or pass `"0"` to sync from the beginning after loading a baseline checkpoint).
-- `limit` *(optional, integer, default `500`, max `5000`)* — Maximum number of records to emit in this response.
-- `types` *(optional, comma-separated list)* — Filter subset of `keyset,tree,manifest,event,location` (default: all supported core types).
-- `domain` *(optional, string)* — Filter by catalog domain tag or profile extension if supported by the server.
-- `publisher_prefix` *(optional, string)* — Selective subscription filter matching `publisher_id` (or `announcer_id`) prefix (e.g., `oap-pub:blake3:da34`), emitting required prerequisite `keyset` and detached `tree` objects for matching records.
+- `limit` *(optional, integer, default `500`, clamped to `[1, 5000]`)* — Maximum number of records to emit in this response.
+- `types` *(optional, comma-separated list, max `16` tokens)* — Filter subset of `keyset,tree,manifest,event,location,checkpoint` (default: all supported core types).
+- `domain` *(optional, string, max `64` ASCII bytes)* — Filter by catalog domain tag or `metadata.extensions["oap.<domain>"]` / `oap-item:<domain>:*` namespace.
+- `publisher_prefix` *(optional, string, max `80` ASCII bytes)* — Selective subscription filter matching `publisher_id` (or `announcer_id`) prefix (e.g., `oap-pub:blake3:da34`).
+
+Servers MUST return HTTP `400 Bad Request` if `after` or `limit` is negative/malformed or if `types`, `domain`, or `publisher_prefix` exceeds the bounds above.
 
 #### Response Format (`application/x-ndjson`)
 
@@ -79,9 +81,9 @@ Each `\n`-delimited line is a JSON envelope containing a monotonic `"cursor"`, `
 {"cursor":"104829","received_at":1797500122,"record":{"oap_version":"0.5","type":"manifest",...}}
 ```
 
-#### Mandatory Topological Emission Rule
+#### Mandatory Topological Emission & Selective Prerequisite Closure Rule
 
-Within any stream, if a `manifest` or `event` depends on a `keyset` (`(publisher_id, keyset_sequence)`), a detached `tree` (`tree_object_id`), or a `prev_event_id`, the server MUST assign and emit those prerequisite objects at strictly earlier cursor positions than the dependent record.
+Within any stream, if a `manifest`, `event`, or `location` depends on a `keyset` (`(publisher_id, 0..keyset_sequence)`), a detached `tree` (`tree_object_id`), or a `prev_event_id`, the server MUST assign and emit those prerequisite objects at strictly earlier cursor positions than the dependent record—including when `domain` or `publisher_prefix` selective filters are active (unless the caller explicitly excluded `"keyset"` or `"tree"` via `types`, in which case the caller resolves prerequisites via `GET /objects/<id>`).
 
 Response headers MUST include `X-OAP-Next-Cursor: <last_emitted_cursor>` and `X-OAP-Has-More: <true|false>`.
 
@@ -146,8 +148,8 @@ Allows a cold-starting indexer to bootstrap in bounded time (**1 Full Snapshot +
 Independent OAP indexers federate peer-to-peer without any central master index:
 
 1. **Catalog Namespaces:** Each catalog advertises its `catalog_namespace` (`oap-ns:...`), `node_id`, and active `profiles` via `GET /node`. A node MAY host or aggregate records from multiple publishers across federated peers.
-2. **Selective Synchronization:** Indexers MAY subscribe to filtered subsets of a peer's stream (`?types=...`, `?domain=...`, `?publisher_prefix=...`) without mirroring the peer's entire catalog.
+2. **Selective Synchronization & Prerequisite Closure:** Indexers MAY subscribe to filtered subsets of a peer's stream (`?types=...`, `?domain=...`, `?publisher_prefix=...`) with transitive `keyset` and detached `tree` prerequisite closure and bounded query parameters (Section 3).
 3. **Scoped Incremental Cursors:** Followers MUST scope persisted sync cursors to `(peer_origin, catalog_namespace, spec_version, filter_tuple)`. Switching protocol versions or filter parameters establishes a fresh cursor while deduplicating against already-stored `object_id` rows. A Bitcoin anchor `sequence` is never an HTTP sync cursor.
 4. **Local Source Provenance:** Syncing indexers SHOULD record local ingestion provenance (`source_peer_origin`, `source_node_id`, `received_at`) in local storage metadata without modifying the publisher's signed JCS record bytes.
-5. **Idempotent Deduplication & Conflict Resolution:** Identical `object_id` records deduplicate idempotently across overlapping peers. Same-sequence lifecycle equivocations (`(publisher_id, sequence)`) resolve deterministically across all peers via `core.md` Section 8.2 (cold `slh-dsa-sha2-128s` recovery $\rightarrow$ higher verification tier $\rightarrow$ finalized PQ checkpoint inclusion $\rightarrow$ lexicographically lowest `event_id`).
+5. **Idempotent Deduplication & Conflict Resolution:** Identical `object_id` records deduplicate idempotently across overlapping peers. Same-sequence lifecycle equivocations (`(publisher_id, sequence)`) resolve deterministically across all peers via `core.md` Section 8.2 (mechanical lowest-base-sequence cold `slh-dsa-sha2-128s` recovery $\rightarrow$ higher verification tier $\rightarrow$ finalized PQ checkpoint inclusion $\rightarrow$ lexicographically lowest `event_id`).
 6. **Bounded Checkpoint Exchange:** Peers exchange consolidated `full` snapshots and `incremental` `.oap.cbor` bundles (with optional HTTP `Content-Encoding: zstd`) for bounded cold-start catch-up prior to tailing `/sync`.

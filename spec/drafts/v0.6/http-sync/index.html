@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HTTP sync · oap.http-sync@0.6 · OAP</title>
-<meta name="description" content="HTTP sync · oap.http-sync@0.6 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
+<meta name="description" content="HTTP sync · oap.http-sync@0.6 · Working Draft · v0.6-draft.4 of the Open Archive Protocol.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Open Archive Protocol">
 <meta property="og:title" content="HTTP sync · oap.http-sync@0.6 · OAP">
-<meta property="og:description" content="HTTP sync · oap.http-sync@0.6 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
+<meta property="og:description" content="HTTP sync · oap.http-sync@0.6 · Working Draft · v0.6-draft.4 of the Open Archive Protocol.">
 <meta property="og:image" content="/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Open Archive Protocol — A shared standard for signed digital catalogs.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="HTTP sync · oap.http-sync@0.6 · OAP">
-<meta name="twitter:description" content="HTTP sync · oap.http-sync@0.6 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
+<meta name="twitter:description" content="HTTP sync · oap.http-sync@0.6 · Working Draft · v0.6-draft.4 of the Open Archive Protocol.">
 <meta name="twitter:image" content="/og.jpg">
 <link rel="icon" href="../../../../mark.svg">
 <link rel="stylesheet" href="../../../../style.css">
@@ -49,7 +49,7 @@
 <a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
   <article>
-    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.3 · oap.http-sync@0.6</span>
+    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.4 · oap.http-sync@0.6</span>
       <div class="sources"><a href="../../../../spec/drafts/v0.6/http-sync.md">Raw Markdown</a>
       <a href="../../../../spec-v0.6.zip" download>Source ZIP</a><a href="https://github.com/OpenArchiveProtocol/spec/blob/main/drafts/v0.6/http-sync.md">View source</a>
     <a href="https://github.com/OpenArchiveProtocol/spec/edit/main/drafts/v0.6/http-sync.md">Edit on GitHub</a></div>
@@ -75,7 +75,7 @@
 
     <h1 id="http-sync-capability-negotiation-and-catalog-federation">HTTP sync capability negotiation and catalog federation</h1>
 <p><strong>Profile ID:</strong> <code>oap.http-sync@0.6</code><br>
-<strong>Status:</strong> Working Draft · v0.6-draft.3</p>
+<strong>Status:</strong> Working Draft · v0.6-draft.4</p>
 <p>This Working Draft inherits the <code>v0.5</code> HTTP sync operations, response encodings, object checks and topological ordering. The following sections override the URL prefix, capability declaration and checkpoint transfer rules, and formalize peer-to-peer catalog federation.</p>
 <h2 id="1-discovery">1. Discovery <a class="anchor" href="#1-discovery" aria-label="Link to 1. Discovery">#</a></h2>
 <p>Request <code>GET /.well-known/open-archive/v0.6/node</code>. The node response retains the <code>v0.5</code> fields and adds <code>spec_version</code>. The following fragment describes a node serving <code>oap_version: &quot;0.5&quot;</code> signed records with two <code>v0.6</code> mirror types.</p>
@@ -99,10 +99,16 @@
 <p>Independent OAP indexers synchronize without any central master registry:</p>
 <ol>
 <li><strong>Catalog Namespaces:</strong> Each peer declares its <code>catalog_namespace</code> (<code>oap-ns:...</code>), <code>node_id</code>, and implemented <code>profiles</code> via <code>GET /node</code>.</li>
-<li><strong>Selective Synchronization:</strong> Followers MAY subscribe to subsets of a peer's <code>/sync</code> stream filtered by <code>types</code>, <code>domain</code>, or <code>publisher_prefix</code> (with prerequisite <code>keyset</code> and detached <code>tree</code> records emitted ahead of dependent manifests and events) without mirroring the entire catalog.</li>
-<li><strong>Scoped Incremental Cursors:</strong> Followers advance via opaque monotonic cursors (<code>?after=&lt;cursor&gt;</code>) in strict topological dependency order (<code>keyset</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> <code>tree</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> <code>manifest</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> <code>event</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> <code>location</code>), scoped to <code>(origin, catalog_namespace, spec_version, filters)</code>.</li>
+<li><strong>Selective Synchronization, Prerequisite Closure &amp; Query Caps:</strong>
+<ul>
+<li>Followers MAY subscribe to subsets of a peer's <code>/sync</code> stream filtered by <code>types</code>, <code>domain</code>, or <code>publisher_prefix</code> without mirroring the entire catalog.</li>
+<li><strong>Transitive Prerequisite Closure:</strong> Whenever <code>domain</code> or <code>publisher_prefix</code> filters are active (and <code>types</code> does not explicitly exclude <code>&quot;keyset&quot;</code> or <code>&quot;tree&quot;</code>), the server MUST emit every prerequisite <code>keyset</code> (<code>0..K</code>) and detached <code>tree</code> (<code>oap-treeobj:...</code>) referenced by any matching <code>manifest</code>, <code>event</code>, or <code>location</code> at its natural topological cursor strictly ahead of the dependent record. If a caller explicitly restricts <code>types</code> to omit <code>&quot;keyset&quot;</code> or <code>&quot;tree&quot;</code>, the caller MUST resolve missing prerequisites via <code>GET /objects/&lt;id&gt;</code>.</li>
+<li><strong>Resource &amp; Query Caps:</strong> <code>limit</code> defaults to <code>500</code> and is clamped to <code>[1, 5000]</code>. Servers MUST reject <code>/sync</code> requests containing more than <code>16</code> comma-separated <code>types</code> tokens, <code>domain</code> strings longer than <code>64</code> ASCII bytes, or <code>publisher_prefix</code> strings longer than <code>80</code> ASCII bytes with HTTP <code>400 Bad Request</code>.</li>
+</ul>
+</li>
+<li><strong>Scoped Incremental Cursors:</strong> Followers advance via opaque monotonic cursors (<code>?after=&lt;cursor&gt;</code>) in strict topological dependency order (<code>keyset</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>→</mo></mrow></math></span> <code>tree</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>→</mo></mrow></math></span> <code>manifest</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>→</mo></mrow></math></span> <code>event</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>→</mo></mrow></math></span> <code>location</code>), scoped to <code>(origin, catalog_namespace, spec_version, filters)</code>.</li>
 <li><strong>Local Source Provenance:</strong> Syncing indexers retain originating peer metadata (<code>source_peer_origin</code>, <code>source_node_id</code>, <code>received_at</code>) locally outside the signed JCS bytes so publisher signatures remain untouched.</li>
-<li><strong>Duplicate &amp; Equivocation Handling:</strong> Identical <code>object_id</code> records deduplicate idempotently across multiple peers; same-sequence lifecycle equivocations (<code>(publisher_id, sequence)</code>) converge identically across all peers under <code>core.md</code> §8.2 (cold <code>slh-dsa-sha2-128s</code> recovery <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> higher verification tier <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> finalized PQ checkpoint inclusion <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> lowest <code>event_id</code>).</li>
+<li><strong>Duplicate &amp; Equivocation Handling:</strong> Identical <code>object_id</code> records deduplicate idempotently across multiple peers; same-sequence lifecycle equivocations (<code>(publisher_id, sequence)</code>) converge identically across all peers under <code>core.md</code> §8.2 (mechanical lowest-base-sequence cold <code>slh-dsa-sha2-128s</code> recovery <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>→</mo></mrow></math></span> higher verification tier <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>→</mo></mrow></math></span> finalized PQ checkpoint inclusion <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>→</mo></mrow></math></span> lowest <code>event_id</code>).</li>
 <li><strong>Checkpoint Exchange:</strong> Peers exchange consolidated <code>full</code> and <code>incremental</code> uncompressed <code>.oap.cbor</code> bundles (with optional HTTP <code>Content-Encoding: zstd</code>) for bounded cold-start catch-up.</li>
 </ol>
 
@@ -121,6 +127,7 @@
       <a href="../../../../reference.html#schemas">JSON schemas</a>
       <a href="../../../../reference.html#vectors">Test vectors</a>
       <a href="../../../../spec/LICENSE">Spec license</a>
+      <a href="../../../../LICENSE">Site license</a>
       <a href="https://github.com/OpenArchiveProtocol">GitHub</a>
     </nav>
   </div>

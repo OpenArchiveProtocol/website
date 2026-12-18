@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NostrFace · oap.nostrface@0.1 · OAP</title>
-<meta name="description" content="NostrFace · oap.nostrface@0.1 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
+<meta name="description" content="NostrFace · oap.nostrface@0.1 · Working Draft · v0.6-draft.4 of the Open Archive Protocol.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Open Archive Protocol">
 <meta property="og:title" content="NostrFace · oap.nostrface@0.1 · OAP">
-<meta property="og:description" content="NostrFace · oap.nostrface@0.1 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
+<meta property="og:description" content="NostrFace · oap.nostrface@0.1 · Working Draft · v0.6-draft.4 of the Open Archive Protocol.">
 <meta property="og:image" content="/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Open Archive Protocol — A shared standard for signed digital catalogs.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="NostrFace · oap.nostrface@0.1 · OAP">
-<meta name="twitter:description" content="NostrFace · oap.nostrface@0.1 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
+<meta name="twitter:description" content="NostrFace · oap.nostrface@0.1 · Working Draft · v0.6-draft.4 of the Open Archive Protocol.">
 <meta name="twitter:image" content="/og.jpg">
 <link rel="icon" href="../../../../mark.svg">
 <link rel="stylesheet" href="../../../../style.css">
@@ -49,7 +49,7 @@
 <a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
   <article>
-    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.3 · oap.nostrface@0.1</span>
+    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.4 · oap.nostrface@0.1</span>
       <div class="sources"><a href="../../../../spec/drafts/v0.6/nostrface.md">Raw Markdown</a>
       <a href="../../../../spec-v0.6.zip" download>Source ZIP</a><a href="https://github.com/OpenArchiveProtocol/spec/blob/main/drafts/v0.6/nostrface.md">View source</a>
     <a href="https://github.com/OpenArchiveProtocol/spec/edit/main/drafts/v0.6/nostrface.md">Edit on GitHub</a></div>
@@ -69,15 +69,15 @@
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></details>
     <details class="mobile-toc"><summary>On this page</summary><a href="#1-compose-existing-profiles">1. Compose existing profiles</a>
 <a href="#2-import-without-republishing">2. Import without republishing</a>
-<a href="#3-run-both-indexes">3. Run both indexes</a>
-<a href="#4-cutover-criteria">4. Cutover criteria</a></details>
+<a href="#3-run-both-indexes-and-upgrade-classical-keys-cleanly">3. Run both indexes and upgrade classical keys cleanly</a>
+<a href="#4-cutover-and-recovery-verification">4. Cutover and recovery verification</a></details>
 
     <h1 id="nostrface-onboarding-convention">NostrFace onboarding convention</h1>
 <p><strong>Profile ID:</strong> <code>oap.nostrface@0.1</code><br>
-<strong>Status:</strong> Working Draft · v0.6-draft.3</p>
-<p>NostrFace is the first production ecosystem deployment of OAP. Starting in NostrFace <code>0.4</code> (<code>nf-go</code> <code>v0.2.0</code> and <code>nf-rs</code> <code>v0.2.0</code>), publishers and relays support deterministic OAP Content IDs and dual-emitted native OAP records alongside legacy NIP-35 <code>kind:2003</code> torrents, while <code>opreturn.xyz</code> decodes <code>OAP\x05</code> and <code>OAP\x06</code> Bitcoin baton lineages. Production mainnet checkpoint anchoring remains gated on the final offline recovery drill.</p>
+<strong>Status:</strong> Working Draft · v0.6-draft.4</p>
+<p>NostrFace is the first production ecosystem deployment of OAP. Starting in NostrFace <code>0.4</code> (<code>nf-go</code> <code>v0.2.0</code> and <code>nf-rs</code> <code>v0.2.0</code>), publishers and relays emit deterministic OAP Content IDs and dual-published native OAP records alongside legacy NIP-35 <code>kind:2003</code> torrents, <code>opreturn.xyz</code> decodes <code>OAP\x05</code> and <code>OAP\x06</code> Bitcoin baton lineages, and the <code>oap-ns:nostrface.co</code> mainnet Genesis checkpoint (<code>42bd3027ad25b733a5eb9f404e264d66ca4b5911358faa6c0bb581c83ff2588c</code>) anchors 4,980 catalog objects across BitTorrent v1+v2 and IPFS CARv1 mirrors.</p>
 <h2 id="1-compose-existing-profiles">1. Compose existing profiles <a class="anchor" href="#1-compose-existing-profiles" aria-label="Link to 1. Compose existing profiles">#</a></h2>
-<p>Use core 0.6, Nostr 1.0, AI models 0.5 and canonical BitTorrent 1.1. Enable HTTP sync 0.6, IPFS 1.0, HTTPS 1.0 and Blossom 1.0 independently where supported. Bitcoin anchoring 0.6 is optional. No application-specific rule changes the core ID algorithms.</p>
+<p>Use core 0.6 (<code>oap_version: &quot;0.5&quot;</code> wire records), Nostr 1.0, AI models 0.5 and canonical BitTorrent 1.1. Enable HTTP sync 0.6, IPFS 1.0, HTTPS 1.0 and Blossom 1.0 independently where supported. Bitcoin anchoring 0.6 is optional for individual publishers and active at the catalog-checkpoint tier. No application-specific rule changes the core ID algorithms.</p>
 <h2 id="2-import-without-republishing">2. Import without republishing <a class="anchor" href="#2-import-without-republishing" aria-label="Link to 2. Import without republishing">#</a></h2>
 <p>Verify the original NIP-01 event ID and Schnorr signature before mapping a kind 2003 event. Preserve the exact event, author, event ID, original infohashes, CIDs and file tags. Derive the classical witness publisher ID using the existing bridge. Keep the derived record distinguishable from a publisher-signed native OAP manifest.</p>
 <div class="table-scroll" tabindex="0"><table>
@@ -106,18 +106,23 @@
 </tr>
 </tbody>
 </table></div>
-<h2 id="3-run-both-indexes">3. Run both indexes <a class="anchor" href="#3-run-both-indexes" aria-label="Link to 3. Run both indexes">#</a></h2>
-<p>Index events idempotently by event ID. Keep existing relay feeds, torrent names, infohashes and clients operational. When dual-emitting native <code>oap.nostr@1.0</code> records, emit append-only catalog records (<code>manifest</code>, <code>keyset</code>, <code>event</code>) as NIP-01 regular <strong>Kind <code>3420</code></strong> (<code>1000..9999</code> range, so unmodified NIP-01 relays never collapse multiple releases per publisher key via <code>10000..19999</code> replacement) and parameterized replaceable <code>location</code> heartbeats as <strong>Kind <code>33420</code></strong>; OAP-aware relays SHOULD continue accepting historical <strong>Kind <code>13420</code></strong> catalog events without per-pubkey replacement. Compare publisher mappings, logical items, file counts and retrieval results across legacy and native indexes. Do not collapse conflicting releases based on display names. Retain a reversible mapping to the original events.</p>
-<p>A classical publisher can keep its key. A post-quantum signed checkpoint attests to the snapshot. It cannot replace the original publisher signature. Require independently authorized rotation for a stronger publisher policy.</p>
-<h2 id="4-cutover-criteria">4. Cutover criteria <a class="anchor" href="#4-cutover-criteria" aria-label="Link to 4. Cutover criteria">#</a></h2>
-<p>Replay all legacy fixtures, account for unresolved records, compare independent indexers (<code>oap-go</code>, <code>nf-go</code>, <code>nf-rs</code>, and the TypeScript catalog) and keep rollback to the legacy feed lossless. Restore a full catalog snapshot from surviving peers without the original website or relay before enabling mainnet Bitcoin anchoring. <code>opreturn.xyz</code> indexes and decodes OAP baton lineages for explorer discovery, while recovery MUST remain possible using any independent chain observer.</p>
+<h2 id="3-run-both-indexes-and-upgrade-classical-keys-cleanly">3. Run both indexes and upgrade classical keys cleanly <a class="anchor" href="#3-run-both-indexes-and-upgrade-classical-keys-cleanly" aria-label="Link to 3. Run both indexes and upgrade classical keys cleanly">#</a></h2>
+<p>Index events idempotently by event ID. Keep existing relay feeds, torrent names, infohashes and clients operational. When dual-emitting native <code>oap.nostr@1.0</code> records, emit catalog records (<code>manifest</code>, <code>keyset</code>, <code>event</code>) as NIP-01 regular <strong>Kind <code>3420</code></strong> (<code>1000..9999</code> non-replaceable range, with <code>[&quot;mode&quot;, &quot;inline&quot;|&quot;ref&quot;]</code> and read-compatibility for <code>0.4</code>'s <code>[&quot;m&quot;, &quot;inline&quot;|&quot;ref&quot;]</code> alias) and parameterized replaceable <code>location</code> heartbeats as <strong>Kind <code>33420</code></strong>; OAP-aware relays SHOULD continue accepting historical <strong>Kind <code>13420</code></strong> catalog events without per-pubkey replacement. Compare publisher mappings, logical items, file counts and retrieval results across legacy and native indexes. Do not collapse conflicting releases based on display names. Retain a reversible mapping to the original events.</p>
+<p><strong>Upgrading from Bridged <code>classical_witness</code> to <code>hybrid_required</code> Post-Quantum:</strong>
+A post-quantum signed catalog checkpoint timestamps a snapshot, but never replaces the publisher's own key policy. A Nostr publisher using a bridged <code>sequence == 0</code> (<code>created_at == 0</code>) <code>classical_witness</code> keyset MAY upgrade to native post-quantum signing via either path defined in <code>oap.nostr@1.0</code> §5.1:</p>
+<ol>
+<li><strong>In-Place Policy Upgrade (Same <code>publisher_id</code>):</strong> Sign a <code>sequence == 1</code> <code>keyset</code> upgrading <code>policy</code> from <code>&quot;classical_witness&quot;</code> to <code>&quot;hybrid_required&quot;</code> (adding <code>ml-dsa-65</code> + <code>next_recovery_commitments</code>), signed by the <code>sequence == 0</code> BIP-340 Schnorr key. Under Strict No-Downgrade (<code>core.md</code> §5.3), upward rotation permanently locks that <code>publisher_id</code> into post-quantum enforcement.</li>
+<li><strong>Fresh Hybrid Genesis Identity (New <code>publisher_id</code>):</strong> Establish a new <code>sequence == 0</code> <code>&quot;hybrid_required&quot;</code> genesis keyset and link releases via <code>relations: [{&quot;rel&quot;: &quot;migrated_from_publisher&quot;, &quot;target_id&quot;: &quot;oap-pub:blake3:&lt;old&gt;&quot;}]</code> paired with a signed <code>supersede</code> event from the legacy <code>classical_witness</code> keyset.</li>
+</ol>
+<h2 id="4-cutover-and-recovery-verification">4. Cutover and recovery verification <a class="anchor" href="#4-cutover-and-recovery-verification" aria-label="Link to 4. Cutover and recovery verification">#</a></h2>
+<p>Replay all legacy fixtures, account for unresolved records, compare independent indexers (<code>oap-go</code>, <code>nf-go</code>, <code>nf-rs</code>, and the TypeScript catalog) and keep rollback to the legacy feed lossless. Periodically verify clean-room catalog restoration from the mainnet Genesis baton (<code>42bd3027ad25b733a5eb9f404e264d66ca4b5911358faa6c0bb581c83ff2588c</code>) and surviving BitTorrent / IPFS mirrors with the primary website and Nostr relay unreachable. <code>opreturn.xyz</code> indexes and decodes OAP baton lineages for explorer discovery, while recovery MUST remain possible using any independent Bitcoin node or chain observer.</p>
 
     <a href="#top">Back to top ↑</a>
   </article>
   <nav class="rail toc" aria-label="On this page"><small>On this page</small><a href="#1-compose-existing-profiles">1. Compose existing profiles</a>
 <a href="#2-import-without-republishing">2. Import without republishing</a>
-<a href="#3-run-both-indexes">3. Run both indexes</a>
-<a href="#4-cutover-criteria">4. Cutover criteria</a></nav>
+<a href="#3-run-both-indexes-and-upgrade-classical-keys-cleanly">3. Run both indexes and upgrade classical keys cleanly</a>
+<a href="#4-cutover-and-recovery-verification">4. Cutover and recovery verification</a></nav>
 </main>
 <footer>
   <div class="wrap bar">
@@ -126,6 +131,7 @@
       <a href="../../../../reference.html#schemas">JSON schemas</a>
       <a href="../../../../reference.html#vectors">Test vectors</a>
       <a href="../../../../spec/LICENSE">Spec license</a>
+      <a href="../../../../LICENSE">Site license</a>
       <a href="https://github.com/OpenArchiveProtocol">GitHub</a>
     </nav>
   </div>

@@ -113,6 +113,41 @@
         "payload_digest": "2f52c109a1525a432f0b0ab78bc10e85698197707fbecbd764fb71e6267fbb40",
         "commitment": "c41dd7740dc64905629b500cc89be9b72438dc9a68777b025c59368963cab789",
         "envelope_hex": "4f4150060201c1930f20a2b661dd00000003000000010203c41dd7740dc64905629b500cc89be9b72438dc9a68777b025c59368963cab789425449480303030303030303030303030303030303030303"
+      },
+      {
+        "sequence": 4,
+        "mode": "incremental",
+        "mode_code": 2,
+        "txid": "f8a9c4e29183d7b680ffeeddccbbaa998877665544332211ff00ee11dd22cc8f",
+        "item_count": 1,
+        "records": [
+          {
+            "manifest_id": "oap-manifest:blake3:0404040404040404040404040404040404040404040404040404040404040404",
+            "oap_version": "0.5",
+            "type": "manifest"
+          }
+        ],
+        "super_root": "4414c998d687da86a522ad244be8ade0b7cc17587a59ebc360d7d755ca5aa1b6",
+        "payload_digest": "d7047ed2ae7d3fe461b58ac5be56aee3ee003ed36a5bf13a4b9efe16b8d6af36",
+        "commitment": "e81c55522c3032d2e5b3749b84ec1a041ee1f46f13007c563b6507be049156fc",
+        "envelope_hex": "4f4150060201c1930f20a2b661dd00000004000000010203e81c55522c3032d2e5b3749b84ec1a041ee1f46f13007c563b6507be049156fc425449488484848484848484848484848484848484848484"
+      },
+      {
+        "sequence": 5,
+        "mode": "key_lifecycle",
+        "mode_code": 4,
+        "txid": "9b81e7c0d5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b090817263544536271809fffe",
+        "item_count": 2,
+        "keyset": {
+          "oap_version": "0.5",
+          "publisher_id": "oap-pub:blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sequence": 2,
+          "type": "keyset"
+        },
+        "super_root": "4414c998d687da86a522ad244be8ade0b7cc17587a59ebc360d7d755ca5aa1b6",
+        "payload_digest": "b3372b509210b848286233aeedb96bec2646bf954887e3068c9b1c4adcf3ff22",
+        "commitment": "04ee37b7725434b68de367c2e82883c79fee0d73d87f667e5f1befcd9df876d9",
+        "envelope_hex": "4f4150060401c1930f20a2b661dd0000000500000002020104ee37b7725434b68de367c2e82883c79fee0d73d87f667e5f1befcd9df876d9"
       }
     ]
   },
@@ -258,6 +293,92 @@
         }
       ],
       "expected_winner_txid": null
+    }
+  ],
+  "cold_recovery_precedence": [
+    {
+      "name": "lowest_base_sequence_cold_reveal_evicts_attacker_hot_and_subsequent_cold_rotations",
+      "rotations": [
+        {
+          "id": "attacker-hot-s0-to-s1",
+          "base_sequence": 0,
+          "new_sequence": 1,
+          "parent_id": "genesis",
+          "is_cold_reveal": false,
+          "finalized_checkpoint_seq": 2,
+          "replacement_keyset_digest": "blake3:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "id": "attacker-cold-s1-to-s2",
+          "base_sequence": 1,
+          "new_sequence": 2,
+          "parent_id": "attacker-hot-s0-to-s1",
+          "is_cold_reveal": true,
+          "finalized_checkpoint_seq": 3,
+          "replacement_keyset_digest": "blake3:2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        {
+          "id": "owner-cold-s0-to-s1",
+          "base_sequence": 0,
+          "new_sequence": 1,
+          "parent_id": "genesis",
+          "is_cold_reveal": true,
+          "finalized_checkpoint_seq": 0,
+          "replacement_keyset_digest": "blake3:9999999999999999999999999999999999999999999999999999999999999999"
+        }
+      ],
+      "expected_active_chain": ["genesis", "owner-cold-s0-to-s1"],
+      "expected_equivocation": false
+    },
+    {
+      "name": "competing_cold_reveals_at_same_base_sequence_finalized_checkpoint_wins",
+      "rotations": [
+        {
+          "id": "cold-s0-unanchored-low-digest",
+          "base_sequence": 0,
+          "new_sequence": 1,
+          "parent_id": "genesis",
+          "is_cold_reveal": true,
+          "finalized_checkpoint_seq": 0,
+          "replacement_keyset_digest": "blake3:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "id": "cold-s0-checkpointed-high-digest",
+          "base_sequence": 0,
+          "new_sequence": 1,
+          "parent_id": "genesis",
+          "is_cold_reveal": true,
+          "finalized_checkpoint_seq": 4,
+          "replacement_keyset_digest": "blake3:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        }
+      ],
+      "expected_active_chain": ["genesis", "cold-s0-checkpointed-high-digest"],
+      "expected_equivocation": true
+    },
+    {
+      "name": "competing_unanchored_cold_reveals_at_same_base_sequence_lowest_digest_wins",
+      "rotations": [
+        {
+          "id": "cold-s0-high-digest",
+          "base_sequence": 0,
+          "new_sequence": 1,
+          "parent_id": "genesis",
+          "is_cold_reveal": true,
+          "finalized_checkpoint_seq": 0,
+          "replacement_keyset_digest": "blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        {
+          "id": "cold-s0-low-digest",
+          "base_sequence": 0,
+          "new_sequence": 1,
+          "parent_id": "genesis",
+          "is_cold_reveal": true,
+          "finalized_checkpoint_seq": 0,
+          "replacement_keyset_digest": "blake3:2222222222222222222222222222222222222222222222222222222222222222"
+        }
+      ],
+      "expected_active_chain": ["genesis", "cold-s0-low-digest"],
+      "expected_equivocation": true
     }
   ],
   "piece_lengths": [

@@ -8,7 +8,7 @@ git -C ../spec archive --format=zip --prefix=spec/ -o "$out/spec.zip" "$baseline
   LICENSE README.md core.md profiles schemas vectors
 git -C ../oap-go archive --format=zip --prefix=oap-go/ -o "$out/oap-go.zip" HEAD \
   .github/heading.svg LICENSE README.md go.mod go.sum conformance_test.go core adapters cmd
-# Export one tree so the ZIP comment and every reconciled v0.6-draft.3 file share the same commit.
+# Export one tree so the ZIP comment and every reconciled v0.6-draft.4 file share the same commit.
 draft_ref=${SPEC_REF:-HEAD}
 git -C ../spec archive --format=zip --prefix=spec/ -o "$out/spec-v0.6.zip" "$draft_ref" \
   LICENSE README.md core.md profiles schemas vectors drafts/v0.6

@@ -1,7 +1,7 @@
 # HTTP sync capability negotiation and catalog federation
 
 **Profile ID:** `oap.http-sync@0.6`  
-**Status:** Working Draft · v0.6-draft.3
+**Status:** Working Draft · v0.6-draft.4
 
 This Working Draft inherits the `v0.5` HTTP sync operations, response encodings, object checks and topological ordering. The following sections override the URL prefix, capability declaration and checkpoint transfer rules, and formalize peer-to-peer catalog federation.
 
@@ -40,8 +40,11 @@ Compute descriptor fields `bundle_sha256` and `bundle_blake3` over the complete 
 Independent OAP indexers synchronize without any central master registry:
 
 1. **Catalog Namespaces:** Each peer declares its `catalog_namespace` (`oap-ns:...`), `node_id`, and implemented `profiles` via `GET /node`.
-2. **Selective Synchronization:** Followers MAY subscribe to subsets of a peer's `/sync` stream filtered by `types`, `domain`, or `publisher_prefix` (with prerequisite `keyset` and detached `tree` records emitted ahead of dependent manifests and events) without mirroring the entire catalog.
+2. **Selective Synchronization, Prerequisite Closure & Query Caps:**
+   - Followers MAY subscribe to subsets of a peer's `/sync` stream filtered by `types`, `domain`, or `publisher_prefix` without mirroring the entire catalog.
+   - **Transitive Prerequisite Closure:** Whenever `domain` or `publisher_prefix` filters are active (and `types` does not explicitly exclude `"keyset"` or `"tree"`), the server MUST emit every prerequisite `keyset` (`0..K`) and detached `tree` (`oap-treeobj:...`) referenced by any matching `manifest`, `event`, or `location` at its natural topological cursor strictly ahead of the dependent record. If a caller explicitly restricts `types` to omit `"keyset"` or `"tree"`, the caller MUST resolve missing prerequisites via `GET /objects/<id>`.
+   - **Resource & Query Caps:** `limit` defaults to `500` and is clamped to `[1, 5000]`. Servers MUST reject `/sync` requests containing more than `16` comma-separated `types` tokens, `domain` strings longer than `64` ASCII bytes, or `publisher_prefix` strings longer than `80` ASCII bytes with HTTP `400 Bad Request`.
 3. **Scoped Incremental Cursors:** Followers advance via opaque monotonic cursors (`?after=<cursor>`) in strict topological dependency order (`keyset` $\rightarrow$ `tree` $\rightarrow$ `manifest` $\rightarrow$ `event` $\rightarrow$ `location`), scoped to `(origin, catalog_namespace, spec_version, filters)`.
 4. **Local Source Provenance:** Syncing indexers retain originating peer metadata (`source_peer_origin`, `source_node_id`, `received_at`) locally outside the signed JCS bytes so publisher signatures remain untouched.
-5. **Duplicate & Equivocation Handling:** Identical `object_id` records deduplicate idempotently across multiple peers; same-sequence lifecycle equivocations (`(publisher_id, sequence)`) converge identically across all peers under `core.md` §8.2 (cold `slh-dsa-sha2-128s` recovery $\rightarrow$ higher verification tier $\rightarrow$ finalized PQ checkpoint inclusion $\rightarrow$ lowest `event_id`).
+5. **Duplicate & Equivocation Handling:** Identical `object_id` records deduplicate idempotently across multiple peers; same-sequence lifecycle equivocations (`(publisher_id, sequence)`) converge identically across all peers under `core.md` §8.2 (mechanical lowest-base-sequence cold `slh-dsa-sha2-128s` recovery $\rightarrow$ higher verification tier $\rightarrow$ finalized PQ checkpoint inclusion $\rightarrow$ lowest `event_id`).
 6. **Checkpoint Exchange:** Peers exchange consolidated `full` and `incremental` uncompressed `.oap.cbor` bundles (with optional HTTP `Content-Encoding: zstd`) for bounded cold-start catch-up.

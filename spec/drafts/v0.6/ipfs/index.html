@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IPFS · oap.ipfs@1.0 · OAP</title>
-<meta name="description" content="IPFS · oap.ipfs@1.0 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
+<meta name="description" content="IPFS · oap.ipfs@1.0 · Working Draft · v0.6-draft.4 of the Open Archive Protocol.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Open Archive Protocol">
 <meta property="og:title" content="IPFS · oap.ipfs@1.0 · OAP">
-<meta property="og:description" content="IPFS · oap.ipfs@1.0 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
+<meta property="og:description" content="IPFS · oap.ipfs@1.0 · Working Draft · v0.6-draft.4 of the Open Archive Protocol.">
 <meta property="og:image" content="/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Open Archive Protocol — A shared standard for signed digital catalogs.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="IPFS · oap.ipfs@1.0 · OAP">
-<meta name="twitter:description" content="IPFS · oap.ipfs@1.0 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
+<meta name="twitter:description" content="IPFS · oap.ipfs@1.0 · Working Draft · v0.6-draft.4 of the Open Archive Protocol.">
 <meta name="twitter:image" content="/og.jpg">
 <link rel="icon" href="../../../../mark.svg">
 <link rel="stylesheet" href="../../../../style.css">
@@ -49,7 +49,7 @@
 <a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
   <article>
-    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.3 · oap.ipfs@1.0</span>
+    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.4 · oap.ipfs@1.0</span>
       <div class="sources"><a href="../../../../spec/drafts/v0.6/ipfs.md">Raw Markdown</a>
       <a href="../../../../spec-v0.6.zip" download>Source ZIP</a><a href="https://github.com/OpenArchiveProtocol/spec/blob/main/drafts/v0.6/ipfs.md">View source</a>
     <a href="https://github.com/OpenArchiveProtocol/spec/edit/main/drafts/v0.6/ipfs.md">Edit on GitHub</a></div>
@@ -74,7 +74,7 @@
 
     <h1 id="ipfs-distribution">IPFS distribution</h1>
 <p><strong>Profile ID:</strong> <code>oap.ipfs@1.0</code><br>
-<strong>Status:</strong> Working Draft · v0.6-draft.3</p>
+<strong>Status:</strong> Working Draft · v0.6-draft.4</p>
 <p>This optional binding describes a signed location endpoint for an OAP blob or tree. It also defines how to carry a checkpoint bundle.</p>
 <h2 id="1-endpoint">1. Endpoint <a class="anchor" href="#1-endpoint" aria-label="Link to 1. Endpoint">#</a></h2>
 <pre><code class="language-json"><span class="hljs-punctuation">{</span>
@@ -86,7 +86,7 @@
 <p><code>cid</code> MUST be a canonical lowercase base32 CIDv1. Decode and validate the CID, including its multihash length. This profile requires support for SHA2-256 with raw and DAG-PB codecs. Unsupported combinations MUST be skipped. A CIDv0 source can be represented as CIDv1 with the original DAG-PB codec and multihash. Preserve the original event.</p>
 <p><code>path</code> is an optional array of literal UTF-8 components under the named root. An absent or empty path selects the root. Reject empty names, dot segments, NUL, slashes and backslashes. Percent-encode each component exactly once when constructing <code>ipfs://&lt;cid&gt;/&lt;path&gt;</code> or a configured HTTPS gateway URL under <code>/ipfs/&lt;cid&gt;/</code>.</p>
 <h2 id="2-deterministic-export">2. Deterministic export <a class="anchor" href="#2-deterministic-export" aria-label="Link to 2. Deterministic export">#</a></h2>
-<p>New reproducible UnixFS exports MUST use the <a href="https://specs.ipfs.tech/unixfs/">UnixFS unixfs-v1-2025 profile</a>, including its chunking, layout and raw leaf rules. Omit optional mode and modification time. Export a blob as the file itself and a tree as the directory contents without a wrapper directory. Preserve names byte for byte. Skip export if a node cannot be represented losslessly.</p>
+<p>New reproducible UnixFS exports MUST conform to the <a href="https://specs.ipfs.tech/unixfs/">IPFS UnixFS Specification</a> deterministic profile <strong><code>unixfs-v1-2025</code></strong> (<em>Profile: <code>unixfs-v1-2025</code></em>, fixed 256 KiB chunker, balanced DAG width 174, raw leaves <code>0x55</code>, SHA2-256 <code>0x12</code>), omitting optional <code>mode</code> and <code>mtime</code> metadata fields. Export a blob as the file itself and a tree as the directory contents without a wrapper directory. Preserve names byte for byte. Skip export if a node cannot be represented losslessly.</p>
 <p>An existing swarm or pin MAY use a different importer. Do not reimport it to infer its CID. Verify the reconstructed file bytes or tree against OAP regardless of packing.</p>
 <h2 id="3-retrieval-and-pins">3. Retrieval and pins <a class="anchor" href="#3-retrieval-and-pins" aria-label="Link to 3. Retrieval and pins">#</a></h2>
 <p>Native clients verify each block against its CID and follow only links reachable from the selected root. Reject unsafe path traversal and enforce traversal, block and total byte limits. When using a gateway that returns only file bytes, report only OAP verification unless the DAG was independently checked. Directory listing HTML is never a tree.</p>
@@ -108,6 +108,7 @@
       <a href="../../../../reference.html#schemas">JSON schemas</a>
       <a href="../../../../reference.html#vectors">Test vectors</a>
       <a href="../../../../spec/LICENSE">Spec license</a>
+      <a href="../../../../LICENSE">Site license</a>
       <a href="https://github.com/OpenArchiveProtocol">GitHub</a>
     </nav>
   </div>

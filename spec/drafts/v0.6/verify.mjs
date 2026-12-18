@@ -790,6 +790,10 @@ for (const step of vectors.commitment_chain.steps) {
   assert.equal(dN.toString("hex"), step.commitment);
   const env = Buffer.from(step.envelope_hex, "hex");
   assert.equal(env[4], step.mode_code);
+  assert.equal(env.readUInt32BE(18), step.item_count);
+  if (step.mode === "key_lifecycle") {
+    assert.equal(step.item_count, Math.min(step.keyset.sequence, 0xffffffff));
+  }
   assert.deepEqual(env.subarray(24, 56), dN);
   assert.notEqual(decodeOpReturnV06(env), "reject");
   prevD = dN;
@@ -804,4 +808,78 @@ for (const tb of vectors.baton_reset_tiebreak) {
   assert.equal(selectWinningBatonReset(tb.candidates, tb.min_confirmations), tb.expected_winner_txid, tb.name);
 }
 
-console.log("PASS (Node.js): JCS/Det-CBOR parity, negative vectors, FileTree v1.1, keyset rules, checkpoint BTIH, 4-mode commitments & baton_reset tie-break");
+function coldRevealWins(cand, inc) {
+  if (cand.finalized_checkpoint_seq !== inc.finalized_checkpoint_seq) {
+    if (cand.finalized_checkpoint_seq > 0 && inc.finalized_checkpoint_seq === 0) return true;
+    if (cand.finalized_checkpoint_seq === 0 && inc.finalized_checkpoint_seq > 0) return false;
+    return cand.finalized_checkpoint_seq < inc.finalized_checkpoint_seq;
+  }
+  return cand.replacement_keyset_digest < inc.replacement_keyset_digest;
+}
+
+function resolveColdRecoveryPrecedence(rotations) {
+  const active = new Map([[0, { id: "genesis" }]]);
+  const coldAt = new Set();
+  let equivocated = false;
+  let pending = [...rotations];
+  while (pending.length > 0) {
+    let progressed = false;
+    const nextPending = [];
+    for (const r of pending) {
+      assert.equal(r.new_sequence, r.base_sequence + 1);
+      const parent = active.get(r.base_sequence);
+      if (!parent) {
+        nextPending.push(r);
+        continue;
+      }
+      if (parent.id !== r.parent_id) continue;
+      if (!r.is_cold_reveal) {
+        if (!coldAt.has(r.new_sequence) && !active.has(r.new_sequence)) {
+          active.set(r.new_sequence, r);
+          progressed = true;
+        }
+        continue;
+      }
+      if (coldAt.has(r.new_sequence)) {
+        const inc = active.get(r.new_sequence);
+        if (inc.id !== r.id) {
+          equivocated = true;
+          if (coldRevealWins(r, inc)) {
+            for (const k of [...active.keys()]) {
+              if (k > r.new_sequence) {
+                active.delete(k);
+                coldAt.delete(k);
+              }
+            }
+            active.set(r.new_sequence, r);
+            progressed = true;
+          }
+        }
+      } else {
+        for (const k of [...active.keys()]) {
+          if (k >= r.new_sequence) {
+            active.delete(k);
+            coldAt.delete(k);
+          }
+        }
+        active.set(r.new_sequence, r);
+        coldAt.add(r.new_sequence);
+        progressed = true;
+      }
+    }
+    pending = nextPending;
+    if (!progressed) break;
+  }
+  const chain = [...active.keys()].sort((a, b) => a - b).map((s) => active.get(s).id);
+  return { chain, equivocated };
+}
+
+for (const cr of vectors.cold_recovery_precedence) {
+  for (const order of [cr.rotations, [...cr.rotations].reverse()]) {
+    const res = resolveColdRecoveryPrecedence(order);
+    assert.deepEqual(res.chain, cr.expected_active_chain, cr.name);
+    assert.equal(res.equivocated, cr.expected_equivocation, cr.name);
+  }
+}
+
+console.log("PASS (Node.js): JCS/Det-CBOR parity, negative vectors, FileTree v1.1, keyset rules, checkpoint BTIH, 4-mode commitments, baton_reset & cold_recovery precedence");

@@ -202,4 +202,5 @@ pre code{background:none;padding:0}
 }
 .reader .katex{display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto}
 .equation .katex{display:block;max-width:none;width:max-content;margin:auto}
+math annotation{display:none}
 .reader a+small{margin-top:24px}

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BitTorrent · oap.bt-canonical@1.1 · OAP</title>
-<meta name="description" content="BitTorrent · oap.bt-canonical@1.1 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
+<meta name="description" content="BitTorrent · oap.bt-canonical@1.1 · Working Draft · v0.6-draft.4 of the Open Archive Protocol.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Open Archive Protocol">
 <meta property="og:title" content="BitTorrent · oap.bt-canonical@1.1 · OAP">
-<meta property="og:description" content="BitTorrent · oap.bt-canonical@1.1 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
+<meta property="og:description" content="BitTorrent · oap.bt-canonical@1.1 · Working Draft · v0.6-draft.4 of the Open Archive Protocol.">
 <meta property="og:image" content="/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Open Archive Protocol — A shared standard for signed digital catalogs.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BitTorrent · oap.bt-canonical@1.1 · OAP">
-<meta name="twitter:description" content="BitTorrent · oap.bt-canonical@1.1 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
+<meta name="twitter:description" content="BitTorrent · oap.bt-canonical@1.1 · Working Draft · v0.6-draft.4 of the Open Archive Protocol.">
 <meta name="twitter:image" content="/og.jpg">
 <link rel="icon" href="../../../../mark.svg">
 <link rel="stylesheet" href="../../../../style.css">
@@ -49,7 +49,7 @@
 <a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
   <article>
-    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.3 · oap.bt-canonical@1.1</span>
+    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.4 · oap.bt-canonical@1.1</span>
       <div class="sources"><a href="../../../../spec/profiles/distribution/bittorrent-canonical.md">Raw Markdown</a>
       <a href="../../../../spec-v0.6.zip" download>Source ZIP</a><a href="https://github.com/OpenArchiveProtocol/spec/blob/main/profiles/distribution/bittorrent-canonical.md">View source</a>
     <a href="https://github.com/OpenArchiveProtocol/spec/edit/main/profiles/distribution/bittorrent-canonical.md">Edit on GitHub</a></div>
@@ -76,8 +76,8 @@
     <h1 id="oap-distribution-profile-bittorrent-canonical-packing-v1-1">OAP Distribution Profile: BitTorrent Canonical Packing v1.1</h1>
 <p><strong>Profile ID:</strong> <code>oap.bt-canonical@1.1</code><br>
 <strong>Requires:</strong> <code>oap.core@0.5</code><br>
-<strong>Status:</strong> Working Draft · <code>v0.6-draft.3</code><br>
-<strong>Date:</strong> <code>2026-12-17</code><br>
+<strong>Status:</strong> Working Draft · <code>v0.6-draft.4</code><br>
+<strong>Date:</strong> <code>2026-12-18</code><br>
 <strong>Author:</strong> <code>@xbtoshi</code></p>
 <hr>
 <h2 id="1-scope">1. Scope <a class="anchor" href="#1-scope" aria-label="Link to 1. Scope">#</a></h2>
@@ -107,7 +107,7 @@
 </li>
 <li><strong>Exact Integer Piece-Length Ladder (<code>info.piece length</code>):</strong>
 <ul>
-<li>Let <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span> be the sum of real file lengths in bytes after exclusions and before virtual padding. Select <code>piece length</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span> using exact unsigned 64-bit integer comparisons (never floating-point or rounded integer division <code>S / P</code>):<pre><code class="language-text">P = 262144
+<li>Let <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span> be the sum of real file lengths in bytes after exclusions and before virtual padding. Select <code>piece length</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span> using exact unsigned 64-bit integer comparisons (never floating-point or rounded integer division <code>S / P</code>):<pre><code class="language-text">P = 262144
 while P &lt; 67108864 and S &gt; 2000 * P:
     P = 2 * P
 while P &lt; 268435456 and S &gt; 57000 * P:
@@ -185,6 +185,7 @@ return P
       <a href="../../../../reference.html#schemas">JSON schemas</a>
       <a href="../../../../reference.html#vectors">Test vectors</a>
       <a href="../../../../spec/LICENSE">Spec license</a>
+      <a href="../../../../LICENSE">Site license</a>
       <a href="https://github.com/OpenArchiveProtocol">GitHub</a>
     </nav>
   </div>
