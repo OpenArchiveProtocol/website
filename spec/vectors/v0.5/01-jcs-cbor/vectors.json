@@ -1,4 +1,46 @@
 {
+  "cbor_negative": [
+    {
+      "cbor_hex": "a16176fb3ff0000000000000",
+      "error_class": "float_forbidden",
+      "name": "reject_cbor_float64"
+    },
+    {
+      "cbor_hex": "a161761801",
+      "error_class": "non_deterministic_cbor",
+      "name": "reject_cbor_non_shortest_uint"
+    },
+    {
+      "cbor_hex": "a1617641aa",
+      "error_class": "bstr_forbidden",
+      "name": "reject_cbor_byte_string"
+    },
+    {
+      "cbor_hex": "a16176c06161",
+      "error_class": "tag_forbidden",
+      "name": "reject_cbor_semantic_tag"
+    },
+    {
+      "cbor_hex": "a2616101616102",
+      "error_class": "duplicate_key",
+      "name": "reject_cbor_duplicate_map_key"
+    },
+    {
+      "cbor_hex": "a2616201616102",
+      "error_class": "non_deterministic_cbor",
+      "name": "reject_cbor_unsorted_map_keys"
+    },
+    {
+      "cbor_hex": "bf616101ff",
+      "error_class": "non_deterministic_cbor",
+      "name": "reject_cbor_indefinite_map"
+    },
+    {
+      "cbor_hex": "a161761b0020000000000000",
+      "error_class": "integer_overflow",
+      "name": "reject_cbor_safe_integer_overflow"
+    }
+  ],
   "negative": [
     {
       "error_class": "float_forbidden",
@@ -24,6 +66,16 @@
       "error_class": "lone_surrogate",
       "input_json": "{\"s\":\"\\uD800\"}",
       "name": "reject_lone_surrogate"
+    },
+    {
+      "error_class": "integer_overflow",
+      "input_json": "{\"v\":9007199254740992}",
+      "name": "reject_safe_integer_overflow_pos"
+    },
+    {
+      "error_class": "integer_overflow",
+      "input_json": "{\"v\":-9007199254740992}",
+      "name": "reject_safe_integer_overflow_neg"
     }
   ],
   "oap_version": "0.5",
@@ -35,6 +87,12 @@
       "input_json": "{\"z\":[3,-0,0,9007199254740991],\"a\":\"hello\\/world\\n\\u0001\",\"m\":{\"b\":true,\"a\":null},\"signatures\":[{\"key_id\":\"k0\",\"alg\":\"ed25519\",\"sig\":\"aa\"}]}",
       "name": "integer_sorting_and_cbor_roundtrip",
       "signing_record_type": "manifest"
+    },
+    {
+      "expected_det_cbor_hex": "a2636d61781b001fffffffffffff636d696e3b001ffffffffffffe",
+      "expected_jcs": "{\"max\":9007199254740991,\"min\":-9007199254740991}",
+      "input_json": "{\"min\":-9007199254740991,\"max\":9007199254740991}",
+      "name": "safe_integer_signed_bounds_cbor_roundtrip"
     },
     {
       "expected_jcs": "{\"𐀀\":2,\"\":1}",

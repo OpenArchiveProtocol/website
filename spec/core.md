@@ -2,7 +2,7 @@
 
 **Profile ID:** `oap.core@0.5`  
 **Status:** Working Draft  
-**Version:** `0.5`  
+**Version:** `0.5` (Core Record Wire Version)  
 **Date:** `2026-12-17`  
 **Author:** `@xbtoshi`  
 **Canonical Namespace:** `https://openarchiveprotocol.org`  
@@ -11,17 +11,35 @@
 
 ---
 
-## 1. Abstract
+## 1. Abstract, Guiding Principle, and Versioning Model
 
-Open Archive Protocol (OAP) is a transport-agnostic, quantum-resilient standard for describing, publishing, discovering, indexing, verifying, and locating digital artifacts and multi-file repositories across independently operated applications and infrastructure.
+> **Guiding Principle:** OAP is a general-purpose decentralized publication, discovery, and preservation protocol — not a library protocol or an AI-model distribution protocol.
 
-OAP strictly separates:
+Open Archive Protocol (OAP) is a domain-neutral, transport-agnostic, quantum-resilient standard for describing, publishing, discovering, indexing, verifying, and preserving digital artifacts and multi-file repositories across independently operated applications and infrastructure.
 
-1. **OAP Core (`oap.core@0.5`, this document):** Canonical data structures, single-file (`blob`) and directory (`tree`) cryptographic identifiers, JCS and Deterministic CBOR serialization, hybrid post-quantum and classical bridge keysets, lifecycle state machines, and portable catalog checkpoints.
-2. **Pluggable Profiles (`profiles/*`):** Independently versioned extension specifications for discovery (Nostr, HTTP NDJSON delta-sync), distribution (Canonical Packing v1.1 BitTorrent, Blossom, IPFS, HTTPS), durable anchoring (Bitcoin `OP_RETURN`), and vertical catalog domains (AI models, digital libraries).
-3. **Applications:** End-user catalogs, institutional repositories, witnesses, and search indexers composed by combining `oap.core@0.5` with zero or more profiles.
+OAP strictly separates four orthogonal axes so no content category or transport is privileged:
 
-Nostr, BitTorrent, Blossom, Bitcoin, Ethereum, IPFS, and specific HTTP topologies are never mandatory dependencies of `oap.core@0.5`.
+1. **OAP Core (`oap.core@0.5`, this document):** Domain-neutral canonical data structures, single-file (`blob`) and directory (`tree`) cryptographic identifiers, strict integer-only RFC 8785 JCS and schema-free RFC 8949 Deterministic CBOR serialization, hybrid post-quantum and classical bridge keysets, lifecycle state machines, and portable catalog checkpoints.
+2. **Pluggable Profiles (`profiles/*` and `drafts/v0.6/*`):** Independently versioned extension contracts across orthogonal axes:
+   - *Content domains* (e.g., `oap.library@0.5`, `oap.ai-models@0.5` as peer vertical examples);
+   - *Discovery & federation* (e.g., `oap.nostr@1.0`, `oap.http-sync@0.6`);
+   - *Byte distribution* (e.g., `oap.bt-canonical@1.1`, `oap.ipfs@1.0`, `oap.https@1.0`, `oap.blossom@1.0`); and
+   - *Durable ledger anchoring* (e.g., `oap.bitcoin-opreturn@0.6`).
+3. **Applications & Migration Conventions:** End-user catalogs, institutional repositories, witnesses, block explorers, and migration conventions (such as `oap.nostrface@0.1`) composed by combining OAP Core with zero or more profiles.
+
+Nostr, BitTorrent, Blossom, Bitcoin, Ethereum, IPFS, and specific HTTP topologies are never mandatory dependencies of OAP Core.
+
+### 1.1 Explicit Three-Tier Versioning Model
+
+All OAP specifications and implementations MUST distinguish three separate version concepts:
+
+| Version Tier | Meaning | Example |
+| :--- | :--- | :--- |
+| **Core Record Version** | Signed JSON/CBOR wire schema, canonical ID derivation, and cryptographic domain separators (`-v0.5\x00`) | `"oap_version": "0.5"` |
+| **Profile Interface Version** | Discovery, sync, distribution, anchoring, or domain profile contract | `oap.nostr@1.0`, `oap.http-sync@0.6`, `oap.bitcoin-opreturn@0.6` |
+| **Adapter / Implementation Version** | Software release or ecosystem onboarding convention implementing one or more profiles | `oap-go v0.6.0-draft.3`, `oap.nostrface@0.1` |
+
+Upgrading a transport, sync, or anchoring profile interface MUST NOT change `"oap_version": "0.5"` inside signed records, alter `-v0.5\x00` cryptographic domain separators, or require publishers to re-sign existing manifests.
 
 ---
 
@@ -29,7 +47,7 @@ Nostr, BitTorrent, Blossom, Bitcoin, Ethereum, IPFS, and specific HTTP topologie
 
 ### 2.1 Goals
 
-- Define a stable, open, versioned format for immutable catalog manifests covering both single files (`blob`) and multi-file directory hierarchies (`tree`).
+- Define a stable, domain-neutral, versioned format for immutable catalog manifests covering both single files (`blob`) and multi-file directory hierarchies (`tree`).
 - Define deterministic `FileTree` path validation, filtering, component-wise raw UTF-8 sorting, and binary Merkle hashing so single-pass directory walkers produce identical identities across operating systems and filesystems.
 - Provide day-one quantum resistance via hybrid classical + NIST FIPS 204/205 post-quantum signatures (`ed25519` + `ml-dsa-65`, with cold `slh-dsa-sha2-128s` recovery commitments), while supporting explicit bridge verification tiers for existing `ed25519`, `secp256k1-schnorr`, and `sha256` archives.
 - Separate immutable artifact metadata (`manifest`) from mutable mirror endpoints (`location`) and lifecycle transitions (`event`).
@@ -49,8 +67,8 @@ OAP Core does not:
 All optional OAP profiles MUST obey three rules:
 
 1. **Extend, Never Redefine:** A profile MAY define transport bindings, on-chain anchor layouts, or namespaced fields under `metadata.extensions` or `location.endpoints`, but MUST NOT alter `content_id`, `publisher_id`, `manifest_id`, `event_id`, `checkpoint_id`, canonical JCS byte generation, or signature verification defined in this specification.
-2. **Explicit Profile Declaration:** Implementations exposing sync endpoints or publishing multi-profile bundles SHOULD advertise their active profile list using canonical `<id>@<version>` strings (e.g., `["oap.core@0.5", "oap.http-sync@0.5", "oap.library@0.5"]`).
-3. **Graceful Ignore:** A conforming core parser or indexer MUST successfully parse, validate signatures on, and persist any valid `oap.core@0.5` record containing unrecognized `metadata.extensions`, `relations`, or `location` transport types, preserving unknown fields verbatim inside canonical JCS signing payloads.
+2. **Explicit Profile Declaration:** Implementations exposing sync endpoints or publishing multi-profile bundles SHOULD advertise their active profile list using canonical `<id>@<version>` strings (e.g., `["oap.core@0.6", "oap.http-sync@0.6", "oap.library@0.5"]`).
+3. **Graceful Ignore:** A conforming core parser or indexer MUST successfully parse, validate signatures on, and persist any valid `oap.core@0.5` record containing unrecognized `metadata.extensions`, `relations`, or `location` transport types, preserving unknown fields verbatim inside canonical JCS signing payloads and Deterministic CBOR containers.
 
 ---
 
@@ -81,7 +99,7 @@ oap:tree:<alg>:<64-char-lowercase-hex-digest>
 
 ### 4.2 Tier-1 Hash Algorithms (`<alg>`)
 
-Conforming `oap.core@0.5` implementations MUST support verifying all three Tier-1 hash algorithms:
+Conforming implementations MUST support verifying all three Tier-1 hash algorithms:
 
 - **`blake3` (RECOMMENDED Default for Native Releases):** High-throughput SIMD/tree hashing with 256-bit output and 128-bit post-quantum preimage resistance.
 - **`sha256` (Permitted Tier-1 Primary Hash for Ecosystem Parity):** Enables existing archives with precomputed SHA-256 digests (Git-LFS, Hugging Face, Blossom, BitTorrent v2, institutional digital libraries) to emit valid `oap.core@0.5` manifests without re-downloading historical bytes.
@@ -148,15 +166,15 @@ When `content.kind == "tree"`, the directory snapshot MUST be walked and hashed 
 | `secp256k1-schnorr` | BIP-340 (32-byte x-only pubkey) | Classical witness / Nostr bridge | 32 B pub / 64 B sig | **REQUIRED** |
 | `fn-dsa-512` | Draft FIPS 206 (Falcon-512) | Reserved compact PQ | 897 B pub / ~666 B sig | **RESERVED (Emission Forbidden)** |
 
-Implementations MUST enforce exact byte-length checks on all public keys and signatures before invoking cryptographic verification routines.
+Implementations MUST enforce exact byte-length checks on all public keys and signatures before invoking cryptographic verification routines, and MUST reject any `keyset` or `signatures` entry declaring `"fn-dsa-512"`.
 
 ### 5.2 Publisher ID (`oap-pub`) and Genesis Keyset (`sequence == 0`)
 
-A publisher's permanent identifier is derived from their unsigned canonical Genesis Keyset Descriptor (`sequence == 0`, excluding the top-level `"signatures"` field):
+A publisher's permanent identifier is derived from their unsigned canonical Genesis Keyset Descriptor (`sequence == 0`, excluding top-level `"publisher_id"` and `"signatures"`):
 
 $$\text{publisher\_id} = \text{"oap-pub:blake3:"} \parallel \text{hex}\big(\text{BLAKE3}(\text{"OAP-KEYSET-ID-v0.5\x00"} \parallel \text{jcs}(\text{unsigned\_genesis\_keyset}))\big)$$
 
-On genesis (`sequence == 0`), the keyset's `"publisher_id"` field MUST equal this computed identifier, and `"signatures"` MUST satisfy the genesis keyset's declared `policy`.
+On genesis (`sequence == 0`), the keyset's `"publisher_id"` field MUST equal this computed identifier, and `"signatures"` MUST satisfy the genesis keyset's declared `policy` (except deterministic unsigned bridged `classical_witness` genesis descriptors synthesized at `created_at == 0` under bridge profiles, whose authenticity is self-certified by `publisher_id` hash derivation and per-record witness signatures).
 
 ### 5.3 Keyset Policies, Verification Tiers, and Strict No-Downgrade Rule
 
@@ -165,9 +183,9 @@ Every `keyset` declares one `policy`:
 1. **`"hybrid_required"` (RECOMMENDED Default):** Every manifest, lifecycle event, or keyset rotation MUST carry valid signatures from **both** an active classical key (`ed25519` or `secp256k1-schnorr`) **and** an active post-quantum key (`ml-dsa-65` or `slh-dsa-sha2-128s`). Resulting records achieve verification tier `hybrid_pq`.
 2. **`"pq_only"`:** Requires at least one active post-quantum signature (`ml-dsa-65` or `slh-dsa-sha2-128s`). Verification tier: `pq_native`.
 3. **`"classical_witness"`:** Requires an active `ed25519` or `secp256k1-schnorr` signature. Designed for bridging existing classical witnesses and Nostr publishers without blocking onboarding. Verification tier: `classical_verified` (upgraded to `pq_checkpointed` once anchored inside a finalized PQ-signed `checkpoint`).
-4. **`"classical_ephemeral"`:** Permitted **only** for signing replaceable `location` mirror announcements (`type == "location"`). MUST NOT issue `manifest` or `event` records.
+4. **`"classical_ephemeral"`:** Permitted **only** for signing replaceable `location` mirror announcements (`type == "location"`) and its own `keyset`. MUST NOT issue `manifest` or `event` records.
 
-**Strict No-Downgrade Rule:** Once a `publisher_id` establishes or rotates into `"hybrid_required"` or `"pq_only"`, no subsequent `keyset` rotation (`sequence > prev.sequence`) MAY downgrade the policy to `"classical_witness"` or `"classical_ephemeral"`, even if signed by active keys. Any attempted downgrade MUST be rejected as invalid.
+**Strict No-Downgrade Rule:** Once a `publisher_id` establishes or rotates into `"hybrid_required"` or `"pq_only"`, no subsequent `keyset` rotation (`sequence > prev.sequence`) MAY downgrade the policy to `"classical_witness"` or `"classical_ephemeral"`, even if validly signed by active keys. Any attempted downgrade MUST be rejected as invalid.
 
 ### 5.4 Pre-Committed Cold Post-Quantum Recovery (`next_recovery_commitments`)
 
@@ -193,9 +211,9 @@ All signed OAP Core objects (`keyset`, `manifest`, `event`, `location`, `checkpo
 
 - `"oap_version"`: `"0.5"`
 - `"type"`: `"keyset"` | `"tree"` | `"manifest"` | `"event"` | `"location"` | `"checkpoint"`
-- `"created_at"`: Unsigned 64-bit Unix epoch timestamp in integer seconds (no fractional floats).
+- `"created_at"`: Unsigned integer Unix epoch timestamp in seconds (`0 <= created_at <= 9007199254740991`, no fractional floats).
 - Object-specific deterministic ID (`"publisher_id"`, `"tree_object_id"`, `"manifest_id"`, `"event_id"`, `"location_id"`, `"checkpoint_id"`).
-- `"signatures"` (omitted on unsigned content-addressed `"tree"` objects): Array of `{ "key_id", "alg", "sig" }` entries where `"sig"` is lowercase hex in JSON and raw `bstr` in CBOR (`"sig_mode": "batch_aggregated"` MAY replace `"signatures"` inside signed Payload Batches; see Section 7.4).
+- `"signatures"` (omitted on unsigned content-addressed `"tree"` objects): Array of `{ "key_id", "alg", "sig" }` entries where `"sig"` is lowercase hex (`"sig_mode": "batch_aggregated"` or `"bridged_nostr_nip01"` MAY replace `"signatures"` where permitted by Section 7.4 or a bridge profile).
 
 ### 6.2 Content Manifest (`type: "manifest"`)
 
@@ -269,9 +287,12 @@ All signed OAP Core objects (`keyset`, `manifest`, `event`, `location`, `checkpo
 
 All cryptographic IDs and signatures in OAP are computed over **RFC 8785 JSON Canonicalization Scheme (JCS)** UTF-8 bytes subject to three strict profile constraints:
 
-1. **Integers Only (No Floating-Point Numbers):** All numeric values in OAP Core objects MUST be exact integers within signed 64-bit (`int64`) or unsigned 64-bit (`uint64` <= $2^{53}-1$ for IEEE-754 JS compatibility, or string-encoded if larger) bounds. Any JSON number containing a decimal point (`.`) or exponent (`e`/`E`) in core fields MUST be rejected during canonicalization (domain extensions needing decimals MUST use strings or scaled integer micro-units).
-2. **Duplicate Key Rejection:** Parsers MUST reject any JSON object containing duplicate member names at the same object level prior to canonicalization.
-3. **Valid Lone-Surrogate-Free UTF-8:** Strings MUST be valid Unicode scalar sequences without unpaired UTF-16 surrogates.
+1. **Exact Safe Integers Only (`[-(2^53 - 1), 2^53 - 1]`, Zero Floats):**
+   - Every numeric value in an OAP Core JSON/CBOR object MUST be an exact integer $n$ satisfying $-(2^{53}-1) \le n \le 2^{53}-1$ (`-9007199254740991 <= n <= 9007199254740991`, and `0 <= n <= 9007199254740991` for all unsigned core fields such as `created_at`, `expires_at`, `sequence`, `keyset_sequence`, `total_size`, `size`, `file_count`, and `slice_size`—covering up to 8.19 petabytes per archive with exact IEEE-754 parity across Go, Rust, Python, and JavaScript/TypeScript).
+   - Core fields are NEVER polymorphically typed as `number | string`. Domain extensions requiring quantities exceeding $2^{53}-1$ or fractional values MUST define explicit string-typed extension fields (e.g., `"parameter_count_str": "12000000000000000"`) or scaled integer micro-units.
+   - Any JSON number containing a decimal point (`.`), exponent (`e`/`E`), or magnitude $|n| > 9007199254740991$ MUST be rejected during parsing and canonicalization (`-0` canonicalizes to `0`).
+2. **Duplicate Key Rejection:** Parsers MUST reject any JSON object containing duplicate member names (after `\uXXXX` unescaping) at the same object level prior to canonicalization.
+3. **Valid Lone-Surrogate-Free UTF-8:** Strings MUST be valid Unicode scalar sequences without unpaired UTF-16 surrogates (`U+D800..U+DFFF`). Object keys are ordered by UTF-16 code unit sequence per RFC 8785 Section 3.2.3.
 
 ### 7.2 Domain-Separated Signing Input
 
@@ -289,12 +310,15 @@ To compute or verify signatures on a signed record (`keyset`, `manifest`, `event
    - `"OAP-CHECKPOINT-v0.5\x00"`
    - `"OAP-BATCH-v0.5\x00"`
 
-### 7.3 Lossless Binary Wire Container (`application/oap+cbor`)
+### 7.3 Lossless Schema-Free Binary Wire Container (`application/oap+cbor`)
 
-For storage snapshots, HTTP sync, and post-quantum signature bundles, OAP defines a lossless **RFC 8949 Section 4.2 Deterministic CBOR** representation (`application/oap+cbor`):
+For HTTP object negotiation and portable `checkpoint.oap.cbor` containers, OAP defines a **schema-free 1-to-1 bijection** between the strict OAP JSON data model and **RFC 8949 Section 4.2 Core Deterministic CBOR** (`application/oap+cbor`):
 
-- Known hex-encoded binary fields (`sig`, `pubkey`, raw hash digests inside binary maps) are encoded as native CBOR byte strings (`bstr`, major type 2), reducing wire size by ~45% (e.g., shrinking a 6,618-char hex `ml-dsa-65` signature to 3,309 bytes).
-- Decoding `application/oap+cbor` deterministically restores the exact JSON data model so signature verification always runs against the single RFC 8785 JCS signing rule in Section 7.2.
+- **Strings (`tstr`, major type 3):** Every JSON string (including hex-encoded fields such as `sig`, `pubkey`, and unknown extension strings) is encoded verbatim as a shortest-length UTF-8 CBOR text string (`tstr`). Implementations MUST NOT coerce hex strings to `bstr` (major type 2), guaranteeing that unknown profile extensions round-trip back to byte-identical JCS without schema lookup tables (Profile Guardrail #3).
+- **Integers (major types 0 and 1):** Exact integers in `[0, 9007199254740991]` encode as shortest-form major type 0; negative integers in `[-9007199254740991, -1]` encode as shortest-form major type 1. Integers outside `[-(2^53 - 1), 2^53 - 1]` MUST be rejected on both encode and decode.
+- **Booleans & Null (major type 7):** `false` (`0xf4`), `true` (`0xf5`), `null` (`0xf6`). All CBOR floating-point encodings (`0xf9`, `0xfa`, `0xfb`), indefinite-length items, CBOR tags, `bstr` items, and duplicate or out-of-order map keys MUST be rejected on decode.
+- **Arrays & Maps (major types 4 and 5):** Definite-length only. Map keys MUST be `tstr` sorted in **bytewise lexicographic order of their deterministic CBOR-encoded key bytes** (RFC 8949 §4.2.1: shorter UTF-8 byte length sorts first; equal byte lengths sort by unsigned UTF-8 byte `memcmp`).
+- Decoding `application/oap+cbor` and re-serializing via Section 7.1 MUST produce byte-for-byte identical RFC 8785 JCS UTF-8 bytes across all conforming implementations.
 
 ### 7.4 Batch Witness Aggregation (`sig_mode: "batch_aggregated"`)
 
@@ -342,11 +366,12 @@ Given any unordered set of valid records, every conforming indexer MUST converge
 
 A `checkpoint` captures a tamper-evident snapshot of an entire catalog (or prefix shard `pub-prefix:<bits>:<hex>`) so indexers can cold-sync without replaying years of ephemeral transport history and classical witness records gain durable post-quantum timestamping.
 
-- **Dual Merkle State Roots:** Every checkpoint header commits to the active catalog state sorted lexicographically by `object_id` under **both** `catalog_super_root_blake3` and `catalog_super_root_sha3_256`.
-- **Modes:**
-  - `"full"` — Consolidated baseline CBOR+Zstd snapshot of all active `keyset`, detached `tree`, `manifest`, and latest `event` records.
-  - `"incremental"` — Compact CBOR+Zstd delta bundle containing only records added or superseded since `prev_checkpoint_id`, plus updated shard roots producing the new cumulative Super-Roots.
-- **Post-Quantum Signing Recommendation:** Checkpoint authorities SHOULD use `"hybrid_required"` (`ed25519` + `ml-dsa-65`) or `"pq_only"` (`ml-dsa-65` / `slh-dsa-sha2-128s`). How checkpoints are anchored to public ledgers or served over HTTP is specified by anchoring and discovery profiles (e.g., `oap.bitcoin-opreturn@0.5` and `oap.http-sync@0.5`).
+- **Dual Merkle State Roots:** Every checkpoint header commits to the active catalog state sorted lexicographically by `object_id` under **both** `catalog_super_root_blake3` and `catalog_super_root_sha3_256` (using `"OAP-CHK-LEAF-v0.5\x00"` and `"OAP-CHK-NODE-v0.5\x00"` with odd-node promotion).
+- **Canonical Uncompressed `checkpoint.oap.cbor` Container (`v0.6`):**
+  - `"full"` — Consolidated uncompressed Core Deterministic CBOR file (`{"header", "keysets", "records", "transitions"?}`) containing contiguous authority `keysets` and all active catalog `records` in topological dependency order.
+  - `"incremental"` — Compact uncompressed Core Deterministic CBOR delta bundle containing records added or superseded since `prev_checkpoint_id` (plus any intervening `Mode 0x03`/`0x04` `transitions`), producing the updated cumulative Super-Roots.
+  - Zstandard framing (`Content-Encoding: zstd`) MAY be negotiated strictly at the HTTP transport layer (`oap.http-sync@0.6`) and MUST NEVER wrap the canonical bytes hashed into `delta_bundle_blake3`, BitTorrent `oap-checkpoint` `BTIH`, or IPFS `CIDv1`.
+- **Post-Quantum Signing Recommendation:** Checkpoint authorities SHOULD use `"hybrid_required"` (`ed25519` + `ml-dsa-65`) or `"pq_only"` (`ml-dsa-65` / `slh-dsa-sha2-128s`). Anchoring and federated transfer are specified by `oap.bitcoin-opreturn@0.6` and `oap.http-sync@0.6`.
 
 ---
 
@@ -354,10 +379,10 @@ A `checkpoint` captures a tamper-evident snapshot of an entire catalog (or prefi
 
 ### 10.1 Mandatory Security Controls
 
-- **Strict Byte-Length & Downgrade Enforcement:** Reject malformed key/signature lengths prior to crypto verification; enforce the Strict No-Downgrade Rule (Section 5.3).
-- **Path Traversal & Symlink Containment:** Reject `..`, leading `/`, NUL bytes, duplicate paths, and root-escaping symlinks during `FileTree` walking and extraction.
+- **Strict Byte-Length, Safe-Integer & Downgrade Enforcement:** Reject integers outside `[-(2^53-1), 2^53-1]`, forbidden `fn-dsa-512` records, and malformed key/signature lengths prior to crypto verification; enforce the Strict No-Downgrade Rule (Section 5.3).
+- **Path Traversal & Symlink Containment:** Reject `..`, `.`, leading/trailing `/`, empty segments, NUL bytes, duplicate paths, and root-escaping symlinks during `FileTree` walking and extraction.
 - **Unsafe Executable Artifact Flagging:** Indexers and clients SHOULD inspect `content.entries` (and `preview_entries`) before download to warn users when repositories contain arbitrary code execution formats (e.g., `.pkl`, `.pickle`, `.pt` without `safetensors`, `.py`, `.sh`, `.exe`).
-- **Decompression & Allocation Caps:** Enforce bounded memory limits when decoding Zstd-compressed CBOR bundles, detached `tree` objects, and `inline_blurhash` strings.
+- **Decompression & Allocation Caps:** Enforce bounded memory limits when decoding transport-compressed `zstd` streams, CARv1 archives, detached `tree` objects, and `inline_blurhash` strings.
 
 ### 10.2 Rights and Governance Neutrality
 
@@ -370,31 +395,30 @@ OAP Core is a neutral technical interoperability specification. Publishing or in
 ```text
 openarchiveprotocol.org/oap/
 ├── core/
-│   ├── jcs/          # Strict integer-only RFC 8785 JCS & duplicate-key rejection
-│   ├── cbor/         # Lossless application/oap+cbor & Batch Witness Aggregation
+│   ├── jcs/          # Strict [-(2^53-1), 2^53-1] integer-only RFC 8785 JCS & duplicate-key rejection
+│   ├── cbor/         # Schema-free RFC 8949 §4.2 Core Deterministic CBOR <-> JCS bijection
 │   ├── crypto/       # BLAKE3, SHA-256, SHA3-256, Ed25519, ML-DSA-65, SLH-DSA-128s, BIP-340
-│   ├── filetree/     # Component-wise raw UTF-8 walker, exclusion filter & Merkle builder
-│   ├── keyset/       # Genesis ID derivation, Strict No-Downgrade & cold recovery
-│   ├── manifest/     # Manifest validation, slices & detached treeobj binding
+│   ├── filetree/     # Component-wise raw UTF-8 walker, symlink containment & Merkle builder
+│   ├── keyset/       # Genesis ID derivation, Strict No-Downgrade & cold SLH-DSA recovery
+│   ├── manifest/     # Manifest validation, slices, Batch Witness & bridged_nostr_nip01
 │   ├── lifecycle/    # Deterministic causal & equivocation state resolver
-│   └── checkpoint/   # Dual-hash Super-Root & incremental/full CBOR snapshots
-├── profiles/         # Optional pluggable profile implementations
-│   ├── nostr/        # oap.nostr@1.0
-│   ├── httpsync/     # oap.http-sync@0.5 (/.well-known/open-archive/v0.5/)
-│   ├── btcanonical/  # oap.bt-canonical@1.1
-│   ├── blossom/      # oap.blossom@1.0
-│   ├── bitcoin/      # oap.bitcoin-opreturn@0.5
-│   └── domains/      # oap.ai-models@0.5, oap.library@0.5
-└── cmd/oap/          # Reference CLI & SQLite indexer
+│   └── checkpoint/   # Dual-hash Super-Roots & uncompressed v0.6 checkpoint.oap.cbor bundles
+├── adapters/         # Optional pluggable profile implementations
+│   ├── bridges/nostrface/     # oap.nostr@1.0 & oap.nostrface@0.1 NIP-35 kind:2003 migration
+│   ├── discovery/httpsync/    # oap.http-sync@0.6 & @0.5 + bounded Zstd negotiation
+│   ├── distribution/          # btcanonical (@1.1), ipfsdist (@1.0 + CARv1), httpsdist (@1.0)
+│   ├── indexing/sqlite/       # Pure-Go SQLite topological store & catalog auditor
+│   └── recovery/              # bitcoin (OAP\x06 & OAP\x05) and engine (autonomous recovery)
+└── cmd/oap/          # Reference CLI (import, checkpoint, anchor, recover, verify, serve, sync)
 ```
 
 ---
 
 ## 12. Core Conformance Test Requirements
 
-An implementation claiming conformance to `oap.core@0.5` MUST pass the golden test vectors under `spec/schemas/v0.5/vectors/`:
+An implementation claiming conformance to OAP Core MUST pass all positive and negative golden test vectors under `spec/vectors/v0.5/` and `spec/drafts/v0.6/vectors.json`:
 
-1. **Strict JCS & CBOR Round-Trip:** Float rejection (`1.0`, `1e5`), duplicate-key rejection, Unicode key sorting, and byte-identical CBOR $\leftrightarrow$ JCS restoration.
-2. **`FileTree` Walker & Merkle Root:** Component-wise UTF-8 sorting (`"a/b"` before `"a.txt"`), zero Unicode normalization (distinct NFC vs. NFD filenames preserved as distinct byte sequences), `.gitattributes` retention, `.git`/`.pad`/`.DS_Store` exclusion, and odd-leaf promotion without duplication.
-3. **Keyset & Signature Policies:** Genesis `oap-pub` derivation, `ed25519` + `ml-dsa-65` hybrid verification, `classical_witness` BIP-340 Schnorr verification, Strict No-Downgrade rejection, and `slh-dsa-sha2-128s` cold recovery override.
-4. **Batch Witness Aggregation:** Extraction of a single `"sig_mode": "batch_aggregated"` manifest with its Merkle branch and standalone offline verification.
+1. **Strict JCS & Deterministic CBOR Round-Trip (`01-jcs-cbor`):** Float rejection (`1.0`, `1e5`), safe-integer overflow rejection (`9007199254740992`, `-9007199254740992`), duplicate-key rejection (literal and `\uXXXX`-escaped), lone-surrogate rejection, RFC 8785 UTF-16 key sorting, non-deterministic CBOR rejection, and byte-identical CBOR $\leftrightarrow$ JCS round-trip across at least two independent language implementations.
+2. **`FileTree` Walker & Merkle Root (`02-packing-v1.1`):** Component-wise UTF-8 sorting (`"a/b"` before `"a.txt"`), zero Unicode normalization, `.gitattributes` retention, `.git`/`.pad`/`.DS_Store` exclusion, odd-leaf promotion without duplication, exact integer piece-length transitions, and explicit rejection of `..`, leading `/`, NUL bytes, and root-escaping symlinks.
+3. **Keyset & Signature Policies (`03-crypto-keysets`):** Genesis `oap-pub` derivation, `ed25519` + `ml-dsa-65` hybrid verification, `classical_witness` BIP-340 Schnorr verification, forbidden `fn-dsa-512` rejection, Strict No-Downgrade (`hybrid_required` $\rightarrow$ `classical_witness`) rejection, and `slh-dsa-sha2-128s` cold recovery override.
+4. **Bitcoin Baton Continuity & Autonomous Recovery (`04-bitcoin-opreturn-baton` & `drafts/v0.6/vectors.json`):** 4-mode commitment preimages, spoofed `vin[0]` baton spend rejection, `baton_reset` tie-breaking, and end-to-end catalog restoration without the original website, database, or relay.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HTTP sync · oap.http-sync@0.6 · OAP</title>
-<meta name="description" content="HTTP sync · oap.http-sync@0.6 · Working Draft · v0.6-draft.2 of the Open Archive Protocol.">
+<meta name="description" content="HTTP sync · oap.http-sync@0.6 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
 <link rel="icon" href="../../../../mark.svg">
 <link rel="stylesheet" href="../../../../style.css">
 </head>
@@ -27,7 +27,7 @@
 <a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
 <a href="../../../../spec/drafts/v0.6/http-sync/index.html" aria-current="page">HTTP sync</a>
 <a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
-<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Historical · v0.5</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Core &amp; Profiles</small><a href="../../../../spec/core/index.html">Core specification</a>
 <a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
 <a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
@@ -36,7 +36,7 @@
 <a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
   <article>
-    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.2 · oap.http-sync@0.6</span>
+    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.3 · oap.http-sync@0.6</span>
       <div class="sources"><a href="../../../../spec/drafts/v0.6/http-sync.md">Raw Markdown</a>
       <a href="../../../../spec-v0.6.zip" download>Source ZIP</a><a href="https://github.com/OpenArchiveProtocol/spec/blob/main/drafts/v0.6/http-sync.md">View source</a>
     <a href="https://github.com/OpenArchiveProtocol/spec/edit/main/drafts/v0.6/http-sync.md">Edit on GitHub</a></div>
@@ -46,7 +46,7 @@
 <a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
 <a href="../../../../spec/drafts/v0.6/http-sync/index.html" aria-current="page">HTTP sync</a>
 <a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
-<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Historical · v0.5</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Core &amp; Profiles</small><a href="../../../../spec/core/index.html">Core specification</a>
 <a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
 <a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
@@ -57,35 +57,49 @@
     <details class="mobile-toc"><summary>On this page</summary><a href="#1-discovery">1. Discovery</a>
 <a href="#2-compatibility">2. Compatibility</a>
 <a href="#3-bootstrap">3. Bootstrap</a>
-<a href="#4-checkpoint-transfer">4. Checkpoint transfer</a></details>
+<a href="#4-checkpoint-transfer">4. Checkpoint transfer</a>
+<a href="#5-catalog-federation">5. Catalog federation</a></details>
 
-    <h1 id="http-sync-capability-negotiation">HTTP sync capability negotiation</h1>
+    <h1 id="http-sync-capability-negotiation-and-catalog-federation">HTTP sync capability negotiation and catalog federation</h1>
 <p><strong>Profile ID:</strong> <code>oap.http-sync@0.6</code><br>
-<strong>Status:</strong> Working Draft · v0.6-draft.2</p>
-<p>This Working Draft inherits the v0.5 HTTP sync operations, response encodings, object checks and ordering. The following sections override the URL prefix, capability declaration and checkpoint transfer rules.</p>
+<strong>Status:</strong> Working Draft · v0.6-draft.3</p>
+<p>This Working Draft inherits the <code>v0.5</code> HTTP sync operations, response encodings, object checks and topological ordering. The following sections override the URL prefix, capability declaration and checkpoint transfer rules, and formalize peer-to-peer catalog federation.</p>
 <h2 id="1-discovery">1. Discovery <a class="anchor" href="#1-discovery" aria-label="Link to 1. Discovery">#</a></h2>
-<p>Request <code>GET /.well-known/open-archive/v0.6/node</code>. The node response retains the v0.5 fields and adds <code>spec_version</code>. The following fragment describes a node serving existing records with two new mirror types.</p>
+<p>Request <code>GET /.well-known/open-archive/v0.6/node</code>. The node response retains the <code>v0.5</code> fields and adds <code>spec_version</code>. The following fragment describes a node serving <code>oap_version: &quot;0.5&quot;</code> signed records with two <code>v0.6</code> mirror types.</p>
 <pre><code class="language-json"><span class="hljs-punctuation">{</span>
   <span class="hljs-attr">&quot;spec_version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;0.6&quot;</span><span class="hljs-punctuation">,</span>
   <span class="hljs-attr">&quot;oap_version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;0.5&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;node_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;oap-pub:blake3:&lt;64-char-hex&gt;&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;catalog_namespace&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;oap-ns:alexandria.lib&quot;</span><span class="hljs-punctuation">,</span>
   <span class="hljs-attr">&quot;profiles&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;oap.core@0.6&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;oap.http-sync@0.6&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;oap.https@1.0&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;oap.ipfs@1.0&quot;</span><span class="hljs-punctuation">]</span>
 <span class="hljs-punctuation">}</span>
 </code></pre>
-<p>Advertise only implemented profiles. A server can relay signed records containing endpoints it does not implement.</p>
+<p>Advertise only implemented profiles. A server can store and relay valid signed records containing endpoints or domain extensions it does not implement.</p>
 <h2 id="2-compatibility">2. Compatibility <a class="anchor" href="#2-compatibility" aria-label="Link to 2. Compatibility">#</a></h2>
-<p>Mount all inherited resources under the selected version prefix. On 404 or 410 a client MAY discover the v0.5 node independently. Never downgrade after a signature failure, TLS error or inconsistent response. Keep cursors scoped to origin, catalog namespace, version and filters. Establish a new cursor when switching versions and deduplicate by verified record ID.</p>
+<p>Mount all inherited resources under the selected version prefix. On HTTP <code>404</code> or <code>410</code> a client MAY discover the <code>v0.5</code> node independently. Never downgrade after a signature failure, TLS error, <code>5xx</code> status or inconsistent response. Keep cursors scoped to <code>(origin, catalog_namespace, spec_version, filter_tuple)</code>. Establish a new cursor when switching versions or filters and deduplicate by verified record ID.</p>
 <h2 id="3-bootstrap">3. Bootstrap <a class="anchor" href="#3-bootstrap" aria-label="Link to 3. Bootstrap">#</a></h2>
-<p>A client restoring a checkpoint MUST verify its authority, namespace and complete chain of required increments before applying updates. Use a cursor supplied by the same node for that snapshot. If none is available, replay from the beginning and deduplicate. A Bitcoin anchor sequence is not a sync cursor.</p>
+<p>A client restoring a checkpoint MUST verify its authority, namespace and complete chain of required increments (<code>1</code> full snapshot + at most <code>11</code> incrementals) before applying updates. Use a sync cursor supplied by the same node for that snapshot; if none is available, replay <code>/sync</code> from cursor <code>0</code> and deduplicate idempotently. A Bitcoin anchor sequence is never an HTTP sync cursor.</p>
 <h2 id="4-checkpoint-transfer">4. Checkpoint transfer <a class="anchor" href="#4-checkpoint-transfer" aria-label="Link to 4. Checkpoint transfer">#</a></h2>
-<p>For v0.6, advertise the uncompressed <code>.oap.cbor</code> resource in <code>bundle_url</code>. Serve identity encoding by default. A client that accepts Zstandard MAY request <code>Accept-Encoding: zstd</code>. When selected, the server MUST send <code>Content-Encoding: zstd</code> and vary the response on <code>Accept-Encoding</code>. Do not add a second compression wrapper.</p>
-<p>Compute descriptor fields <code>bundle_sha256</code> and <code>bundle_blake3</code> over the complete uncompressed outer file. Verify these after bounded decompression. Separately verify the signed header's <code>delta_bundle_blake3</code> over the inner map defined by core §7. Preserve historical v0.5 URLs and their representation semantics.</p>
+<p>For <code>v0.6</code>, advertise the uncompressed <code>.oap.cbor</code> resource in <code>bundle_url</code>. Serve <code>identity</code> encoding by default with <code>Vary: Accept-Encoding</code>. A client that supports bounded Zstandard decompression MAY send <code>Accept-Encoding: zstd</code>; when selected, the server MUST send a single RFC 8878 Zstandard frame with <code>Content-Encoding: zstd</code>. Never add a second <code>.zst</code> compression wrapper around the canonical checkpoint file.</p>
+<p>Compute descriptor fields <code>bundle_sha256</code> and <code>bundle_blake3</code> over the complete uncompressed outer <code>checkpoint.oap.cbor</code> file and verify them immediately after bounded decompression. Separately verify the signed header's <code>delta_bundle_blake3</code> over the inner CBOR map defined by core §7. Preserve historical <code>v0.5</code> URLs and their representation semantics during dual-mount operation.</p>
+<h2 id="5-catalog-federation">5. Catalog federation <a class="anchor" href="#5-catalog-federation" aria-label="Link to 5. Catalog federation">#</a></h2>
+<p>Independent OAP indexers synchronize without any central master registry:</p>
+<ol>
+<li><strong>Catalog Namespaces:</strong> Each peer declares its <code>catalog_namespace</code> (<code>oap-ns:...</code>), <code>node_id</code>, and implemented <code>profiles</code> via <code>GET /node</code>.</li>
+<li><strong>Selective Synchronization:</strong> Followers MAY subscribe to subsets of a peer's <code>/sync</code> stream filtered by <code>types</code>, <code>domain</code>, or <code>publisher_prefix</code> (with prerequisite <code>keyset</code> and detached <code>tree</code> records emitted ahead of dependent manifests and events) without mirroring the entire catalog.</li>
+<li><strong>Scoped Incremental Cursors:</strong> Followers advance via opaque monotonic cursors (<code>?after=&lt;cursor&gt;</code>) in strict topological dependency order (<code>keyset</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> <code>tree</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> <code>manifest</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> <code>event</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> <code>location</code>), scoped to <code>(origin, catalog_namespace, spec_version, filters)</code>.</li>
+<li><strong>Local Source Provenance:</strong> Syncing indexers retain originating peer metadata (<code>source_peer_origin</code>, <code>source_node_id</code>, <code>received_at</code>) locally outside the signed JCS bytes so publisher signatures remain untouched.</li>
+<li><strong>Duplicate &amp; Equivocation Handling:</strong> Identical <code>object_id</code> records deduplicate idempotently across multiple peers; same-sequence lifecycle equivocations (<code>(publisher_id, sequence)</code>) converge identically across all peers under <code>core.md</code> §8.2 (cold <code>slh-dsa-sha2-128s</code> recovery <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> higher verification tier <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> finalized PQ checkpoint inclusion <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> lowest <code>event_id</code>).</li>
+<li><strong>Checkpoint Exchange:</strong> Peers exchange consolidated <code>full</code> and <code>incremental</code> uncompressed <code>.oap.cbor</code> bundles (with optional HTTP <code>Content-Encoding: zstd</code>) for bounded cold-start catch-up.</li>
+</ol>
 
     <a href="#top">Back to top ↑</a>
   </article>
   <nav class="rail toc" aria-label="On this page"><small>On this page</small><a href="#1-discovery">1. Discovery</a>
 <a href="#2-compatibility">2. Compatibility</a>
 <a href="#3-bootstrap">3. Bootstrap</a>
-<a href="#4-checkpoint-transfer">4. Checkpoint transfer</a></nav>
+<a href="#4-checkpoint-transfer">4. Checkpoint transfer</a>
+<a href="#5-catalog-federation">5. Catalog federation</a></nav>
 </main>
 <footer>
   <div class="wrap bar">

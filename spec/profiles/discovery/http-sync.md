@@ -1,41 +1,45 @@
-# OAP Discovery & Sync Profile: HTTP Delta-Sync (`/.well-known/open-archive/v0.5/`)
+# OAP Discovery & Sync Profile: HTTP Delta-Sync & Catalog Federation
 
-**Profile ID:** `oap.http-sync@0.5`  
+**Profile ID:** `oap.http-sync@0.6` (backward-compatible with `oap.http-sync@0.5`)  
 **Requires:** `oap.core@0.5`  
-**Status:** Working Draft  
+**Status:** Working Draft · `v0.6-draft.3`  
 **Date:** `2026-12-17`  
 **Author:** `@xbtoshi`
 
 ---
 
-## 1. Scope and Namespace Prefix
+## 1. Scope and Versioned Namespace Prefix
 
-This profile standardizes stateless HTTP/HTTPS discovery, cursor-based topological catalog synchronization, content-addressed object resolution, and checkpoint retrieval between OAP indexers, libraries, and light clients.
+This profile standardizes stateless HTTP/HTTPS capability discovery, cursor-based topological catalog synchronization, selective multi-indexer federation, content-addressed object resolution, and uncompressed `.oap.cbor` checkpoint bootstrap between OAP indexers, institutional archives, and light clients.
 
-To avoid URI collisions with unrelated specifications using `/.well-known/oap.json` (such as `oap.dev`), all conforming OAP v0.5 HTTP endpoints MUST be mounted under:
+To avoid URI collisions with unrelated specifications using `/.well-known/oap.json`, conforming OAP v0.6 HTTP endpoints MUST be mounted under:
 
 ```text
-/.well-known/open-archive/v0.5/
+/.well-known/open-archive/v0.6/
 ```
 
-Deployments that run purely over HTTPS (such as university libraries, research archives, or static mirror networks) can achieve full decentralized federation using `oap.core@0.5` + `oap.http-sync@0.5` without running P2P or blockchain daemons.
+During migration, servers SHOULD also serve `/.well-known/open-archive/v0.5/` concurrently. Clients probe `v0.6/node` first and fall back to `v0.5/node` **only** on HTTP `404` or `410` (never downgrading after TLS errors, `5xx` responses, or malformed JSON).
+
+Deployments running purely over HTTPS (such as university libraries, scientific repositories, or static mirror networks) achieve full decentralized federation using OAP Core + `oap.http-sync@0.6` without P2P or blockchain daemons.
 
 ---
 
 ## 2. Node Capability & Profile Declaration Endpoint
 
-### `GET /.well-known/open-archive/v0.5/node`
+### `GET /.well-known/open-archive/v0.6/node`
 
-Returns a `200 OK` (`application/json`) document declaring the indexer's supported profile IDs, catalog namespace, and sync capabilities (fulfilling Profile Guardrail #2):
+Returns a `200 OK` (`application/json`) document declaring the indexer's supported profile interfaces, core record version, catalog namespace, and sync state (fulfilling Profile Guardrail #2):
 
 ```json
 {
+  "spec_version": "0.6",
   "oap_version": "0.5",
   "node_id": "oap-pub:blake3:<64-char-hex>",
   "catalog_namespace": "oap-ns:alexandria.lib",
   "profiles": [
-    "oap.core@0.5",
-    "oap.http-sync@0.5",
+    "oap.core@0.6",
+    "oap.http-sync@0.6",
+    "oap.https@1.0",
     "oap.library@0.5"
   ],
   "supported_encodings": [
@@ -47,24 +51,27 @@ Returns a `200 OK` (`application/json`) document declaring the indexer's support
 }
 ```
 
+Servers MUST advertise only profile interfaces they implement, though they MAY store and relay valid signed records carrying unrecognized location transports or domain extensions (Profile Guardrail #3).
+
 ---
 
 ## 3. Topological NDJSON Delta-Sync Endpoint
 
-### `GET /.well-known/open-archive/v0.5/sync`
+### `GET /.well-known/open-archive/v0.6/sync`
 
 Streams newly ingested, cryptographically verified OAP records in **topological dependency order** so syncing peers never need to quarantine child records due to missing parent `keyset` or detached `tree` dependencies.
 
 #### Query Parameters
 
-- `after` *(optional, string)* — Opaque monotonic cursor returned by the previous sync batch (omit or pass `""` to sync from the beginning after loading the latest checkpoint).
+- `after` *(optional, string)* — Opaque monotonic cursor returned by the previous sync batch (omit or pass `"0"` to sync from the beginning after loading a baseline checkpoint).
 - `limit` *(optional, integer, default `500`, max `5000`)* — Maximum number of records to emit in this response.
 - `types` *(optional, comma-separated list)* — Filter subset of `keyset,tree,manifest,event,location` (default: all supported core types).
-- `domain` *(optional, string)* — Filter by domain tag or profile extension if supported by the server.
+- `domain` *(optional, string)* — Filter by catalog domain tag or profile extension if supported by the server.
+- `publisher_prefix` *(optional, string)* — Selective subscription filter matching `publisher_id` (or `announcer_id`) prefix (e.g., `oap-pub:blake3:da34`), emitting required prerequisite `keyset` and detached `tree` objects for matching records.
 
 #### Response Format (`application/x-ndjson`)
 
-Each `\n`-delimited line is a JSON envelope containing a monotonic `"cursor"` and `"record"`:
+Each `\n`-delimited line is a JSON envelope containing a monotonic `"cursor"`, `"received_at"`, and canonical `"record"`:
 
 ```json
 {"cursor":"104827","received_at":1797500120,"record":{"oap_version":"0.5","type":"keyset",...}}
@@ -82,7 +89,7 @@ Response headers MUST include `X-OAP-Next-Cursor: <last_emitted_cursor>` and `X-
 
 ## 4. Content-Addressed Object Resolver
 
-### `GET /.well-known/open-archive/v0.5/objects/<object_id>`
+### `GET /.well-known/open-archive/v0.6/objects/<object_id>`
 
 Resolves any stored OAP Core object by its full URI identifier (URL-encoded or literal colon path segment):
 
@@ -90,54 +97,57 @@ Resolves any stored OAP Core object by its full URI identifier (URL-encoded or l
 - `oap-treeobj:blake3:<hex>`
 - `oap-manifest:blake3:<hex>`
 - `oap-event:blake3:<hex>`
+- `oap-chk:blake3:<hex>`
 
 #### Content Negotiation (`Accept` Header)
 
-- `Accept: application/oap+cbor` — Returns lossless Deterministic CBOR (`oap.core@0.5` Section 7.3) with `Cache-Control: public, max-age=31536000, immutable` for immutable IDs (`tree`, `manifest`, `event`).
+- `Accept: application/oap+cbor` — Returns lossless Core Deterministic CBOR (`oap.core@0.5` Section 7.3) with `Cache-Control: public, max-age=31536000, immutable` for immutable IDs (`tree`, `manifest`, `event`, `checkpoint`).
 - `Accept: application/json` (default) — Returns strict RFC 8785 JCS UTF-8 JSON.
-
-This endpoint serves as the primary resolution target for compact `< 512 byte` `oap-ref` pointers carried over Nostr (`oap.nostr@1.0`) or other size-constrained discovery channels.
 
 ---
 
-## 5. Checkpoint Bootstrap Endpoint
+## 5. Checkpoint Bootstrap & Optional Zstd Transport Negotiation
 
-### `GET /.well-known/open-archive/v0.5/checkpoints/latest`
+### `GET /.well-known/open-archive/v0.6/checkpoints/latest`
 
-Allows a cold-starting indexer to bootstrap in bounded time (**1 Full Snapshot + $\le 11$ Weekly Incremental Bundles**) before switching to `/sync?after=<checkpoint_cursor>`:
+Allows a cold-starting indexer to bootstrap in bounded time (**1 Full Snapshot + at most 11 Incremental Bundles**) before switching to `/sync?after=<cursor>`:
 
 ```json
 {
+  "spec_version": "0.6",
   "oap_version": "0.5",
   "catalog_namespace": "oap-ns:nostrface.co",
-  "namespace_tag_hex": "a1b2c3d4e5f60718",
+  "namespace_tag_hex": "c1930f20a2b661dd",
   "baseline_full_checkpoint": {
     "sequence": 12,
     "checkpoint_id": "oap-chk:blake3:<64-char-hex>",
-    "bundle_url": "/.well-known/open-archive/v0.5/checkpoints/12.oap.cbor.zst",
+    "bundle_url": "/.well-known/open-archive/v0.6/checkpoints/12.oap.cbor",
     "bundle_sha256": "<64-char-hex>",
     "bundle_blake3": "<64-char-hex>",
     "anchor": {
-      "profile": "oap.bitcoin-opreturn@0.5",
+      "profile": "oap.bitcoin-opreturn@0.6",
       "txid": "<64-char-bitcoin-txid>",
       "vout": 0,
-      "baton_vout": 1
+      "baton_vout": 1,
+      "btih": "<40-char-btih-hex>"
     }
   },
-  "incremental_checkpoints": [
-    {
-      "sequence": 13,
-      "checkpoint_id": "oap-chk:blake3:<64-char-hex>",
-      "bundle_url": "/.well-known/open-archive/v0.5/checkpoints/13.oap.cbor.zst",
-      "bundle_blake3": "<64-char-hex>",
-      "sync_cursor_end": "104829",
-      "anchor": {
-        "profile": "oap.bitcoin-opreturn@0.5",
-        "txid": "<64-char-bitcoin-txid>",
-        "vout": 0,
-        "baton_vout": 1
-      }
-    }
-  ]
+  "incremental_checkpoints": []
 }
 ```
+
+- **Canonical Uncompressed Resource:** `bundle_url` always names the uncompressed `.oap.cbor` container, and `bundle_blake3` / `bundle_sha256` hash the exact uncompressed outer `checkpoint.oap.cbor` bytes.
+- **Transport Compression Negotiation:** Servers serve `identity` encoding by default and include `Vary: Accept-Encoding`. Clients that support bounded Zstandard decompression MAY send `Accept-Encoding: zstd`; the server then transmits a single RFC 8878 Zstandard frame with `Content-Encoding: zstd`. Receivers MUST enforce a maximum decompressed byte budget and verify `bundle_blake3` / `bundle_sha256` over the uncompressed bytes before decoding CBOR.
+
+---
+
+## 6. Catalog Federation Architecture
+
+Independent OAP indexers federate peer-to-peer without any central master index:
+
+1. **Catalog Namespaces:** Each catalog advertises its `catalog_namespace` (`oap-ns:...`), `node_id`, and active `profiles` via `GET /node`. A node MAY host or aggregate records from multiple publishers across federated peers.
+2. **Selective Synchronization:** Indexers MAY subscribe to filtered subsets of a peer's stream (`?types=...`, `?domain=...`, `?publisher_prefix=...`) without mirroring the peer's entire catalog.
+3. **Scoped Incremental Cursors:** Followers MUST scope persisted sync cursors to `(peer_origin, catalog_namespace, spec_version, filter_tuple)`. Switching protocol versions or filter parameters establishes a fresh cursor while deduplicating against already-stored `object_id` rows. A Bitcoin anchor `sequence` is never an HTTP sync cursor.
+4. **Local Source Provenance:** Syncing indexers SHOULD record local ingestion provenance (`source_peer_origin`, `source_node_id`, `received_at`) in local storage metadata without modifying the publisher's signed JCS record bytes.
+5. **Idempotent Deduplication & Conflict Resolution:** Identical `object_id` records deduplicate idempotently across overlapping peers. Same-sequence lifecycle equivocations (`(publisher_id, sequence)`) resolve deterministically across all peers via `core.md` Section 8.2 (cold `slh-dsa-sha2-128s` recovery $\rightarrow$ higher verification tier $\rightarrow$ finalized PQ checkpoint inclusion $\rightarrow$ lexicographically lowest `event_id`).
+6. **Bounded Checkpoint Exchange:** Peers exchange consolidated `full` snapshots and `incremental` `.oap.cbor` bundles (with optional HTTP `Content-Encoding: zstd`) for bounded cold-start catch-up prior to tailing `/sync`.

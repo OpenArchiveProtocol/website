@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bitcoin anchors · oap.bitcoin-opreturn@0.5 · OAP</title>
-<meta name="description" content="Bitcoin anchors · oap.bitcoin-opreturn@0.5 · Historical Draft · v0.5 of the Open Archive Protocol.">
+<title>Bitcoin anchors · oap.bitcoin-opreturn@0.6 · OAP</title>
+<meta name="description" content="Bitcoin anchors · oap.bitcoin-opreturn@0.6 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
 <link rel="icon" href="../../../../mark.svg">
 <link rel="stylesheet" href="../../../../style.css">
 </head>
@@ -27,7 +27,7 @@
 <a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
 <a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
-<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Historical · v0.5</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Core &amp; Profiles</small><a href="../../../../spec/core/index.html">Core specification</a>
 <a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
 <a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
@@ -36,9 +36,9 @@
 <a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
   <article>
-    <div class="doc-meta"><span class="status">Historical Draft · v0.5 · oap.bitcoin-opreturn@0.5</span>
+    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.3 · oap.bitcoin-opreturn@0.6</span>
       <div class="sources"><a href="../../../../spec/profiles/anchoring/bitcoin-opreturn.md">Raw Markdown</a>
-      <a href="../../../../spec.zip" download>Source ZIP</a><a href="https://github.com/OpenArchiveProtocol/spec/blob/main/profiles/anchoring/bitcoin-opreturn.md">View source</a>
+      <a href="../../../../spec-v0.6.zip" download>Source ZIP</a><a href="https://github.com/OpenArchiveProtocol/spec/blob/main/profiles/anchoring/bitcoin-opreturn.md">View source</a>
     <a href="https://github.com/OpenArchiveProtocol/spec/edit/main/profiles/anchoring/bitcoin-opreturn.md">Edit on GitHub</a></div>
     </div>
     <details class="mobile-docs"><summary>All documents</summary><small>Working Draft</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core · v0.6</a>
@@ -46,7 +46,7 @@
 <a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
 <a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
-<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Historical · v0.5</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Core &amp; Profiles</small><a href="../../../../spec/core/index.html">Core specification</a>
 <a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
 <a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
@@ -55,36 +55,35 @@
 <a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></details>
     <details class="mobile-toc"><summary>On this page</summary><a href="#1-scope">1. Scope</a>
-<a href="#2-binary-op-return-wire-layout-56-80-bytes-at-vout-0">2. Binary OP_RETURN Wire Layout (56–80 Bytes at vout[0])</a>
-<a href="#3-three-tier-chaining-anti-spoofing-architecture">3. Three-Tier Chaining &amp; Anti-Spoofing Architecture</a>
-<a href="#4-recommended-checkpoint-cadence-bounded-cold-recovery">4. Recommended Checkpoint Cadence &amp; Bounded Cold Recovery</a>
-<a href="#5-conformance-test-vectors">5. Conformance Test Vectors</a></details>
-<p><a href="../../../../spec/drafts/v0.6/core/index.html">Read the current v0.6 Working Draft →</a></p>
+<a href="#2-binary-op-return-wire-layouts-oap-x06-historical-oap-x05">2. Binary OP_RETURN Wire Layouts (OAP\x06 &amp; Historical OAP\x05)</a>
+<a href="#3-utxo-baton-lineage-byte-order-baton-reset-tie-breaking">3. UTXO Baton Lineage, Byte Order &amp; baton_reset Tie-Breaking</a>
+<a href="#4-bounded-autonomous-recovery-pre-1-0-release-gate">4. Bounded Autonomous Recovery &amp; Pre-1.0 Release Gate</a></details>
+<p><a href="../../../../spec/drafts/v0.6/core/index.html">Read the v0.6 Distribution &amp; Recovery delta →</a></p>
     <h1 id="oap-anchoring-profile-self-describing-bitcoin-op-return-utxo-baton-chaining">OAP Anchoring Profile: Self-Describing Bitcoin <code>OP_RETURN</code> &amp; UTXO Baton Chaining</h1>
-<p><strong>Profile ID:</strong> <code>oap.bitcoin-opreturn@0.5</code><br>
+<p><strong>Profile ID:</strong> <code>oap.bitcoin-opreturn@0.6</code> (retaining <code>oap.bitcoin-opreturn@0.5</code> wire compatibility)<br>
 <strong>Requires:</strong> <code>oap.core@0.5</code> (or standalone chain-explorer mode for raw block monitors)<br>
-<strong>Status:</strong> Working Draft<br>
+<strong>Status:</strong> Working Draft · <code>v0.6-draft.3</code><br>
 <strong>Date:</strong> <code>2026-12-17</code><br>
 <strong>Author:</strong> <code>@xbtoshi</code></p>
 <hr>
 <h2 id="1-scope">1. Scope <a class="anchor" href="#1-scope" aria-label="Link to 1. Scope">#</a></h2>
-<p>This profile specifies how OAP catalogs anchor periodic post-quantum signed <code>checkpoint</code> commitments, emergency payload batch roots, and keyset lifecycle rotations to Bitcoin using:</p>
+<p>This profile specifies how OAP catalogs anchor periodic post-quantum signed <code>checkpoint</code> commitments, witness-aggregated payload batches, and keyset lifecycle rotations to Bitcoin using:</p>
 <ol>
-<li>A <strong>self-describing 56 to 80 byte <code>OP_RETURN</code> binary header</strong> at <code>vout[0]</code> fitting inside standard 80-byte relay policy rules;</li>
-<li><strong>Bitcoin UTXO Baton Chaining</strong> (<code>Tx[N].vin[0]</code> spending <code>Tx[N-1].vout[1]</code>) providing consensus-enforced namespace anti-spoofing at <strong>zero extra <code>OP_RETURN</code> byte cost</strong>; and</li>
-<li>A <strong>32-byte recursive <code>Commitment Digest</code> (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">D_N</annotation></semantics></math></span>)</strong> mathematically locking the entire historical chain of checkpoints and active catalog Super-Roots into any single finalized Bitcoin transaction.</li>
+<li>A <strong>self-describing 56 to 80 byte <code>OP_RETURN</code> binary header</strong> at <code>vout[0]</code> fitting inside standard 80-byte relay policy rules (<code>&quot;OAP\x06&quot;</code> carrying <code>&quot;BTIH&quot;</code> + 20-byte BitTorrent v1 checkpoint locator on modes <code>0x01</code>/<code>0x02</code>, and <code>&quot;OAP\x05&quot;</code> historical ASCII slug format);</li>
+<li><strong>Bitcoin UTXO Baton Chaining</strong> (<code>Tx[N].vin[0]</code> spending <code>Tx[N-1].vout[1]</code>) keyed by <code>(network, trusted_genesis_txid)</code> providing consensus-enforced lineage continuity at <strong>zero extra <code>OP_RETURN</code> byte cost</strong>; and</li>
+<li>A <strong>32-byte recursive <code>Commitment Digest</code> (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">D_N</annotation></semantics></math></span>)</strong> over a 160-byte preimage locking the entire historical chain of checkpoints, batches, key rotations, and active catalog Super-Roots into any single finalized Bitcoin transaction.</li>
 </ol>
-<p>Chain-only monitors (such as <code>opreturn.xyz</code>) can implement Sections 2 and 3 standalone with zero off-chain network fetches.</p>
+<p>Chain-only monitors (such as <code>opreturn.xyz</code>) can implement wire decoding and UTXO baton tracking standalone with zero off-chain network fetches, exposing chain continuity separately from off-chain bundle verification.</p>
 <hr>
-<h2 id="2-binary-op-return-wire-layout-56-80-bytes-at-vout-0">2. Binary <code>OP_RETURN</code> Wire Layout (56–80 Bytes at <code>vout[0]</code>) <a class="anchor" href="#2-binary-op-return-wire-layout-56-80-bytes-at-vout-0" aria-label="Link to 2. Binary OP_RETURN Wire Layout (56–80 Bytes at vout[0])">#</a></h2>
-<p>The <code>OP_RETURN</code> locking script carries a single standard data push (<code>OP_RETURN &lt;pushdata 56..80 bytes&gt;</code>) with the following exact byte layout:</p>
+<h2 id="2-binary-op-return-wire-layouts-oap-x06-historical-oap-x05">2. Binary <code>OP_RETURN</code> Wire Layouts (<code>OAP\x06</code> &amp; Historical <code>OAP\x05</code>) <a class="anchor" href="#2-binary-op-return-wire-layouts-oap-x06-historical-oap-x05" aria-label="Link to 2. Binary OP_RETURN Wire Layouts (OAP\x06 &amp; Historical OAP\x05)">#</a></h2>
+<p>Dispatch strictly by bytes <code>0..3</code>. Never reinterpret a <code>v0.5</code> ASCII slug as a <code>v0.6</code> binary locator.</p>
 <pre><code class="language-text">Byte Offset  Size     Field              Encoding &amp; Permitted Values
 -----------  -------  -----------------  ----------------------------------------------------------
-0..3         4 B      Magic &amp; Version    0x4F 0x41 0x50 0x05 (&quot;OAP\x05&quot;)
-4            1 B      Packet Mode        0x01 = Full Consolidated Checkpoint + Cumulative Commitment
-                                         0x02 = Weekly Incremental Checkpoint + Cumulative Commitment
-                                         0x03 = Compact Payload Batch Root (Witness-Aggregated)
-                                         0x04 = Emergency Keyset Rotation / Revocation Anchor
+0..3         4 B      Magic &amp; Version    0x4F 0x41 0x50 0x06 (&quot;OAP\x06&quot;) or 0x4F 0x41 0x50 0x05 (&quot;OAP\x05&quot;)
+4            1 B      Packet Mode        0x01 = Full Consolidated Checkpoint (80 B with BTIH in v0.6)
+                                         0x02 = Incremental Checkpoint (80 B with BTIH in v0.6)
+                                         0x03 = Payload Batch Root (56 B, no locator in v0.6)
+                                         0x04 = Keyset Lifecycle Rotation (56 B, no locator in v0.6)
 5            1 B      Catalog Domain     0x00 = Generic / Multi-Domain Catalog
                                          0x01 = AI Models &amp; Datasets
                                          0x02 = Books, Periodicals &amp; Digital Libraries
@@ -94,86 +93,76 @@
                                          0x06..0x7F = Reserved Standard Domains
                                          0x80..0xFF = Application-Specific Custom Domains
 6..13        8 B      Namespace Tag      First 8 bytes (64 bits) of BLAKE3(&quot;oap-ns:&quot; || namespace_uri)
-                                         (e.g., BLAKE3(&quot;oap-ns:nostrface.co&quot;)[0..8])
+                                         (e.g., BLAKE3(&quot;oap-ns:nostrface.co&quot;)[0..8] = c1930f20a2b661dd)
 14..17       4 B      Sequence (u32 BE)  Unsigned 32-bit big-endian sequence number (0, 1, 2, ...)
-18..21       4 B      Item Count (u32 BE)Unsigned 32-bit big-endian record count:
+18..21       4 B      Item Count (u32 BE)Unsigned 32-bit big-endian count (saturates at 0xFFFFFFFF):
                                          - Mode 0x01: Cumulative active items in catalog
-                                         - Mode 0x02 / 0x03: Delta items added/updated in this batch
-                                         - Mode 0x04: New active keyset sequence number
-                                         (Saturates at 0xFFFFFFFF for &gt;= 4,294,967,295 items)
-22           1 B      Root Hash Alg      0x01 = blake3 (default), 0x02 = sha256, 0x03 = sha3-256
-23           1 B      Flags              Bit 0 (0x01): pq_signed (ml-dsa-65 and/or slh-dsa-sha2-128s)
-                                         Bit 1 (0x02): has_slug_hint (ASCII slug present at 56..N)
-                                         Bit 2 (0x04): sharded_super_root (prefix-sharded rollup)
-                                         Bit 3 (0x08): baton_reset (starts fresh vout[1] baton line)
-                                         Bits 4..7:    Reserved (SHOULD be 0 in v0.5)
-24..55       32 B     Commitment Digest  32-byte recursive Commitment Digest D_N (Section 3.2)
-56..N (&lt;=79) 0..24 B  ASCII Slug Hint    OPTIONAL printable ASCII matching ^[a-zA-Z0-9.\-_/]{1,24}$
-                                         (present iff Flags Bit 1 == 1 and length &gt; 56), e.g.,
-                                         &quot;nostrface.co&quot;, &quot;openface.ai&quot;, or &quot;alexandria.lib&quot;
+                                         - Mode 0x02 / 0x03: Delta / batch records count
+                                         - Mode 0x04: New authority keyset.sequence
+22           1 B      Hash Selector H    0x01 = blake3 (default), 0x02 = sha256, 0x03 = sha3-256
+23           1 B      Flags              Bit 0 (0x01): pq_signed (header claim until bundle verified)
+                                         Bit 1 (0x02): v0.6 has_locator | v0.5 has_slug_hint
+                                         Bit 2 (0x04): sharded_super_root
+                                         Bit 3 (0x08): baton_reset (claim until authority verified)
+                                         Bits 4..7:    Reserved (MUST be 0)
+24..55       32 B     Commitment Digest  32-byte recursive Commitment Digest D_N under selector H
+56..79       24 B     v0.6 Tail (0x01/02)56..59: ASCII &quot;BTIH&quot; (0x42 0x54 0x49 0x48)
+                                         60..79: Raw 20-byte BitTorrent v1 infohash (big-endian display order)
+56..N (&lt;=79) 0..24 B  v0.5 Tail          Optional ASCII slug ^[a-zA-Z0-9.\-_/]{1,24}$ when Bit 1 == 1
 </code></pre>
-<p>Packets shorter than 56 bytes, longer than 80 bytes, or not starting with <code>0x4F 0x41 0x50 0x05</code> MUST be ignored by v0.5 decoders.</p>
+<p>In <code>OAP\x06</code>, modes <code>0x01</code> and <code>0x02</code> MUST set Flags Bit 1 and measure exactly 80 bytes; modes <code>0x03</code> and <code>0x04</code> MUST clear Flags Bit 1 and measure exactly 56 bytes. Any other length, mode, hash selector, non-zero reserved flag bit, or unknown locator tag MUST be rejected.</p>
 <hr>
-<h2 id="3-three-tier-chaining-anti-spoofing-architecture">3. Three-Tier Chaining &amp; Anti-Spoofing Architecture <a class="anchor" href="#3-three-tier-chaining-anti-spoofing-architecture" aria-label="Link to 3. Three-Tier Chaining &amp; Anti-Spoofing Architecture">#</a></h2>
-<h3 id="3-1-tier-1-consensus-enforced-bitcoin-utxo-baton-chaining">3.1 Tier 1 — Consensus-Enforced Bitcoin UTXO Baton Chaining <a class="anchor" href="#3-1-tier-1-consensus-enforced-bitcoin-utxo-baton-chaining" aria-label="Link to 3.1 Tier 1 — Consensus-Enforced Bitcoin UTXO Baton Chaining">#</a></h3>
-<p>Because Bitcoin is permissionless, a third party could otherwise broadcast a copycat <code>OP_RETURN</code> copying a catalog's 8-byte <code>Namespace Tag</code> and <code>Sequence + 1</code>. OAP prevents spoofing at the Bitcoin UTXO layer:</p>
-<pre><code class="language-text">Bitcoin Tx #(N-1) [Checkpoint N-1]             Bitcoin Tx #N [Checkpoint N]
+<h2 id="3-utxo-baton-lineage-byte-order-baton-reset-tie-breaking">3. UTXO Baton Lineage, Byte Order &amp; <code>baton_reset</code> Tie-Breaking <a class="anchor" href="#3-utxo-baton-lineage-byte-order-baton-reset-tie-breaking" aria-label="Link to 3. UTXO Baton Lineage, Byte Order &amp; baton_reset Tie-Breaking">#</a></h2>
+<h3 id="3-1-consensus-enforced-utxo-baton-chaining-keyed-by-network-genesis-txid">3.1 Consensus-Enforced UTXO Baton Chaining Keyed by <code>(network, genesis_txid)</code> <a class="anchor" href="#3-1-consensus-enforced-utxo-baton-chaining-keyed-by-network-genesis-txid" aria-label="Link to 3.1 Consensus-Enforced UTXO Baton Chaining Keyed by (network, genesis_txid)">#</a></h3>
+<pre><code class="language-text">Bitcoin Tx #(N-1) [Seq N-1]                    Bitcoin Tx #N [Seq N]
 Inputs:                                        Inputs:
   vin[0]: Spends Tx #(N-2) vout[1]               vin[0]: Spends Tx #(N-1) vout[1]  &lt;-- UTXO Baton!
-  vin[1..k]: Optional fee-funding UTXOs          vin[1..k]: Optional fee-funding UTXOs
 Outputs:                                       Outputs:
-  vout[0]: OP_RETURN (&quot;OAP\x05&quot;, Seq N-1, D_N-1) vout[0]: OP_RETURN (&quot;OAP\x05&quot;, Seq N, D_N)
+  vout[0]: OP_RETURN (&quot;OAP\x06&quot;, Seq N-1, D_N-1) vout[0]: OP_RETURN (&quot;OAP\x06&quot;, Seq N, D_N)
   vout[1]: Baton UTXO (&gt;= 546 sats) -----------&gt; vout[1]: Next Baton UTXO (&gt;= 546 sats)
-  vout[2..m]: Optional fee change outputs        vout[2..m]: Optional fee change outputs
 </code></pre>
 <ol>
-<li><strong>Transaction Output Layout:</strong> Every OAP anchor transaction places the <code>OP_RETURN</code> script at <code>vout[0]</code> and creates a spendable <strong>Baton Output</strong> at <code>vout[1]</code> (<code>&gt;= 546</code> satoshis, P2TR or P2WPKH controlled by the catalog operator; the operator MAY rotate to a fresh address on every transaction).</li>
-<li><strong>Baton Spend Rule:</strong> Every subsequent anchor <code>Sequence N</code> (<code>N &gt; 0</code>, without <code>baton_reset</code>) MUST spend <code>Tx[N-1].vout[1]</code> at <code>vin[0]</code> (<code>tx.vin[0].prev_txid == prev_verified_tip.txid</code> and <code>tx.vin[0].prev_vout == 1</code>).</li>
-<li><strong>Deterministic Explorer Verification State Machine:</strong> Given the previous verified tip <code>{ txid, sequence }</code> for <code>Namespace Tag</code> (or <code>null</code> if unseen), any chain monitor classifies an incoming anchor into one of four states with <strong>zero off-chain requests</strong>:
+<li><strong>Lineage Identity:</strong> Observers and recovery nodes MUST track lineages by <code>(network, trusted_genesis_txid)</code>, never by the 8-byte <code>Namespace Tag</code> alone. Unfamiliar <code>sequence == 0</code> transactions are <code>&quot;candidate_genesis&quot;</code> entries and MUST NOT expose automatic recovery magnet links until trusted.</li>
+<li><strong>Transaction Layout &amp; Baton Spend Rule:</strong> Every OAP anchor places the <code>OP_RETURN</code> at <code>vout[0]</code> and a spendable baton output (<code>&gt;= 546</code> satoshis) at <code>vout[1]</code>. Every subsequent anchor <code>Sequence N</code> (<code>N &gt; 0</code>, without <code>baton_reset</code>) MUST spend the prior verified tip's <code>vout[1]</code> at <code>vin[0]</code> (<code>tx.vin[0].prev_txid == prev_tip.txid</code>, <code>tx.vin[0].prev_vout == 1</code>, and <code>sequence == prev_tip.sequence + 1</code>).</li>
+</ol>
+<h3 id="3-2-exact-160-byte-commitment-preimage-prev-chain-txid-byte-order">3.2 Exact 160-Byte Commitment Preimage &amp; <code>prev_chain_txid</code> Byte Order <a class="anchor" href="#3-2-exact-160-byte-commitment-preimage-prev-chain-txid-byte-order" aria-label="Link to 3.2 Exact 160-Byte Commitment Preimage &amp; prev_chain_txid Byte Order">#</a></h3>
+<p>Every anchor at sequence <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span> computes its 32-byte recursive commitment under byte 22's hash selector <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span>:</p>
+<p><span class="equation" tabindex="0"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>D</mi><mi>N</mi></msub><mo>=</mo><mi>H</mi><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mrow><mtext>&quot;OAP-CHK-COMMIT-v0.5\</mtext><mrow></mrow><mtext>x00&quot;</mtext></mrow><mo>∥</mo><msub><mtext>ns</mtext><mn>8</mn></msub><mo>∥</mo><mtext>u32be</mtext><mo stretchy="false">(</mo><msub><mtext>seq</mtext><mi>N</mi></msub><mo stretchy="false">)</mo><mo>∥</mo><msub><mi>D</mi><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>∥</mo><msub><mtext>prev_chain_txid</mtext><mn>32</mn></msub><mo>∥</mo><msub><mi>R</mi><mi>N</mi></msub><mo>∥</mo><msub><mi>B</mi><mi>N</mi></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">D_N = H\big(\text{&quot;OAP-CHK-COMMIT-v0.5\textbackslash{}x00&quot;} \parallel \text{ns}_{8} \parallel \text{u32be}(\text{seq}_N) \parallel D_{N-1} \parallel \text{prev\_chain\_txid}_{32} \parallel R_N \parallel B_N\big)</annotation></semantics></math></span></span></p>
 <ul>
-<li><code>&quot;genesis_baton&quot;</code> — <code>previousVerifiedTip == null</code> and <code>sequence == 0</code> (establishes the namespace's initial <code>vout[1]</code> baton).</li>
-<li><code>&quot;baton_verified&quot;</code> — <code>previousVerifiedTip != null</code>, <code>sequence == previousVerifiedTip.sequence + 1</code>, <code>vin[0].prev_txid == previousVerifiedTip.txid</code>, and <code>vin[0].prev_vout == 1</code>.</li>
-<li><code>&quot;baton_reset_claim&quot;</code> — <code>Flags Bit 3 (0x08)</code> is set (used if an operator rotates or loses their hot Bitcoin fee wallet; full OAP indexers promote the new baton line only after verifying the off-chain <code>.oap.cbor</code> checkpoint's unchanged post-quantum <code>ml-dsa-65</code> / <code>slh-dsa-sha2-128s</code> authority signature).</li>
-<li><code>&quot;unverified_spoof&quot;</code> — Fails the <code>vin[0] -&gt; Tx[N-1].vout[1]</code> spend rule without <code>baton_reset</code>; segregated from the canonical namespace feed.</li>
+<li><strong>Genesis (<code>seq == 0</code>):</strong> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">D_{-1}</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>prev_chain_txid</mtext><mn>32</mn></msub></mrow><annotation encoding="application/x-tex">\text{prev\_chain\_txid}_{32}</annotation></semantics></math></span> are 32 zero bytes (<code>0x00 * 32</code>).</li>
+<li><strong><code>prev_chain_txid</code> Byte Order (Display Big-Endian vs. Wire Little-Endian):</strong> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>prev_chain_txid</mtext><mn>32</mn></msub></mrow><annotation encoding="application/x-tex">\text{prev\_chain\_txid}_{32}</annotation></semantics></math></span> is ALWAYS the <strong>32-byte big-endian human display hex decoding</strong> of the preceding baton transaction's <code>txid</code> (i.e., <code>hex.DecodeString(txid_hex)</code>—the <strong>reverse</strong> of Bitcoin's internal little-endian 32-byte outpoint hash inside raw transaction <code>vin[0]</code>). Implementations parsing raw blocks MUST reverse the 32 raw <code>vin[0]</code> outpoint bytes to standard display <code>txid</code> order before comparing or hashing <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>prev_chain_txid</mtext><mn>32</mn></msub></mrow><annotation encoding="application/x-tex">\text{prev\_chain\_txid}_{32}</annotation></semantics></math></span>, verified against <code>spec/vectors/v0.5/04-bitcoin-opreturn-baton/vectors.json</code> and <code>spec/drafts/v0.6/vectors.json</code>.</li>
+<li><strong>Per-Mode <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>R</mi><mi>N</mi></msub><mo separator="true">,</mo><msub><mi>B</mi><mi>N</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(R_N, B_N)</annotation></semantics></math></span> Inputs:</strong>
+<ul>
+<li><code>0x01</code> (<code>full</code>) &amp; <code>0x02</code> (<code>incremental</code>): <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">R_N</annotation></semantics></math></span> is the Catalog Super-Root under <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span>; <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>N</mi></msub><mo>=</mo><mi>H</mi><mo stretchy="false">(</mo><mtext>CoreDetCBOR</mtext><mo stretchy="false">(</mo><mo stretchy="false">{</mo><mtext>&quot;mode&quot;</mtext><mo separator="true">,</mo><mtext>&quot;oap_version&quot;:&quot;0.5&quot;</mtext><mo separator="true">,</mo><mtext>&quot;records&quot;</mtext><mo separator="true">,</mo><mtext>&quot;sequence&quot;</mtext><mo stretchy="false">}</mo><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">B_N = H(\text{CoreDetCBOR}(\{\text{&quot;mode&quot;},\text{&quot;oap\_version&quot;:&quot;0.5&quot;},\text{&quot;records&quot;},\text{&quot;sequence&quot;}\}))</annotation></semantics></math></span>.</li>
+<li><code>0x03</code> (<code>batch</code>): <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">R_N</annotation></semantics></math></span> is the cumulative Catalog Super-Root under <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span> after applying <code>batch_records</code>; <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>N</mi></msub><mo>=</mo><mi>H</mi><mo stretchy="false">(</mo><mtext>CoreDetCBOR</mtext><mo stretchy="false">(</mo><mo stretchy="false">{</mo><mtext>&quot;mode&quot;:&quot;batch&quot;</mtext><mo separator="true">,</mo><mtext>&quot;oap_version&quot;:&quot;0.5&quot;</mtext><mo separator="true">,</mo><mtext>&quot;records&quot;</mtext><mo separator="true">,</mo><mtext>&quot;sequence&quot;</mtext><mo stretchy="false">}</mo><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">B_N = H(\text{CoreDetCBOR}(\{\text{&quot;mode&quot;:&quot;batch&quot;},\text{&quot;oap\_version&quot;:&quot;0.5&quot;},\text{&quot;records&quot;},\text{&quot;sequence&quot;}\}))</annotation></semantics></math></span>.</li>
+<li><code>0x04</code> (<code>key_lifecycle</code>): <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>N</mi></msub><mo>=</mo><msub><mi>R</mi><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">R_N = R_{N-1}</annotation></semantics></math></span> (unchanged active Catalog Super-Root under <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span> prior to inserting the rotated keyset, enabling air-gapped cold SLH-DSA rotation without holding the catalog DB); <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>N</mi></msub><mo>=</mo><mi>H</mi><mo stretchy="false">(</mo><mrow><mtext>&quot;OAP-KEYSET-v0.5\</mtext><mrow></mrow><mtext>x00&quot;</mtext></mrow><mo>∥</mo><mtext>JCS</mtext><mo stretchy="false">(</mo><mtext>signed_keyset</mtext><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">B_N = H(\text{&quot;OAP-KEYSET-v0.5\textbackslash{}x00&quot;} \parallel \text{JCS}(\text{signed\_keyset}))</annotation></semantics></math></span>.</li>
+</ul>
+</li>
+</ul>
+<h3 id="3-3-deterministic-baton-reset-flags-bit-3-finality-collision-tie-breaking">3.3 Deterministic <code>baton_reset</code> (<code>Flags Bit 3</code>) Finality &amp; Collision Tie-Breaking <a class="anchor" href="#3-3-deterministic-baton-reset-flags-bit-3-finality-collision-tie-breaking" aria-label="Link to 3.3 Deterministic baton_reset (Flags Bit 3) Finality &amp; Collision Tie-Breaking">#</a></h3>
+<p>If an operator loses or rotates their hot Bitcoin fee wallet, they MAY broadcast an anchor at <code>sequence == prev_tip.sequence + 1</code> with <code>Flags Bit 3 (0x08)</code> (<code>baton_reset</code>) set without spending <code>Tx[N-1].vout[1]</code>:</p>
+<ol>
+<li><strong>Cryptographic Authority Gate:</strong> A <code>baton_reset</code> claim NEVER advances a canonical catalog tip on chain flags alone. The restoring node MUST fetch the off-chain <code>checkpoint.oap.cbor</code> bundle, verify unbroken signature continuity from the lineage's pinned <code>TrustedAuthorityID</code> keyset history, and verify that the recomputed <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">D_N</annotation></semantics></math></span> matches bytes <code>24..55</code>. Unauthorized resets are discarded as spoofs.</li>
+<li><strong>Finality Window &amp; Competing Reset Tie-Breaking:</strong> <code>baton_reset</code> transactions remain provisional until <strong>6 block confirmations</strong> (and roll back automatically on chain reorganization). If two or more cryptographically valid <code>baton_reset</code> transactions compete for the same <code>(lineage, sequence)</code> on the active chain (for example, if a compromised hot wallet and an emergency cold-recovery wallet both broadcast resets before finality):
+<ul>
+<li><strong>Rule 1 (Cold SLH-DSA Recovery Precedence):</strong> A reset whose checkpoint authority keyset was rotated via the pre-committed cold <code>slh-dsa-sha2-128s</code> recovery key (<code>next_recovery_commitments</code>) unconditionally overrides any reset signed by the superseded hot keyset.</li>
+<li><strong>Rule 2 (Canonical Chain Ordering):</strong> At equal authority keyset precedence, the reset confirmed at the <strong>lowest <code>block_height</code></strong> wins; if confirmed inside the <strong>same block</strong>, the reset with the <strong>lowest transaction index (<code>tx_index</code>)</strong> within that block wins deterministically.</li>
 </ul>
 </li>
 </ol>
-<h3 id="3-2-tier-2-recursive-32-byte-commitment-digest-d-n">3.2 Tier 2 — Recursive 32-Byte <code>Commitment Digest</code> (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">D_N</annotation></semantics></math></span>) <a class="anchor" href="#3-2-tier-2-recursive-32-byte-commitment-digest-d-n" aria-label="Link to 3.2 Tier 2 — Recursive 32-Byte Commitment Digest (D_N)">#</a></h3>
-<p>Bytes <code>24..55</code> commit recursively to the entire history of the catalog using hash function <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span> (<code>blake3</code> when <code>Root Hash Alg == 0x01</code>):</p>
-<p><span class="equation" tabindex="0"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>D</mi><mi>N</mi></msub><mo>=</mo><mi>H</mi><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mrow><mtext>&quot;OAP-CHK-COMMIT-v0.5\</mtext><mrow></mrow><mtext>x00&quot;</mtext></mrow><mo>∥</mo><msub><mtext>ns</mtext><mn>8</mn></msub><mo>∥</mo><mtext>u32be</mtext><mo stretchy="false">(</mo><msub><mtext>seq</mtext><mi>N</mi></msub><mo stretchy="false">)</mo><mo>∥</mo><msub><mi>D</mi><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>∥</mo><msub><mtext>prev_chain_txid</mtext><mn>32</mn></msub><mo>∥</mo><msub><mtext>catalog_super_root</mtext><mi>N</mi></msub><mo>∥</mo><msub><mtext>delta_bundle_hash</mtext><mi>N</mi></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">D_N = H\big(\text{&quot;OAP-CHK-COMMIT-v0.5\textbackslash{}x00&quot;} \parallel \text{ns}_{8} \parallel \text{u32be}(\text{seq}_N) \parallel D_{N-1} \parallel \text{prev\_chain\_txid}_{32} \parallel \text{catalog\_super\_root}_N \parallel \text{delta\_bundle\_hash}_N\big)</annotation></semantics></math></span></span></p>
-<ul>
-<li>On genesis (<code>seq == 0</code>), <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">D_{-1}</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>prev_chain_txid</mtext><mn>32</mn></msub></mrow><annotation encoding="application/x-tex">\text{prev\_chain\_txid}_{32}</annotation></semantics></math></span> are each 32 zero bytes (<code>0x00 * 32</code>), and for <code>Mode 0x01</code>, <code>delta_bundle_hash</code> is the hash of the full consolidated <code>.oap.cbor</code> snapshot bundle.</li>
-<li><code>prev_chain_txid</code> is encoded in standard 32-byte big-endian display hex byte order (matching standard hex-decoded <code>txid</code> strings) — implementations MUST document and test exact byte order against Conformance Vector <code>05-bitcoin-opreturn-baton</code>.</li>
-<li>Verifying <strong>one</strong> finalized Bitcoin <code>OP_RETURN</code> transaction (recommended finality threshold: <strong>6 confirmations</strong>) transitively authenticates every prior checkpoint and active manifest back to <code>Sequence 0</code>.</li>
-</ul>
-<h3 id="3-3-tier-3-off-chain-post-quantum-oap-cbor-bundle">3.3 Tier 3 — Off-Chain Post-Quantum <code>.oap.cbor</code> Bundle <a class="anchor" href="#3-3-tier-3-off-chain-post-quantum-oap-cbor-bundle" aria-label="Link to 3.3 Tier 3 — Off-Chain Post-Quantum .oap.cbor Bundle">#</a></h3>
-<p>The off-chain <code>checkpoint</code> CBOR bundle served via <code>oap.http-sync@0.5</code> (or BitTorrent/Blossom) contains the full preimage (<code>prev_checkpoint_id</code>, <code>prev_chain_txid</code>, <code>catalog_super_root_blake3</code>, <code>catalog_super_root_sha3_256</code>, <code>delta_bundle_hash</code>) signed by the checkpoint authority's <code>ed25519</code> + <code>ml-dsa-65</code> / <code>slh-dsa-sha2-128s</code> keyset.</p>
 <hr>
-<h2 id="4-recommended-checkpoint-cadence-bounded-cold-recovery">4. Recommended Checkpoint Cadence &amp; Bounded Cold Recovery <a class="anchor" href="#4-recommended-checkpoint-cadence-bounded-cold-recovery" aria-label="Link to 4. Recommended Checkpoint Cadence &amp; Bounded Cold Recovery">#</a></h2>
-<p>Continuous public catalogs SHOULD operate on a dual-tier schedule:</p>
+<h2 id="4-bounded-autonomous-recovery-pre-1-0-release-gate">4. Bounded Autonomous Recovery &amp; Pre-1.0 Release Gate <a class="anchor" href="#4-bounded-autonomous-recovery-pre-1-0-release-gate" aria-label="Link to 4. Bounded Autonomous Recovery &amp; Pre-1.0 Release Gate">#</a></h2>
 <ol>
-<li><strong>Weekly Incremental Anchor (<code>Mode 0x02</code>, every ~7 days / ~1,008 blocks):</strong> Publishes a compact CBOR+Zstd delta of new/updated records since <code>N - 1</code> plus the updated cumulative <code>catalog_super_root</code>, spending the weekly <code>vout[1]</code> baton.</li>
-<li><strong>Quarterly Full Snapshot (<code>Mode 0x01</code>, every ~12 weeks, or per modified <code>pub-prefix</code> shard):</strong> Publishes a consolidated full snapshot baseline.</li>
-<li><strong>Bounded Recovery Guarantee:</strong> Reconstructing complete verified catalog state from bare metal requires downloading <strong>at most 1 Full Snapshot (<code>0x01</code>) + <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">\le 11</annotation></semantics></math></span> Weekly Incremental Bundles (<code>0x02</code>)</strong>, verified against the latest finalized Bitcoin <code>Commitment Digest</code>.</li>
-<li><strong>Payload Batch Mode (<code>Mode 0x03</code>):</strong> Commits the <code>batch_merkle_root</code> of a Witness-Aggregated batch (<code>oap.core@0.5</code> Section 7.4), keeping per-item PQ-authenticated archival payloads at ~280–380 bytes per record.</li>
-</ol>
-<hr>
-<h2 id="5-conformance-test-vectors">5. Conformance Test Vectors <a class="anchor" href="#5-conformance-test-vectors" aria-label="Link to 5. Conformance Test Vectors">#</a></h2>
-<p>Implementations of <code>oap.bitcoin-opreturn@0.5</code> MUST verify:</p>
-<ol>
-<li><code>Seq #0</code> 68-byte anchor (<code>56 B</code> header + <code>12 B</code> <code>&quot;nostrface.co&quot;</code> slug) classified as <code>&quot;genesis_baton&quot;</code>.</li>
-<li><code>Seq #1</code> spending <code>Tx[0].vout[1]</code> at <code>vin[0]</code> with matching recursive <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">D_1</annotation></semantics></math></span>, classified as <code>&quot;baton_verified&quot;</code>.</li>
-<li>Third-party <code>Seq #1</code> with matching <code>Namespace Tag</code> but spending an unrelated UTXO at <code>vin[0]</code>, rejected as <code>&quot;unverified_spoof&quot;</code>.</li>
-<li>Operator wallet-recovery <code>Seq #2</code> with <code>Flags Bit 3 (0x08)</code> set, classified as <code>&quot;baton_reset_claim&quot;</code> pending PQ CBOR signature validation.</li>
+<li><strong>Bounded Snapshot Window:</strong> Continuous catalogs publish at most <strong>11 incremental checkpoints (<code>0x02</code>)</strong> after each full snapshot (<code>0x01</code>). Restoring nodes MUST fail closed if more than 11 incremental bundles are required without a new full snapshot or if any required checkpoint bundle is unavailable across all mirrors.</li>
+<li><strong>Mandatory End-to-End Recovery Release Gate:</strong> Prior to <code>v1.0</code> freeze and mainnet genesis broadcast, implementations MUST pass an automated end-to-end recovery test that shuts down the original website, database, and relay, traces a Bitcoin anchor lineage from <code>genesis_txid</code>, discards corrupt mirrors, and reconstructs bit-for-bit identical BLAKE3 and SHA3-256 Catalog Super-Roots on an independent node.</li>
 </ol>
 
     <a href="#top">Back to top ↑</a>
   </article>
   <nav class="rail toc" aria-label="On this page"><small>On this page</small><a href="#1-scope">1. Scope</a>
-<a href="#2-binary-op-return-wire-layout-56-80-bytes-at-vout-0">2. Binary OP_RETURN Wire Layout (56–80 Bytes at vout[0])</a>
-<a href="#3-three-tier-chaining-anti-spoofing-architecture">3. Three-Tier Chaining &amp; Anti-Spoofing Architecture</a>
-<a href="#4-recommended-checkpoint-cadence-bounded-cold-recovery">4. Recommended Checkpoint Cadence &amp; Bounded Cold Recovery</a>
-<a href="#5-conformance-test-vectors">5. Conformance Test Vectors</a></nav>
+<a href="#2-binary-op-return-wire-layouts-oap-x06-historical-oap-x05">2. Binary OP_RETURN Wire Layouts (OAP\x06 &amp; Historical OAP\x05)</a>
+<a href="#3-utxo-baton-lineage-byte-order-baton-reset-tie-breaking">3. UTXO Baton Lineage, Byte Order &amp; baton_reset Tie-Breaking</a>
+<a href="#4-bounded-autonomous-recovery-pre-1-0-release-gate">4. Bounded Autonomous Recovery &amp; Pre-1.0 Release Gate</a></nav>
 </main>
 <footer>
   <div class="wrap bar">

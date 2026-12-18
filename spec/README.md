@@ -2,49 +2,71 @@
 
 # Protocol specification
 
-The rules for identifying files, signing releases and verifying a catalog across independent archives. Start with the v0.6 changes, then consult the historical core for inherited record formats.
+> **OAP is a general-purpose decentralized publication, discovery, and preservation protocol — not a library protocol or an AI-model distribution protocol.**
 
-[Working draft](drafts/v0.6/core.md) · [Open issues](drafts/v0.6/core.md#8-open-issues) · [Record schemas](schemas/v0.5) · [Conformance fixtures](drafts/v0.6/vectors.json)
+- **Domain-neutral core:** `core.md` defines identity, canonical serialization, signatures, references, lifecycle events, verification, and portable checkpoints without assuming what the content represents.
+- **No privileged content category:** Digital libraries (`oap.library`) and AI models (`oap.ai-models`) are peer domain profiles demonstrating that one core serves distinct verticals without privileging any domain.
+- **Decoupled axes:** Content domain, discovery transport, byte distribution, and durable anchoring are strictly orthogonal and independently replaceable.
+- **Profile Guardrails:** Every profile MUST obey *Extend, Never Redefine*, *Explicit Profile Declaration*, and *Graceful Ignore*.
 
-Run the draft checks offline with Python 3.
+[Working draft](drafts/v0.6/core.md) · [Open issues](drafts/v0.6/core.md#8-open-issues) · [Record schemas](schemas/v0.5) · [v0.5 vectors](vectors/v0.5) · [v0.6 fixtures](drafts/v0.6/vectors.json)
+
+Run the offline conformance verifiers with Python 3 and Node.js:
 
 ```sh
 python3 drafts/v0.6/verify.py
+node drafts/v0.6/verify.mjs
 ```
 
 The [specification license](LICENSE) offers a choice of CC0-1.0 or OWFa-1.0.
 
-## Current Working Draft · v0.6-draft.2
+## Explicit Three-Tier Versioning Model
 
-This snapshot is for testing and review. The original core and profiles supply inherited rules. Existing signed records, schemas, test vectors and cryptographic domain separators stay unchanged.
+To prevent drift across core records, pluggable profiles, and software implementations, OAP separates three orthogonal version tiers:
 
-- [IPFS](drafts/v0.6/ipfs.md) and [HTTPS](drafts/v0.6/https.md) distribution
-- [HTTP discovery and sync](drafts/v0.6/http-sync.md)
-- [Bitcoin recovery and explorer integration](drafts/v0.6/bitcoin.md)
-- [NostrFace onboarding](drafts/v0.6/nostrface.md)
-- [Distribution and recovery fixtures](drafts/v0.6/vectors.json)
+| Version Tier | Meaning | Example |
+| :--- | :--- | :--- |
+| **Core Record Version** | Signed JSON/CBOR wire schema, deterministic ID derivation, and cryptographic domain separators (`-v0.5\x00`) | `oap_version: "0.5"` (unchanged across v0.6 profiles) |
+| **Profile Interface Version** | Transport, discovery, distribution, anchoring, or domain profile contract | `oap.nostr@1.0`, `oap.http-sync@0.6`, `oap.bitcoin-opreturn@0.6`, `oap.ipfs@1.0`, `oap.https@1.0` |
+| **Adapter / Implementation Version** | Software release or ecosystem migration convention implementing one or more profiles | `oap-go v0.6.0-draft.3`, `oap.nostrface@0.1` |
 
-## Historical Draft · v0.5
+A transport or profile upgrade MUST NOT force publishers to re-sign existing `oap_version: "0.5"` records or alter any `oap:blob` / `oap:tree` content identifier.
 
-The following overview and registry describe the v0.5 baseline at commit `2635a9c`. For v0.6, apply the changes above.
+## Current Working Draft · v0.6-draft.3
 
-Open Archive Protocol (OAP) separates its timeless cryptographic data model from transport-, chain-, and domain-specific conventions using an `nginx.conf`-style modular include architecture:
+This snapshot reconciles the pre-1.0 architecture across distribution, catalog federation, and autonomous Bitcoin recovery while preserving `oap_version: "0.5"` signed records, schemas, and cryptographic domain separators unchanged.
+
+- [Core v0.6 rules, exact piece lengths & uncompressed checkpoint CBOR](drafts/v0.6/core.md)
+- [IPFS distribution & single-root CARv1 checkpoint transport](drafts/v0.6/ipfs.md)
+- [HTTPS mirrors & RFC 9110 strong-ETag resumable downloads](drafts/v0.6/https.md)
+- [HTTP discovery, version negotiation & catalog federation](drafts/v0.6/http-sync.md)
+- [Bitcoin OP_RETURN v0.6 recovery, 4-mode preimages & baton-reset tie-breaking](drafts/v0.6/bitcoin.md)
+- [NostrFace onboarding convention (`Kind 3420` & `Kind 33420`)](drafts/v0.6/nostrface.md)
+- [Distribution, commitment chain & negative conformance fixtures](drafts/v0.6/vectors.json)
+
+## Repository Layout & Historical Baseline (`v0.5`)
+
+The frozen `v0.5` baseline is preserved at commit `2635a9c`. Current specifications and profiles are organized modularly:
 
 ```text
 spec/
-├── README.md                        # Architecture overview, profile registry, and guardrails
-├── core.md                          # Timeless core (IDs, JCS/CBOR, hybrid PQ sigs, lifecycle, checkpoints)
+├── README.md                        # Guiding principle, 3-tier versioning, and profile registry
+├── core.md                          # Domain-neutral core (IDs, strict JCS/CBOR, hybrid PQ sigs, lifecycle, checkpoints)
 ├── schemas/
-│   └── v0.5/                        # Core JSON Schemas and conformance test vector layout
+│   └── v0.5/                        # Core JSON Schemas (enforcing [0, 2^53 - 1] safe integer bounds)
+├── vectors/
+│   └── v0.5/                        # Positive and negative conformance vector suites (01..05)
+├── drafts/
+│   └── v0.6/                        # v0.6-draft.3 distribution, federation, recovery & dual-language verifiers
 └── profiles/                        # Optional, independently versioned pluggable profile RFCs
     ├── discovery/
-    │   ├── nostr.md                 # Kind 13420 / 33420 events and oap-ref pointers
-    │   └── http-sync.md             # /.well-known/open-archive/v0.5/ NDJSON delta-sync & object API
+    │   ├── nostr.md                 # Kind 3420 (append-only), Kind 33420 (locations) & legacy Kind 13420/2003
+    │   └── http-sync.md             # /.well-known/open-archive/ NDJSON delta-sync & catalog federation
     ├── distribution/
-    │   ├── bittorrent-canonical.md  # Canonical Packing Standard v1.1 single-pass alignment
+    │   ├── bittorrent-canonical.md  # Canonical Packing Standard v1.1 single-pass alignment & exact piece ladder
     │   └── blossom.md               # BUD-01 / BUD-02 content-addressed blobs & kind:10063 mirrors
     ├── anchoring/
-    │   └── bitcoin-opreturn.md      # 56-80B "OAP\x05" header, vout[1] UTXO baton, recursive digest
+    │   └── bitcoin-opreturn.md      # 56-80B OP_RETURN header, vout[1] UTXO baton & recursive Commitment Digest
     └── domains/
         ├── ai-models.md             # AI model/dataset metadata, provenance, quantization slices & lineage
         └── library.md               # Books, periodicals & papers (ISBN/DOI/MARC/OPF, editions, translations)
@@ -53,32 +75,41 @@ spec/
 ## Three Guardrails for Pluggable Profiles
 
 1. **Extend, Never Redefine:** A profile MAY define transport bindings, anchoring envelopes, or namespaced metadata extensions (`metadata.extensions["<reverse-dns>"]`), but it MUST NOT alter how `content_id`, `publisher_id`, `manifest_id`, `event_id`, canonical JCS bytes, or cryptographic signatures are computed in `core.md`.
-2. **Explicit Profile Declaration:** Every conforming indexer, sync endpoint, or checkpoint bundle declares the exact profile identifiers and versions it implements (for example: `["oap.core@0.5", "oap.nostr@1.0", "oap.bt-canonical@1.1"]`).
+2. **Explicit Profile Declaration:** Every conforming indexer, sync endpoint, or checkpoint bundle declares the exact profile identifiers and versions it implements (for example: `["oap.core@0.6", "oap.nostr@1.0", "oap.http-sync@0.6", "oap.bt-canonical@1.1"]`).
 3. **Graceful Ignore:** Any generic OAP indexer MUST be able to parse, cryptographically verify, and store any valid `core.md` record even if it does not load or understand the sender's optional domain, discovery, distribution, or anchoring profiles.
 
 ## Standard Profile Registry
 
 | Profile ID | Document Path | Scope | Status |
 | :--- | :--- | :--- | :--- |
-| `oap.core@0.5` | `core.md` | Content IDs (`blob`/`tree`), `keyset`, JCS/CBOR, hybrid PQ & classical bridge signatures, lifecycle, checkpoints | Working Draft |
-| `oap.nostr@1.0` | `profiles/discovery/nostr.md` | Nostr `Kind 13420` (append-only records), `Kind 33420` (replaceable `location` heartbeats), `kind:2003` bridge | Working Draft |
-| `oap.http-sync@0.5` | `profiles/discovery/http-sync.md` | HTTP `/.well-known/open-archive/v0.5/` NDJSON topological delta-sync, object resolver, checkpoint descriptors | Working Draft |
-| `oap.bt-canonical@1.1` | `profiles/distribution/bittorrent-canonical.md` | Canonical Packing Standard v1.1 hybrid v1+v2 torrents, `btmh_pieces_root`, virtual BEP-47 `.pad` synthesis | Working Draft |
+| `oap.core@0.5` / `@0.6` | `core.md`, `drafts/v0.6/core.md` | Content IDs (`blob`/`tree`), `keyset`, strict `[-(2^53-1), 2^53-1]` JCS, schema-free Deterministic CBOR, hybrid PQ & bridge signatures, lifecycle, checkpoints | Working Draft · `v0.6-draft.3` |
+| `oap.nostr@1.0` | `profiles/discovery/nostr.md` | Nostr **`Kind 3420`** (normative append-only catalog records), **`Kind 33420`** (replaceable `location` heartbeats), legacy `Kind 13420` read-compat & NIP-35 `kind:2003` bridge | Working Draft · `v0.6-draft.3` |
+| `oap.http-sync@0.6` | `drafts/v0.6/http-sync.md`, `profiles/discovery/http-sync.md` | `/.well-known/open-archive/v0.6/` capability negotiation, NDJSON topological delta-sync, catalog federation, and uncompressed `.oap.cbor` bootstrap (optional `Content-Encoding: zstd`) | Working Draft · `v0.6-draft.3` |
+| `oap.bt-canonical@1.1` | `profiles/distribution/bittorrent-canonical.md` | Canonical Packing Standard v1.1 hybrid v1+v2 torrents, exact `uint64` piece-length ladder, `btmh_pieces_root`, virtual BEP-47 `.pad` synthesis | Working Draft · `v0.6-draft.3` |
+| `oap.ipfs@1.0` | `drafts/v0.6/ipfs.md` | Canonical lowercase base32 CIDv1 (`0x55`/`0x70`), `unixfs-v1-2025` exports, pin expiry rules, and single-root CARv1 checkpoint transport | Working Draft · `v0.6-draft.3` |
+| `oap.https@1.0` | `drafts/v0.6/https.md` | HTTPS mirror path safety, identity encoding, and RFC 9110 strong-ETag `If-Range` resumable downloads | Working Draft · `v0.6-draft.3` |
 | `oap.blossom@1.0` | `profiles/distribution/blossom.md` | Blossom (`BUD-01`/`BUD-02`) content-addressed SHA-256 blob & cover distribution | Working Draft |
-| `oap.bitcoin-opreturn@0.5` | `profiles/anchoring/bitcoin-opreturn.md` | 56–80 byte `"OAP\x05"` `OP_RETURN` wire header, `vout[1]` UTXO baton anti-spoofing, recursive `Commitment Digest` | Working Draft |
+| `oap.bitcoin-opreturn@0.6` | `drafts/v0.6/bitcoin.md`, `profiles/anchoring/bitcoin-opreturn.md` | 56–80 byte `"OAP\x06"` `OP_RETURN` envelope (`"BTIH"` + 20B infohash locator), 4-mode commitment preimages, `(network, genesis_txid)` baton lineage, and `baton_reset` tie-breaking | Working Draft · `v0.6-draft.3` |
 | `oap.ai-models@0.5` | `profiles/domains/ai-models.md` | AI weights, quantizations, LoRA adapters, datasets, upstream Git commit provenance, safety flags | Working Draft |
 | `oap.library@0.5` | `profiles/domains/library.md` | Digital books, periodicals, academic papers, bibliographic identifiers (`isbn`, `doi`, `issn`), MARC/BibTeX/OPF | Working Draft |
+| `oap.nostrface@0.1` | `drafts/v0.6/nostrface.md` | NostrFace dual-index migration convention (`kind:2003` trustless import + native `Kind 3420`/`33420` dual-emission) | Working Draft · `v0.6-draft.3` |
 
 ## Example Composable Deployments
 
 - **Decentralized AI Model Index (NostrFace / OpenFace Node):**  
-  `oap.core@0.5` + `oap.nostr@1.0` + `oap.http-sync@0.5` + `oap.bt-canonical@1.1` + `oap.blossom@1.0` + `oap.bitcoin-opreturn@0.5` + `oap.ai-models@0.5`
+  `oap.core@0.6` + `oap.nostr@1.0` + `oap.http-sync@0.6` + `oap.bt-canonical@1.1` + `oap.ipfs@1.0` + `oap.https@1.0` + `oap.blossom@1.0` + `oap.bitcoin-opreturn@0.6` + `oap.ai-models@0.5`
 - **University or Digital Book Library:**  
-  `oap.core@0.5` + `oap.http-sync@0.5` + `oap.library@0.5` *(zero P2P or blockchain dependencies required)*
+  `oap.core@0.6` + `oap.http-sync@0.6` + `oap.https@1.0` + `oap.library@0.5` *(zero P2P or blockchain dependencies required)*
 - **Chain-Only Bitcoin Block Explorer (`opreturn.xyz`):**  
-  `oap.bitcoin-opreturn@0.5` *(standalone raw block decoding and UTXO baton verification with zero off-chain fetches)*
+  `oap.bitcoin-opreturn@0.6` + `oap.bitcoin-opreturn@0.5` *(standalone raw block decoding and `(network, genesis_txid)` UTXO baton tracking with zero off-chain fetches)*
 
-## Deferred / Out of v1.0 Critical Path
+## Pre-1.0 Release Gates & Deferred Items
 
-- **`oApC` Visual PNG / QR Image Cards:** Reserved as an experimental carrier extension outside `oap.core@0.5`.
-- **Falcon (`fn-dsa-512`):** Reserved algorithm identifier in the cryptographic registry; signature emission is forbidden in `v0.5`.
+Before freezing `v1.0`:
+1. **Core & Crypto Stability:** Frozen core schemas, normative Nostr `Kind 3420`, explicit 3-tier versioning, and negative conformance vectors across JCS/CBOR, paths, keyset policy downgrades, and baton spoofs.
+2. **Independent Multi-Implementation Parity:** At least two independent implementations exchanging and round-tripping byte-identical RFC 8785 JCS and RFC 8949 Core Deterministic CBOR records.
+3. **End-to-End Autonomous Bitcoin Recovery:** Demonstrating full catalog reconstruction from a Bitcoin anchor + surviving BitTorrent/IPFS/HTTPS mirrors with the original website, database, and Nostr relay shut down.
+
+Deferred outside the `v1.0` critical path:
+- **`oApC` Visual PNG / QR Image Cards:** Reserved as an experimental carrier extension outside `oap.core`.
+- **Falcon (`fn-dsa-512`):** Reserved algorithm identifier in the cryptographic registry; signature and keyset emission is forbidden prior to FIPS 206 finalization.

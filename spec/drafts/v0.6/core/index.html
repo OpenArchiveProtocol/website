@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Core · v0.6 · oap.core@0.6 · OAP</title>
-<meta name="description" content="Core · v0.6 · oap.core@0.6 · Working Draft · v0.6-draft.2 of the Open Archive Protocol.">
+<meta name="description" content="Core · v0.6 · oap.core@0.6 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
 <link rel="icon" href="../../../../mark.svg">
 <link rel="stylesheet" href="../../../../style.css">
 </head>
@@ -27,7 +27,7 @@
 <a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
 <a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
-<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Historical · v0.5</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Core &amp; Profiles</small><a href="../../../../spec/core/index.html">Core specification</a>
 <a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
 <a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
@@ -36,7 +36,7 @@
 <a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
   <article>
-    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.2 · oap.core@0.6</span>
+    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.3 · oap.core@0.6</span>
       <div class="sources"><a href="../../../../spec/drafts/v0.6/core.md">Raw Markdown</a>
       <a href="../../../../spec-v0.6.zip" download>Source ZIP</a><a href="https://github.com/OpenArchiveProtocol/spec/blob/main/drafts/v0.6/core.md">View source</a>
     <a href="https://github.com/OpenArchiveProtocol/spec/edit/main/drafts/v0.6/core.md">Edit on GitHub</a></div>
@@ -46,7 +46,7 @@
 <a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
 <a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
-<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Historical · v0.5</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Core &amp; Profiles</small><a href="../../../../spec/core/index.html">Core specification</a>
 <a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
 <a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
@@ -58,7 +58,7 @@
 <a href="#2-what-identifies-a-release">2. What identifies a release?</a>
 <a href="#3-verification-and-availability">3. Verification and availability</a>
 <a href="#4-profile-registry">4. Profile registry</a>
-<a href="#5-release-candidate-criteria">5. Release candidate criteria</a>
+<a href="#5-canonical-serialization-and-safe-integer-bounds">5. Canonical serialization and safe integer bounds</a>
 <a href="#6-canonical-bittorrent-piece-length">6. Canonical BitTorrent piece length</a>
 <a href="#7-checkpoint-bytes-and-compression">7. Checkpoint bytes and compression</a>
 <a href="#8-open-issues">8. Open issues</a>
@@ -66,43 +66,43 @@
 
     <h1 id="oap-v0-6-distribution-and-recovery">OAP v0.6 — Distribution and recovery</h1>
 <p><strong>Profile ID:</strong> <code>oap.core@0.6</code><br>
-<strong>Status:</strong> Working Draft · v0.6-draft.2</p>
-<p>This Working Draft extends the v0.5 core. Read the two together. All v0.5 rules remain in force except the changes listed here. No migration or Bitcoin genesis is assumed.</p>
+<strong>Status:</strong> Working Draft · v0.6-draft.3</p>
+<blockquote>
+<p><strong>Guiding Principle:</strong> OAP is a general-purpose decentralized publication, discovery, and preservation protocol — not a library protocol or an AI-model distribution protocol. Content domain, discovery transport, byte distribution, and durable ledger anchoring are strictly orthogonal and independently replaceable under <em>Extend, Never Redefine</em>, <em>Explicit Profile Declaration</em>, and <em>Graceful Ignore</em>.</p>
+</blockquote>
+<p>This Working Draft extends the <code>v0.5</code> core record format (<code>oap_version: &quot;0.5&quot;</code>). All <code>v0.5</code> rules remain in force together with the clarifications and profile bindings below. No mandatory migration or mainnet Bitcoin genesis is implied prior to passing the pre-1.0 release gates.</p>
 <h2 id="1-version-boundaries">1. Version boundaries <a class="anchor" href="#1-version-boundaries" aria-label="Link to 1. Version boundaries">#</a></h2>
+<p>OAP separates three orthogonal version tiers so transport upgrades never invalidate signed records:</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th>Surface</th>
-<th>v0.6 rule</th>
+<th>Version Tier</th>
+<th>Meaning</th>
+<th>v0.6 Rule &amp; Example</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Capability declarations</td>
-<td>Advertise <code>oap.core@0.6</code> only after implementing these changes. List each supported transport separately.</td>
+<td><strong>Core Record Version</strong></td>
+<td>Signed JSON/CBOR wire schema, deterministic ID derivation, and <code>-v0.5\x00</code> domain separators</td>
+<td>Retain <code>&quot;oap_version&quot;: &quot;0.5&quot;</code> and existing record schemas. Never rewrite a signed record during import.</td>
 </tr>
 <tr>
-<td>Signed objects</td>
-<td>Retain <code>oap_version: &quot;0.5&quot;</code> and the v0.5 record schemas. Never rewrite a signed record during import.</td>
+<td><strong>Profile Interface Version</strong></td>
+<td>Discovery, sync, distribution, anchoring, or domain contract</td>
+<td>Advertise <code>oap.core@0.6</code>, <code>oap.http-sync@0.6</code>, <code>oap.bitcoin-opreturn@0.6</code>, <code>oap.ipfs@1.0</code>, <code>oap.https@1.0</code>, <code>oap.nostr@1.0</code> (<code>Kind 3420</code> &amp; <code>Kind 33420</code>) only when implemented.</td>
 </tr>
 <tr>
-<td>Hashes and signatures</td>
-<td>Keep all existing domain separators, keyset derivations, canonical encodings and byte order.</td>
-</tr>
-<tr>
-<td>Discovery</td>
-<td><code>oap.http-sync@0.6</code> adds a capability endpoint. Keep v0.5 available separately during migration.</td>
-</tr>
-<tr>
-<td>Bitcoin</td>
-<td><code>oap.bitcoin-opreturn@0.6</code> introduces a distinct envelope for recovery. Historical anchors retain their original interpretation.</td>
+<td><strong>Adapter / Implementation Version</strong></td>
+<td>Software release or ecosystem migration convention</td>
+<td><code>oap-go v0.6.0-draft.3</code>, <code>oap.nostrface@0.1</code>.</td>
 </tr>
 </tbody>
 </table></div>
-<p>A profile version describes an interface. A record version selects the bytes to verify. A transport upgrade alone MUST NOT cause a publisher to re-sign or a client to derive a new content ID.</p>
+<p>A profile version describes an interface. A core record version selects the bytes to verify. A transport upgrade alone MUST NOT cause a publisher to re-sign or a client to derive a new content ID.</p>
 <h2 id="2-what-identifies-a-release">2. What identifies a release? <a class="anchor" href="#2-what-identifies-a-release" aria-label="Link to 2. What identifies a release?">#</a></h2>
-<p>For a blob, hash the exact file bytes using the algorithm named by the OAP ID. For a tree, reproduce the v0.5 ordered entries and Merkle root. Matching a file digest does not establish a tree root. A changed path can change that root.</p>
-<p>A URL, CID or torrent infohash identifies a retrieval method or representation. An indexer MUST NOT substitute it for a content ID. A mirror MAY announce another endpoint in a new signed location without modifying the manifest.</p>
+<p>For a blob, hash the exact file bytes using the algorithm named by the OAP ID. For a tree, reproduce the <code>v0.5</code> ordered entries and Merkle root. Matching a file digest does not establish a tree root. A changed path changes that root.</p>
+<p>A URL, CID or torrent infohash identifies a retrieval method or representation. An indexer MUST NOT substitute it for a content ID. A mirror MAY announce another endpoint in a new signed <code>location</code> without modifying the <code>manifest</code>.</p>
 <h2 id="3-verification-and-availability">3. Verification and availability <a class="anchor" href="#3-verification-and-availability" aria-label="Link to 3. Verification and availability">#</a></h2>
 <p>Clients MUST track record authenticity, availability and byte verification separately. Verify the announcer signature before selecting a location, reject any location whose <code>expires_at</code> is in the past, and require <code>expires_at</code> whenever <code>pinned: true</code> is asserted. A mirror signature says who made the offer. Resolve publisher authority from the manifest and its key history.</p>
 <ol>
@@ -113,11 +113,20 @@
 </ol>
 <p>A client that only verifies a record can report its signature status. It MUST NOT report the underlying files as locally verified.</p>
 <h2 id="4-profile-registry">4. Profile registry <a class="anchor" href="#4-profile-registry" aria-label="Link to 4. Profile registry">#</a></h2>
-<p>New optional profiles are <code>oap.ipfs@1.0</code> and <code>oap.https@1.0</code>. Existing Nostr 1.0, BitTorrent canonical 1.1, Blossom 1.0, AI models 0.5 and library 0.5 retain their identifiers and v0.5 record dependencies. NostrFace 0.1 combines profiles as an application convention. Independent explorers can implement only the Bitcoin observer rules.</p>
-<h2 id="5-release-candidate-criteria">5. Release candidate criteria <a class="anchor" href="#5-release-candidate-criteria" aria-label="Link to 5. Release candidate criteria">#</a></h2>
-<p>Before a release candidate, compare at least two independent decoders, replay v0.5 fixtures unchanged, exercise interrupted mirror downloads and restore a catalog without its original relay. A draft locator alone does not demonstrate recovery.</p>
+<ul>
+<li><strong>Discovery &amp; Federation:</strong> <code>oap.nostr@1.0</code> allocates NIP-01 regular <strong><code>Kind 3420</code></strong> (<code>1000..9999</code>, append-only across unmodified relays) as the normative kind for <code>keyset</code>, <code>manifest</code>, and <code>event</code> records, and addressable <strong><code>Kind 33420</code></strong> for replaceable <code>location</code> heartbeats (marking <code>Kind 13420</code> deprecated read-only compatibility). <code>oap.http-sync@0.6</code> adds version negotiation and multi-indexer catalog federation.</li>
+<li><strong>Distribution:</strong> <code>oap.ipfs@1.0</code> and <code>oap.https@1.0</code> join <code>oap.bt-canonical@1.1</code> and <code>oap.blossom@1.0</code>.</li>
+<li><strong>Anchoring:</strong> <code>oap.bitcoin-opreturn@0.6</code> (<code>OAP\x06</code> with 20-byte <code>BTIH</code> locator and 4-mode commitments).</li>
+<li><strong>Domains &amp; Conventions:</strong> <code>oap.ai-models@0.5</code> and <code>oap.library@0.5</code> remain peer optional domain profiles; <code>oap.nostrface@0.1</code> composes profiles as an application migration convention.</li>
+</ul>
+<h2 id="5-canonical-serialization-and-safe-integer-bounds">5. Canonical serialization and safe integer bounds <a class="anchor" href="#5-canonical-serialization-and-safe-integer-bounds" aria-label="Link to 5. Canonical serialization and safe integer bounds">#</a></h2>
+<ol>
+<li><strong>Strict Safe Integer Cap (<code>[-(2^53 - 1), 2^53 - 1]</code>):</strong> Every integer in an OAP Core JSON or Deterministic CBOR object MUST satisfy <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>9007199254740991</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><mn>9007199254740991</mn></mrow><annotation encoding="application/x-tex">-9007199254740991 \le n \le 9007199254740991</annotation></semantics></math></span> (<code>0 &lt;= n &lt;= 9007199254740991</code> for unsigned fields, covering up to 8.19 PB with exact IEEE-754 parity across Go, Rust, Python, and TypeScript/JavaScript). Floating-point numbers (<code>1.0</code>, <code>1e5</code>), duplicate object keys, unpaired UTF-16 surrogates, and integers with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><mi>n</mi><mi mathvariant="normal">∣</mi><mo>&gt;</mo><mn>9007199254740991</mn></mrow><annotation encoding="application/x-tex">|n| &gt; 9007199254740991</annotation></semantics></math></span> MUST be rejected. Core numeric fields are never polymorphically string-encoded; domain extensions needing larger values MUST define explicit string fields.</li>
+<li><strong>Schema-Free Deterministic CBOR (<code>application/oap+cbor</code>):</strong> OAP maps the validated JSON data model 1-to-1 into RFC 8949 §4.2 Core Deterministic CBOR. All JSON strings (including hex <code>sig</code>, <code>pubkey</code>, and unknown extension strings) encode verbatim as UTF-8 CBOR text strings (<code>tstr</code>, major type 3)—never schema-dependent <code>bstr</code> coercion—so unknown profile extensions round-trip losslessly back to byte-identical RFC 8785 JCS. CBOR floats, tags, <code>bstr</code>, indefinite-length items, non-shortest integer lengths, and unsorted or duplicate map keys MUST be rejected on decode.</li>
+<li><strong>Pre-1.0 Release Gates:</strong> Before tagging a <code>v1.0</code> release candidate, at least two independent implementations MUST verify byte-identical JCS <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↔</mo></mrow><annotation encoding="application/x-tex">\leftrightarrow</annotation></semantics></math></span> Deterministic CBOR round-trips, pass all positive and negative conformance vectors, and complete an autonomous Bitcoin catalog recovery with the original website, database, and relay offline.</li>
+</ol>
 <h2 id="6-canonical-bittorrent-piece-length">6. Canonical BitTorrent piece length <a class="anchor" href="#6-canonical-bittorrent-piece-length" aria-label="Link to 6. Canonical BitTorrent piece length">#</a></h2>
-<p>For v0.6 producers using <code>oap.bt-canonical@1.1</code>, this replaces the approximate range in the historical BitTorrent profile §2, item 3. Let S be the sum of real file lengths in bytes after exclusions, before virtual padding. Select the piece length P in bytes using exact integer comparisons.</p>
+<p>For <code>v0.6</code> producers using <code>oap.bt-canonical@1.1</code>, this replaces the approximate range in historical <code>v0.5</code> BitTorrent profile §2, item 3. Let <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span> be the sum of real file lengths in bytes after exclusions, before virtual padding. Select the piece length <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span> in bytes using exact integer comparisons.</p>
 <pre><code class="language-text">P = 262144
 while P &lt; 67108864 and S &gt; 2000 * P:
     P = 2 * P
@@ -125,23 +134,22 @@ while P &lt; 268435456 and S &gt; 57000 * P:
     P = 2 * P
 return P
 </code></pre>
-<p>Equality keeps the smaller size. Even one byte over a threshold triggers the next step unless capped. The maximum is 256 MiB. Do not round down S/P. Existing torrents retain their original piece size and identifiers when imported. Never repack an existing swarm to infer its ID.</p>
+<p>Equality keeps the smaller size. Even one byte over a threshold triggers the next step unless capped. The maximum is 256 MiB. Do not round down <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi mathvariant="normal">/</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">S/P</annotation></semantics></math></span>. Existing torrents retain their original piece size and identifiers when imported. Never repack an existing swarm to infer its ID.</p>
 <h2 id="7-checkpoint-bytes-and-compression">7. Checkpoint bytes and compression <a class="anchor" href="#7-checkpoint-bytes-and-compression" aria-label="Link to 7. Checkpoint bytes and compression">#</a></h2>
-<p>For v0.6, the following rules supersede the compression language in v0.5 core §9 and the full-bundle hash wording in v0.5 anchoring §3.2.</p>
+<p>For <code>v0.6</code>, the following rules supersede the compression language in <code>v0.5</code> core §9 and the full-bundle hash wording in <code>v0.5</code> anchoring §3.2.</p>
 <ol>
 <li>Emit <code>records</code> in topological dependency order (<code>keyset</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> detached <code>tree</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> <code>manifest</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> <code>event</code> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math></span> <code>location</code>) so restoring nodes can verify in a single pass. Encode the inner map containing exactly <code>mode</code>, <code>oap_version</code> (the string <code>0.5</code>), <code>records</code> and <code>sequence</code> using Core Deterministic CBOR, preserving that exact record order. Hash those inner CBOR bytes with BLAKE3 for <code>header.delta_bundle_blake3</code>, and with the envelope's selected hash algorithm <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span> (<code>blake3</code>, <code>sha256</code> or <code>sha3-256</code>) for the 32-byte payload input <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">B_N</annotation></semantics></math></span> to the recursive commitment.</li>
 <li>Assemble the signed <code>header</code>, contiguous authority <code>keysets</code>, <code>records</code> and any intervening <code>transitions</code> into the outer deterministic CBOR file <code>checkpoint.oap.cbor</code> defined in Bitcoin recovery §3. The canonical file is uncompressed. Use these file bytes for BitTorrent packing and IPFS import. The BTIH hashes the encoded torrent info dictionary.</li>
-<li>A transport MAY apply Zstandard framing only when its binding permits it and the recipient explicitly accepts it. A receiver MUST enforce a decoded size limit and recover the exact original bytes before checking the file. Compressed bytes MUST NOT enter the checkpoint digest or canonical torrent. The HTTPS mirror profile requires identity encoding.</li>
+<li>A transport MAY apply Zstandard framing only when its binding permits it and the recipient explicitly accepts it (<code>Accept-Encoding: zstd</code> on <code>oap.http-sync@0.6</code>). A receiver MUST enforce a decoded size limit and recover the exact original bytes before checking the file. Compressed bytes MUST NOT enter the checkpoint digest or canonical torrent. The HTTPS mirror profile (<code>oap.https@1.0</code>) requires identity encoding.</li>
 </ol>
 <h2 id="8-open-issues">8. Open issues <a class="anchor" href="#8-open-issues" aria-label="Link to 8. Open issues">#</a></h2>
-<p>This snapshot does not freeze the wire format or authorize production genesis.</p>
+<p>This snapshot does not authorize mainnet Bitcoin genesis before the remaining integration gates pass.</p>
 <ul>
-<li><strong>Autonomous recovery proof.</strong> Exercise all four anchor modes, key rotation, corrupt mirrors, missing checkpoints and chain reorganizations end-to-end against an imported NostrFace catalog with the original relay shut down.</li>
-<li><strong>NostrFace cutover.</strong> Test conflicting releases, missing digests, publisher upgrades and rollback against the legacy catalog before dual-publishing native records.</li>
-<li><strong>Cross-language verification.</strong> Compare independent implementations (<code>oap-go</code>, TypeScript and Rust) across every piece-size boundary and commitment mode before tagging a release candidate.</li>
+<li><strong>Live NostrFace cutover E2E.</strong> Exercise conflicting releases, compacted partial-file-list <code>kind:2003</code> events, native <code>Kind 3420</code> + <code>Kind 33420</code> dual-publishing, rollback to the legacy feed, and autonomous recovery from a live NostrFace catalog snapshot with the relay shut down.</li>
+<li><strong>Cross-language verification.</strong> Verify byte-identical JCS <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↔</mo></mrow><annotation encoding="application/x-tex">\leftrightarrow</annotation></semantics></math></span> Core Deterministic CBOR round-trips, all 22 piece-size boundaries, 4-mode commitments, and negative rejection vectors across Go (<code>oap-go</code>), Python (<code>verify.py</code>), JavaScript (<code>verify.mjs</code>), and Rust (<code>nf-rs</code>) before freezing <code>v1.0</code>.</li>
 </ul>
 <h2 id="9-fixture-scope">9. Fixture scope <a class="anchor" href="#9-fixture-scope" aria-label="Link to 9. Fixture scope">#</a></h2>
-<p>Run <code>python3 verify.py</code> in this directory. Fixtures cover mirror byte identity, all 22 piece-size transitions, the 252-byte hybrid info dictionary, envelope framing, and a 4-step recursive commitment chain exercising <code>full</code> (<code>0x01</code>), <code>batch</code> (<code>0x03</code>), <code>key_lifecycle</code> (<code>0x04</code>) and <code>incremental</code> (<code>0x02</code>) modes.</p>
+<p>Run <code>python3 drafts/v0.6/verify.py</code> and <code>node drafts/v0.6/verify.mjs</code> from the <code>spec</code> root. Offline verifiers check strict JCS &amp; Core Deterministic CBOR round-trips and negative rejection vectors (<code>01-jcs-cbor</code>), unsafe path rejection (<code>02-packing-v1.1</code>), forbidden <code>fn-dsa-512</code> and policy-downgrade rejection (<code>03-crypto-keysets</code>), mirror byte identity, all 22 piece-size transitions, the 252-byte <code>oap-checkpoint</code> hybrid info dictionary, <code>OAP\x06</code> envelope framing, 4-mode recursive commitments, and deterministic <code>baton_reset</code> tie-breaking.</p>
 
     <a href="#top">Back to top ↑</a>
   </article>
@@ -149,7 +157,7 @@ return P
 <a href="#2-what-identifies-a-release">2. What identifies a release?</a>
 <a href="#3-verification-and-availability">3. Verification and availability</a>
 <a href="#4-profile-registry">4. Profile registry</a>
-<a href="#5-release-candidate-criteria">5. Release candidate criteria</a>
+<a href="#5-canonical-serialization-and-safe-integer-bounds">5. Canonical serialization and safe integer bounds</a>
 <a href="#6-canonical-bittorrent-piece-length">6. Canonical BitTorrent piece length</a>
 <a href="#7-checkpoint-bytes-and-compression">7. Checkpoint bytes and compression</a>
 <a href="#8-open-issues">8. Open issues</a>

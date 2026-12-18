@@ -1,4 +1,16 @@
 {
+  "negative_paths": [
+    "",
+    "../escape.bin",
+    "a/../b.bin",
+    "/abs.bin",
+    "dir/",
+    "a//b.bin",
+    "./a.bin",
+    "a/./b.bin",
+    "win\\path.bin",
+    "bad\u0000.bin"
+  ],
   "oap_version": "0.5",
   "profile": "oap.bt-canonical@1.1",
   "suite": "02-packing-v1.1",

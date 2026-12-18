@@ -158,6 +158,108 @@
       "expected": "reject"
     }
   ],
+  "baton_reset_tiebreak": [
+    {
+      "name": "cold_slh_dsa_recovery_overrides_earlier_hot_reset",
+      "min_confirmations": 6,
+      "candidates": [
+        {
+          "txid": "aaaa000000000000000000000000000000000000000000000000000000000001",
+          "block_height": 890100,
+          "tx_index": 1,
+          "confirmations": 12,
+          "authority_valid": true,
+          "commitment_valid": true,
+          "cold_recovery": false
+        },
+        {
+          "txid": "bbbb000000000000000000000000000000000000000000000000000000000002",
+          "block_height": 890103,
+          "tx_index": 4,
+          "confirmations": 9,
+          "authority_valid": true,
+          "commitment_valid": true,
+          "cold_recovery": true
+        }
+      ],
+      "expected_winner_txid": "bbbb000000000000000000000000000000000000000000000000000000000002"
+    },
+    {
+      "name": "lowest_block_height_wins_within_same_auth_tier",
+      "min_confirmations": 6,
+      "candidates": [
+        {
+          "txid": "cccc000000000000000000000000000000000000000000000000000000000001",
+          "block_height": 890205,
+          "tx_index": 1,
+          "confirmations": 7,
+          "authority_valid": true,
+          "commitment_valid": true,
+          "cold_recovery": false
+        },
+        {
+          "txid": "dddd000000000000000000000000000000000000000000000000000000000002",
+          "block_height": 890201,
+          "tx_index": 9,
+          "confirmations": 11,
+          "authority_valid": true,
+          "commitment_valid": true,
+          "cold_recovery": false
+        }
+      ],
+      "expected_winner_txid": "dddd000000000000000000000000000000000000000000000000000000000002"
+    },
+    {
+      "name": "lowest_tx_index_wins_in_same_block",
+      "min_confirmations": 6,
+      "candidates": [
+        {
+          "txid": "eeee000000000000000000000000000000000000000000000000000000000007",
+          "block_height": 890300,
+          "tx_index": 7,
+          "confirmations": 6,
+          "authority_valid": true,
+          "commitment_valid": true,
+          "cold_recovery": false
+        },
+        {
+          "txid": "eeee000000000000000000000000000000000000000000000000000000000002",
+          "block_height": 890300,
+          "tx_index": 2,
+          "confirmations": 6,
+          "authority_valid": true,
+          "commitment_valid": true,
+          "cold_recovery": false
+        }
+      ],
+      "expected_winner_txid": "eeee000000000000000000000000000000000000000000000000000000000002"
+    },
+    {
+      "name": "unfinalized_or_unauthorized_candidates_rejected",
+      "min_confirmations": 6,
+      "candidates": [
+        {
+          "txid": "ffff000000000000000000000000000000000000000000000000000000000001",
+          "block_height": 890400,
+          "tx_index": 1,
+          "confirmations": 3,
+          "authority_valid": true,
+          "commitment_valid": true,
+          "cold_recovery": true
+        },
+        {
+          "txid": "ffff000000000000000000000000000000000000000000000000000000000002",
+          "block_height": 890390,
+          "tx_index": 1,
+          "confirmations": 13,
+          "authority_valid": false,
+          "commitment_valid": true,
+          "cold_recovery": true
+        }
+      ],
+      "expected_winner_txid": null
+    }
+  ],
   "piece_lengths": [
     {"size_bytes": 0, "piece_bytes": 262144},
     {"size_bytes": 524288000, "piece_bytes": 262144},

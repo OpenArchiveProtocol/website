@@ -1,27 +1,29 @@
 # OAP v0.6 — Distribution and recovery
 
 **Profile ID:** `oap.core@0.6`  
-**Status:** Working Draft · v0.6-draft.2
+**Status:** Working Draft · v0.6-draft.3
 
-This Working Draft extends the v0.5 core. Read the two together. All v0.5 rules remain in force except the changes listed here. No migration or Bitcoin genesis is assumed.
+> **Guiding Principle:** OAP is a general-purpose decentralized publication, discovery, and preservation protocol — not a library protocol or an AI-model distribution protocol. Content domain, discovery transport, byte distribution, and durable ledger anchoring are strictly orthogonal and independently replaceable under *Extend, Never Redefine*, *Explicit Profile Declaration*, and *Graceful Ignore*.
+
+This Working Draft extends the `v0.5` core record format (`oap_version: "0.5"`). All `v0.5` rules remain in force together with the clarifications and profile bindings below. No mandatory migration or mainnet Bitcoin genesis is implied prior to passing the pre-1.0 release gates.
 
 ## 1. Version boundaries
 
-| Surface | v0.6 rule |
-| --- | --- |
-| Capability declarations | Advertise `oap.core@0.6` only after implementing these changes. List each supported transport separately. |
-| Signed objects | Retain `oap_version: "0.5"` and the v0.5 record schemas. Never rewrite a signed record during import. |
-| Hashes and signatures | Keep all existing domain separators, keyset derivations, canonical encodings and byte order. |
-| Discovery | `oap.http-sync@0.6` adds a capability endpoint. Keep v0.5 available separately during migration. |
-| Bitcoin | `oap.bitcoin-opreturn@0.6` introduces a distinct envelope for recovery. Historical anchors retain their original interpretation. |
+OAP separates three orthogonal version tiers so transport upgrades never invalidate signed records:
 
-A profile version describes an interface. A record version selects the bytes to verify. A transport upgrade alone MUST NOT cause a publisher to re-sign or a client to derive a new content ID.
+| Version Tier | Meaning | v0.6 Rule & Example |
+| --- | --- | --- |
+| **Core Record Version** | Signed JSON/CBOR wire schema, deterministic ID derivation, and `-v0.5\x00` domain separators | Retain `"oap_version": "0.5"` and existing record schemas. Never rewrite a signed record during import. |
+| **Profile Interface Version** | Discovery, sync, distribution, anchoring, or domain contract | Advertise `oap.core@0.6`, `oap.http-sync@0.6`, `oap.bitcoin-opreturn@0.6`, `oap.ipfs@1.0`, `oap.https@1.0`, `oap.nostr@1.0` (`Kind 3420` & `Kind 33420`) only when implemented. |
+| **Adapter / Implementation Version** | Software release or ecosystem migration convention | `oap-go v0.6.0-draft.3`, `oap.nostrface@0.1`. |
+
+A profile version describes an interface. A core record version selects the bytes to verify. A transport upgrade alone MUST NOT cause a publisher to re-sign or a client to derive a new content ID.
 
 ## 2. What identifies a release?
 
-For a blob, hash the exact file bytes using the algorithm named by the OAP ID. For a tree, reproduce the v0.5 ordered entries and Merkle root. Matching a file digest does not establish a tree root. A changed path can change that root.
+For a blob, hash the exact file bytes using the algorithm named by the OAP ID. For a tree, reproduce the `v0.5` ordered entries and Merkle root. Matching a file digest does not establish a tree root. A changed path changes that root.
 
-A URL, CID or torrent infohash identifies a retrieval method or representation. An indexer MUST NOT substitute it for a content ID. A mirror MAY announce another endpoint in a new signed location without modifying the manifest.
+A URL, CID or torrent infohash identifies a retrieval method or representation. An indexer MUST NOT substitute it for a content ID. A mirror MAY announce another endpoint in a new signed `location` without modifying the `manifest`.
 
 ## 3. Verification and availability
 
@@ -36,15 +38,20 @@ A client that only verifies a record can report its signature status. It MUST NO
 
 ## 4. Profile registry
 
-New optional profiles are `oap.ipfs@1.0` and `oap.https@1.0`. Existing Nostr 1.0, BitTorrent canonical 1.1, Blossom 1.0, AI models 0.5 and library 0.5 retain their identifiers and v0.5 record dependencies. NostrFace 0.1 combines profiles as an application convention. Independent explorers can implement only the Bitcoin observer rules.
+- **Discovery & Federation:** `oap.nostr@1.0` allocates NIP-01 regular **`Kind 3420`** (`1000..9999`, append-only across unmodified relays) as the normative kind for `keyset`, `manifest`, and `event` records, and addressable **`Kind 33420`** for replaceable `location` heartbeats (marking `Kind 13420` deprecated read-only compatibility). `oap.http-sync@0.6` adds version negotiation and multi-indexer catalog federation.
+- **Distribution:** `oap.ipfs@1.0` and `oap.https@1.0` join `oap.bt-canonical@1.1` and `oap.blossom@1.0`.
+- **Anchoring:** `oap.bitcoin-opreturn@0.6` (`OAP\x06` with 20-byte `BTIH` locator and 4-mode commitments).
+- **Domains & Conventions:** `oap.ai-models@0.5` and `oap.library@0.5` remain peer optional domain profiles; `oap.nostrface@0.1` composes profiles as an application migration convention.
 
-## 5. Release candidate criteria
+## 5. Canonical serialization and safe integer bounds
 
-Before a release candidate, compare at least two independent decoders, replay v0.5 fixtures unchanged, exercise interrupted mirror downloads and restore a catalog without its original relay. A draft locator alone does not demonstrate recovery.
+1. **Strict Safe Integer Cap (`[-(2^53 - 1), 2^53 - 1]`):** Every integer in an OAP Core JSON or Deterministic CBOR object MUST satisfy $-9007199254740991 \le n \le 9007199254740991$ (`0 <= n <= 9007199254740991` for unsigned fields, covering up to 8.19 PB with exact IEEE-754 parity across Go, Rust, Python, and TypeScript/JavaScript). Floating-point numbers (`1.0`, `1e5`), duplicate object keys, unpaired UTF-16 surrogates, and integers with $|n| > 9007199254740991$ MUST be rejected. Core numeric fields are never polymorphically string-encoded; domain extensions needing larger values MUST define explicit string fields.
+2. **Schema-Free Deterministic CBOR (`application/oap+cbor`):** OAP maps the validated JSON data model 1-to-1 into RFC 8949 §4.2 Core Deterministic CBOR. All JSON strings (including hex `sig`, `pubkey`, and unknown extension strings) encode verbatim as UTF-8 CBOR text strings (`tstr`, major type 3)—never schema-dependent `bstr` coercion—so unknown profile extensions round-trip losslessly back to byte-identical RFC 8785 JCS. CBOR floats, tags, `bstr`, indefinite-length items, non-shortest integer lengths, and unsorted or duplicate map keys MUST be rejected on decode.
+3. **Pre-1.0 Release Gates:** Before tagging a `v1.0` release candidate, at least two independent implementations MUST verify byte-identical JCS $\leftrightarrow$ Deterministic CBOR round-trips, pass all positive and negative conformance vectors, and complete an autonomous Bitcoin catalog recovery with the original website, database, and relay offline.
 
 ## 6. Canonical BitTorrent piece length
 
-For v0.6 producers using `oap.bt-canonical@1.1`, this replaces the approximate range in the historical BitTorrent profile §2, item 3. Let S be the sum of real file lengths in bytes after exclusions, before virtual padding. Select the piece length P in bytes using exact integer comparisons.
+For `v0.6` producers using `oap.bt-canonical@1.1`, this replaces the approximate range in historical `v0.5` BitTorrent profile §2, item 3. Let $S$ be the sum of real file lengths in bytes after exclusions, before virtual padding. Select the piece length $P$ in bytes using exact integer comparisons.
 
 ```text
 P = 262144
@@ -55,24 +62,23 @@ while P < 268435456 and S > 57000 * P:
 return P
 ```
 
-Equality keeps the smaller size. Even one byte over a threshold triggers the next step unless capped. The maximum is 256 MiB. Do not round down S/P. Existing torrents retain their original piece size and identifiers when imported. Never repack an existing swarm to infer its ID.
+Equality keeps the smaller size. Even one byte over a threshold triggers the next step unless capped. The maximum is 256 MiB. Do not round down $S/P$. Existing torrents retain their original piece size and identifiers when imported. Never repack an existing swarm to infer its ID.
 
 ## 7. Checkpoint bytes and compression
 
-For v0.6, the following rules supersede the compression language in v0.5 core §9 and the full-bundle hash wording in v0.5 anchoring §3.2.
+For `v0.6`, the following rules supersede the compression language in `v0.5` core §9 and the full-bundle hash wording in `v0.5` anchoring §3.2.
 
 1. Emit `records` in topological dependency order (`keyset` $\rightarrow$ detached `tree` $\rightarrow$ `manifest` $\rightarrow$ `event` $\rightarrow$ `location`) so restoring nodes can verify in a single pass. Encode the inner map containing exactly `mode`, `oap_version` (the string `0.5`), `records` and `sequence` using Core Deterministic CBOR, preserving that exact record order. Hash those inner CBOR bytes with BLAKE3 for `header.delta_bundle_blake3`, and with the envelope's selected hash algorithm $H$ (`blake3`, `sha256` or `sha3-256`) for the 32-byte payload input $B_N$ to the recursive commitment.
 2. Assemble the signed `header`, contiguous authority `keysets`, `records` and any intervening `transitions` into the outer deterministic CBOR file `checkpoint.oap.cbor` defined in Bitcoin recovery §3. The canonical file is uncompressed. Use these file bytes for BitTorrent packing and IPFS import. The BTIH hashes the encoded torrent info dictionary.
-3. A transport MAY apply Zstandard framing only when its binding permits it and the recipient explicitly accepts it. A receiver MUST enforce a decoded size limit and recover the exact original bytes before checking the file. Compressed bytes MUST NOT enter the checkpoint digest or canonical torrent. The HTTPS mirror profile requires identity encoding.
+3. A transport MAY apply Zstandard framing only when its binding permits it and the recipient explicitly accepts it (`Accept-Encoding: zstd` on `oap.http-sync@0.6`). A receiver MUST enforce a decoded size limit and recover the exact original bytes before checking the file. Compressed bytes MUST NOT enter the checkpoint digest or canonical torrent. The HTTPS mirror profile (`oap.https@1.0`) requires identity encoding.
 
 ## 8. Open issues
 
-This snapshot does not freeze the wire format or authorize production genesis.
+This snapshot does not authorize mainnet Bitcoin genesis before the remaining integration gates pass.
 
-- **Autonomous recovery proof.** Exercise all four anchor modes, key rotation, corrupt mirrors, missing checkpoints and chain reorganizations end-to-end against an imported NostrFace catalog with the original relay shut down.
-- **NostrFace cutover.** Test conflicting releases, missing digests, publisher upgrades and rollback against the legacy catalog before dual-publishing native records.
-- **Cross-language verification.** Compare independent implementations (`oap-go`, TypeScript and Rust) across every piece-size boundary and commitment mode before tagging a release candidate.
+- **Live NostrFace cutover E2E.** Exercise conflicting releases, compacted partial-file-list `kind:2003` events, native `Kind 3420` + `Kind 33420` dual-publishing, rollback to the legacy feed, and autonomous recovery from a live NostrFace catalog snapshot with the relay shut down.
+- **Cross-language verification.** Verify byte-identical JCS $\leftrightarrow$ Core Deterministic CBOR round-trips, all 22 piece-size boundaries, 4-mode commitments, and negative rejection vectors across Go (`oap-go`), Python (`verify.py`), JavaScript (`verify.mjs`), and Rust (`nf-rs`) before freezing `v1.0`.
 
 ## 9. Fixture scope
 
-Run `python3 verify.py` in this directory. Fixtures cover mirror byte identity, all 22 piece-size transitions, the 252-byte hybrid info dictionary, envelope framing, and a 4-step recursive commitment chain exercising `full` (`0x01`), `batch` (`0x03`), `key_lifecycle` (`0x04`) and `incremental` (`0x02`) modes.
+Run `python3 drafts/v0.6/verify.py` and `node drafts/v0.6/verify.mjs` from the `spec` root. Offline verifiers check strict JCS & Core Deterministic CBOR round-trips and negative rejection vectors (`01-jcs-cbor`), unsafe path rejection (`02-packing-v1.1`), forbidden `fn-dsa-512` and policy-downgrade rejection (`03-crypto-keysets`), mirror byte identity, all 22 piece-size transitions, the 252-byte `oap-checkpoint` hybrid info dictionary, `OAP\x06` envelope framing, 4-mode recursive commitments, and deterministic `baton_reset` tie-breaking.

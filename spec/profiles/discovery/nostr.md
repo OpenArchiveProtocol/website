@@ -1,8 +1,8 @@
-# OAP Discovery Profile: Nostr (`Kind 13420` & `Kind 33420`)
+# OAP Discovery Profile: Nostr (`Kind 3420` & `Kind 33420`)
 
 **Profile ID:** `oap.nostr@1.0`  
 **Requires:** `oap.core@0.5`  
-**Status:** Working Draft  
+**Status:** Working Draft · `v0.6-draft.3`  
 **Date:** `2026-12-17`  
 **Author:** `@xbtoshi`
 
@@ -10,7 +10,7 @@
 
 ## 1. Scope
 
-This profile defines how OAP Core records (`keyset`, `manifest`, `event`, and `location`) are published, indexed, queried, and bridged over the Nostr relay protocol (NIP-01) without making Nostr a mandatory dependency of `oap.core@0.5`.
+This profile defines how OAP Core records (`keyset`, `manifest`, `event`, and `location`) are published, indexed, queried, and bridged over the Nostr relay protocol (NIP-01) without making Nostr a mandatory dependency of OAP Core.
 
 In accordance with the OAP Profile Guardrails:
 - The Nostr event envelope (`pubkey`, `sig`, `tags`, `id`) acts purely as a **transport carrier and relay-filtering index**.
@@ -18,34 +18,36 @@ In accordance with the OAP Profile Guardrails:
 
 ---
 
-## 2. Event Kinds
+## 2. Normative Event Kinds
 
-`oap.nostr@1.0` allocates two distinct NIP-01 event kinds matching OAP's mutability boundary:
+`oap.nostr@1.0` allocates two normative NIP-01 event kinds aligned strictly with NIP-01 kind-range retention semantics and OAP's mutability boundary:
 
-| Nostr Kind | NIP-01 Category | Carried OAP Objects | Delivery Modes | Relay Retention Semantics |
-| :--- | :--- | :--- | :--- | :--- |
-| **`13420`** | Regular (Append-Only, `10000 > k` or regular range `1000..9999` / `13420` check — see Section 2.1) | `keyset`, `manifest`, `event` | `"inline"` or `"ref"` (`oap-ref`) | Immutable / append-only history |
-| **`33420`** | Addressable / Parameterized Replaceable (`30000 <= k < 40000`) | `location` | `"inline"` | Latest state per `(pubkey, kind, d-tag)` |
+| Nostr Kind | NIP-01 Category | Carried OAP Objects | Delivery Modes | Relay Retention Semantics | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`3420`** | Regular (`1000 <= k < 10000`) | `keyset`, `manifest`, `event` | `"inline"` or `"ref"` (`oap-ref`) | Immutable / append-only across all NIP-01 relays | **NORMATIVE** |
+| **`33420`** | Addressable / Parameterized Replaceable (`30000 <= k < 40000`) | `location` | `"inline"` | Latest state per `(pubkey, kind, d-tag)` | **NORMATIVE** |
+| `13420` | Legacy OAP v0.5 (`10000..19999` replaceable range) | `keyset`, `manifest`, `event` | `"inline"` or `"ref"` | Deprecated; OAP-aware relays MAY accept read-only with `(kind, pubkey, x)` dedup | **DEPRECATED (Read-Compat Only)** |
 
-### 2.1 NIP-01 Range Note for `Kind 13420` vs. Replaceable Kinds
+### 2.1 Why `Kind 3420` Replaces Historical `Kind 13420`
 
-Note on NIP-01 kind ranges: in NIP-01, kinds `10000 <= kind < 20000` are treated by standard relays as *replaceable* (only latest per `pubkey` retained), whereas regular append-only events occupy `1000 <= kind < 10000` (or addressable `30000..39999` keyed by unique `d` tag). Therefore:
+In NIP-01, kinds `10000 <= kind < 20000` are *replaceable* (standard relays retain only the single latest event per `pubkey`), whereas regular append-only events occupy `1000 <= kind < 10000`. Allocating **`Kind 3420`** guarantees that unmodified public NIP-01 relays store multiple `manifest`, `keyset`, and `event` releases from the same publisher `pubkey` without overwriting earlier catalog items.
 
-- Relays and clients implementing `Kind 13420` MUST either configure `13420` with **append-only retention** on OAP-aware relays OR, when publishing through generic NIP-01 relays that enforce `10000..19999` per-pubkey replacement, publishers MUST check relay NIP-11 policy and SHOULD mirror records via `oap.http-sync@0.5` (or evaluate migrating to a `1000..9999` regular kind / `d`-tagged addressable kind before `1.0` freeze during registry verification).
+- **Producer Rule:** Conforming `oap.nostr@1.0` publishers MUST emit append-only catalog records exclusively as **`Kind 3420`** and MUST NOT emit new `Kind 13420` events.
+- **Relay & Indexer Migration Rule:** During pre-1.0 migration, OAP-aware relays and indexers MAY continue accepting historical `Kind 13420` events, deduplicating them by `(kind, pubkey, x)` object digest rather than NIP-01 per-pubkey replacement.
 
 ---
 
-## 3. `Kind 13420`: Append-Only Catalog Records (`keyset`, `manifest`, `event`)
+## 3. `Kind 3420`: Append-Only Catalog Records (`keyset`, `manifest`, `event`)
 
 ### 3.1 Payload Delivery Modes (`m` Tag)
 
-Because many public Nostr relays cap event sizes between `16 KiB` and `64 KiB`—and hybrid post-quantum signatures (`ml-dsa-65` = 6,618 hex chars) plus inline file trees can approach relay limits—`Kind 13420` supports two `.content` encodings indicated by the `["m", "<mode>"]` tag:
+Because many public Nostr relays cap event sizes between `16 KiB` and `64 KiB`—and hybrid post-quantum signatures (`ml-dsa-65` = 6,618 hex chars) plus inline file trees can approach relay limits—`Kind 3420` supports two `.content` encodings indicated by the `["m", "<mode>"]` tag:
 
 1. **Inline Mode (`["m", "inline"]`):**
    - `.content` is the UTF-8 JSON serialization (RECOMMENDED: canonical RFC 8785 JCS) of the complete OAP `keyset`, `manifest`, or `event` object.
    - RECOMMENDED whenever the serialized Nostr event is `<= 16,384` bytes (including `tree_mode: "detached"` manifests).
 2. **Reference Pointer Mode (`["m", "ref"]`):**
-   - `.content` is a compact `< 512 byte` JSON `oap-ref` object (`oap.core@0.5` Section 7.5):
+   - `.content` is a compact `<= 512 byte` JSON `oap-ref` object (`oap.core@0.5` Section 7.5):
      ```json
      {
        "oap_version": "0.5",
@@ -56,15 +58,15 @@ Because many public Nostr relays cap event sizes between `16 KiB` and `64 KiB`�
        "encoding": "application/oap+cbor",
        "size": 5120,
        "hints": [
-         "/.well-known/open-archive/v0.5/objects/oap-manifest:blake3:<64-char-hex>"
+         "/.well-known/open-archive/v0.6/objects/oap-manifest:blake3:<64-char-hex>"
        ]
      }
      ```
-   - Indexers resolve one or more `hints` (via `oap.http-sync@0.5` or `oap.blossom@1.0`), decode CBOR/JCS, and verify that the fetched object hashes to `target_id` and passes full OAP keyset signature checks.
+   - Indexers resolve one or more `hints` (via `oap.http-sync@0.6` or `oap.blossom@1.0`), decode CBOR/JCS, and verify that the fetched object hashes to `target_id` and passes full OAP keyset signature checks.
 
-### 3.2 Standard Indexable Tags on `Kind 13420`
+### 3.2 Standard Indexable Tags on `Kind 3420`
 
-Single-letter tags enable native NIP-01 `REQ` subscription filtering across unmodified Nostr relays, paired with descriptive OAP tags:
+Single-letter tags (`x`, `t`) enable native NIP-01 `REQ` subscription filtering across unmodified Nostr relays, paired with descriptive OAP tags:
 
 ```json
 [
@@ -80,9 +82,10 @@ Single-letter tags enable native NIP-01 `REQ` subscription filtering across unmo
 ]
 ```
 
-- `["oap", "0.5"]` — Protocol version marker.
+- `["oap", "0.5"]` — Core Record Version marker (`oap_version`).
 - `["t_oap", "<keyset|manifest|event>"]` — OAP Core record type.
 - `["m", "<inline|ref>"]` — Inline payload vs. `oap-ref` pointer.
+- `["x", "<64-char-hex>"]` — Raw 64-char lowercase hex digest of the OAP object ID (`manifest_id`, `event_id`, or `publisher_id` keyset digest) for exact relay lookup and idempotent deduplication.
 - `["c_oap", "<content_id>"]` — Exact `oap:blob:...` or `oap:tree:...` identifier (present on `manifest` and content-bound `event` records).
 - `["i_oap", "<logical_item_id>"]` — Logical item stream (`oap-item:...`).
 - `["p_oap", "<publisher_id>"]` — Authoritative OAP `oap-pub:blake3:...` identifier.
@@ -92,7 +95,7 @@ Single-letter tags enable native NIP-01 `REQ` subscription filtering across unmo
 
 ## 4. `Kind 33420`: Parameterized Replaceable `location` Heartbeats
 
-Third-party seeders, Blossom mirrors, institutional HTTP caches, and original publishers advertise live endpoints using NIP-01 addressable events (`Kind 33420`):
+Third-party seeders, Blossom mirrors, IPFS pinners, institutional HTTP caches, and original publishers advertise live endpoints using NIP-01 addressable events (`Kind 33420`):
 
 - **Mandatory `d` Tag:** `["d", "<content_id>:<announcer_id>"]`  
   Relays automatically deduplicate older heartbeats from the same announcer for the same `content_id`, preventing relay database bloat while preserving multi-mirror diversity across distinct `announcer_id` seeders.
@@ -108,13 +111,14 @@ Third-party seeders, Blossom mirrors, institutional HTTP caches, and original pu
 
 ## 5. Zero-Download Bridge for Legacy Nostr Torrents (NIP-35 `kind:2003`)
 
-Existing Nostr catalogs (such as `wss://relay.nostrface.co`) publish NIP-35 `kind:2003` torrent events signed by BIP-340 `secp256k1` `npub` keys and carrying file lists + `btih` / SHA-256 hashes.
+Existing Nostr catalogs (such as `wss://relay.nostrface.co`) publish NIP-35 `kind:2003` torrent events signed by BIP-340 `secp256k1` `npub` keys and carrying file lists + `btih` / `btmh` / SHA-256 hashes.
 
-Bridge importers convert a `kind:2003` event into native OAP records with **zero artifact re-downloading**:
+Bridge importers (`oap.nostrface@0.1`) convert a `kind:2003` event into native OAP records with **zero artifact re-downloading**:
 
-1. **Synthesize Deterministic `classical_witness` Genesis Keyset:** Create a `sequence == 0` keyset with `"policy": "classical_witness"` containing the Nostr author's 32-byte x-only BIP-340 public key (`"alg": "secp256k1-schnorr"`), yielding a stable `oap-pub:blake3:<digest>`.
-2. **Map Content Identity:** When per-file SHA-256 hashes or `canonical-v1.1` tree entries are available, compute `oap:tree:sha256:<digest>` (or `oap:blob:sha256:<digest>`) and label the ingested record `"verification_tier": "classical_verified"` with `"bridge_source": "nostr:kind:2003:<event_id>"` in `provenance`.
-3. **Separate Mutable Trackers/Magnets:** Emit the `btih` / `btmh` magnet and tracker list as a linked `location` record rather than baking trackers into the immutable manifest.
+1. **Verify Original NIP-01 Event:** Verify the 32-byte SHA-256 NIP-01 event ID and 64-byte BIP-340 Schnorr signature before importing.
+2. **Synthesize Deterministic `classical_witness` Genesis Keyset:** Create a `sequence == 0`, `created_at == 0` keyset with `"policy": "classical_witness"` containing the Nostr author's 32-byte x-only BIP-340 public key (`"alg": "secp256k1-schnorr"`), yielding a stable `oap-pub:blake3:<digest>`.
+3. **Map Content Identity & Guard Against Truncated File Lists:** When complete per-file SHA-256 hashes are present (and declared total byte size equals the sum of inline file sizes), compute `oap:tree:sha256:<digest>` and embed the verbatim signed NIP-01 event under `provenance.nostr_event` (`"sig_mode": "bridged_nostr_nip01"`, `"verification_tier": "classical_verified"`). Events with missing file hashes or compacted partial file lists retain their legacy torrent entry with `content_id` unresolved.
+4. **Separate Mutable Trackers/Magnets:** Emit `btih` / `btmh` magnets and trackers as linked `location` records rather than baking mutable trackers into the immutable manifest.
 
 ---
 

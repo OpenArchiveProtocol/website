@@ -23,9 +23,9 @@
 </header>
 <main id="content">
   <div class="wrap mast">
-    <small>v0.6-draft.2 / Protocol documents</small>
+    <small>v0.6-draft.3 / Protocol documents</small>
     <h1>Specification</h1>
-    <p class="lede">The v0.6 working draft adds ways to retrieve files and recover catalogs. Signed records still use the v0.5 format.</p>
+    <p class="lede">The v0.6 working draft reconciles general-purpose core rules, file retrieval and catalog recovery toward v1.0. Signed records continue to use the v0.5 wire format.</p>
     <div class="actions">
       <a class="button primary" href="spec/drafts/v0.6/core/index.html">Read v0.6</a>
       <a class="button" href="spec-v0.6.zip" download>Download draft and baseline</a>
@@ -36,30 +36,30 @@
   <section class="wrap folio">
     <div class="side">
       <h2>Working draft</h2>
-      <p>The Go CLI targets v0.6-draft.2 with v0.5 signed records. The draft wire format can still change. <a href="spec/drafts/v0.6/core/index.html#8-open-issues">Open issues</a>.</p>
+      <p>The Go CLI targets v0.6-draft.3 with v0.5 signed records. The draft wire format can still change before v1.0 freeze. <a href="spec/drafts/v0.6/core/index.html#8-open-issues">Open issues</a>.</p>
     </div>
     <div class="index">
       <a href="spec/drafts/v0.6/core/index.html"><span class="pid">oap.core@0.6</span><span class="role">Core</span><span>Keep content identity independent of how a file reaches you.</span></a>
       <a href="spec/drafts/v0.6/ipfs/index.html"><span class="pid">oap.ipfs@1.0</span><span class="role">Distribution</span><span>Map CIDs and UnixFS paths, announce pins and exchange checkpoints in CAR files.</span></a>
       <a href="spec/drafts/v0.6/https/index.html"><span class="pid">oap.https@1.0</span><span class="role">Distribution</span><span>Resume an interrupted mirror download and verify the complete file.</span></a>
-      <a href="spec/drafts/v0.6/http-sync/index.html"><span class="pid">oap.http-sync@0.6</span><span class="role">Discovery</span><span>Discover supported profiles while continuing to exchange v0.5 records.</span></a>
-      <a href="spec/drafts/v0.6/bitcoin/index.html"><span class="pid">oap.bitcoin-opreturn@0.6</span><span class="role">Anchoring</span><span>Locate checkpoint torrents and track continuity in a Bitcoin explorer.</span></a>
+      <a href="spec/drafts/v0.6/http-sync/index.html"><span class="pid">oap.http-sync@0.6</span><span class="role">Discovery</span><span>Negotiate capabilities and federate catalogs selectively while exchanging v0.5 records.</span></a>
+      <a href="spec/drafts/v0.6/bitcoin/index.html"><span class="pid">oap.bitcoin-opreturn@0.6</span><span class="role">Anchoring</span><span>Locate checkpoint torrents, resolve baton resets deterministically and track continuity in a Bitcoin explorer.</span></a>
       <a href="spec/drafts/v0.6/nostrface/index.html"><span class="pid">oap.nostrface@0.1</span><span class="role">Convention</span><span>Import existing NostrFace events and run both catalogs during migration.</span></a>
-      <a href="spec/drafts/v0.6/vectors.json"><span class="pid">v0.6 vectors</span><span class="role">Fixtures</span><span>Mirror identity, packing and four commitment modes.</span></a>
+      <a href="spec/drafts/v0.6/vectors.json"><span class="pid">v0.6 vectors</span><span class="role">Fixtures</span><span>Mirror identity, packing, four commitment modes and baton-reset tie-breaking.</span></a>
     </div>
   </section>
   <section class="wrap folio" id="baseline">
     <div class="side">
-      <h2>Historical draft</h2>
-      <p><a href="spec.zip" download>Download v0.5</a>.</p>
+      <h2>Core &amp; profiles</h2>
+      <p><a href="spec.zip" download>Download historical v0.5</a>.</p>
     </div>
     <div class="index">
-      <a href="spec/core/index.html"><span class="pid">oap.core@0.5</span><span class="role">Core</span><span>Blob and tree IDs, canonical JSON, deterministic CBOR, publisher keys, events and checkpoints.</span></a>
-      <a href="spec/profiles/discovery/nostr/index.html"><span class="pid">oap.nostr@1.0</span><span class="role">Discovery</span><span>Bridge kind 2003 torrents, carry signed records in kind 13420 and announce locations with kind 33420.</span></a>
-      <a href="spec/profiles/discovery/http-sync/index.html"><span class="pid">oap.http-sync@0.5</span><span class="role">Discovery</span><span>Exchange ordered NDJSON updates and resolve objects under <code>/.well-known/open-archive/v0.5/</code>.</span></a>
+      <a href="spec/core/index.html"><span class="pid">oap.core@0.5</span><span class="role">Core</span><span>Domain-neutral blob and tree IDs, canonical JSON, deterministic CBOR, publisher keys, events and checkpoints.</span></a>
+      <a href="spec/profiles/discovery/nostr/index.html"><span class="pid">oap.nostr@1.0</span><span class="role">Discovery</span><span>Bridge kind 2003 torrents, carry append-only signed records in kind 3420 (legacy 13420 read-compat) and announce locations with kind 33420.</span></a>
+      <a href="spec/profiles/discovery/http-sync/index.html"><span class="pid">oap.http-sync@0.6</span><span class="role">Discovery</span><span>Exchange ordered NDJSON updates, federate selectively and resolve objects under <code>/.well-known/open-archive/</code>.</span></a>
       <a href="spec/profiles/distribution/bittorrent-canonical/index.html"><span class="pid">oap.bt-canonical@1.1</span><span class="role">Distribution</span><span>Pack the same directory into reproducible hybrid BitTorrent v1 and v2 torrents.</span></a>
       <a href="spec/profiles/distribution/blossom/index.html"><span class="pid">oap.blossom@1.0</span><span class="role">Distribution</span><span>Address files and previews by SHA-256 across Blossom mirrors.</span></a>
-      <a href="spec/profiles/anchoring/bitcoin-opreturn/index.html"><span class="pid">oap.bitcoin-opreturn@0.5</span><span class="role">Anchoring</span><span>Recognize the 56–80 byte payload by its <code>4f415005</code> prefix and track continuity through <code>vout[1]</code>.</span></a>
+      <a href="spec/profiles/anchoring/bitcoin-opreturn/index.html"><span class="pid">oap.bitcoin-opreturn@0.6</span><span class="role">Anchoring</span><span>Recognize 56–80 byte <code>OAP\x05</code>/<code>OAP\x06</code> payloads and track continuity through <code>vout[1]</code>.</span></a>
       <a href="spec/profiles/domains/ai-models/index.html"><span class="pid">oap.ai-models@0.5</span><span class="role">Domain</span><span>Weights, datasets, upstream revisions, quantization variants and lineage.</span></a>
       <a href="spec/profiles/domains/library/index.html"><span class="pid">oap.library@0.5</span><span class="role">Domain</span><span>Books and papers, with ISBN, DOI and ISSN, and links between editions and translations.</span></a>
     </div>

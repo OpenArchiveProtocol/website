@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bitcoin recovery · oap.bitcoin-opreturn@0.6 · OAP</title>
-<meta name="description" content="Bitcoin recovery · oap.bitcoin-opreturn@0.6 · Working Draft · v0.6-draft.2 of the Open Archive Protocol.">
+<meta name="description" content="Bitcoin recovery · oap.bitcoin-opreturn@0.6 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
 <link rel="icon" href="../../../../mark.svg">
 <link rel="stylesheet" href="../../../../style.css">
 </head>
@@ -27,7 +27,7 @@
 <a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
 <a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/drafts/v0.6/bitcoin/index.html" aria-current="page">Bitcoin recovery</a>
-<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Historical · v0.5</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Core &amp; Profiles</small><a href="../../../../spec/core/index.html">Core specification</a>
 <a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
 <a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
@@ -36,7 +36,7 @@
 <a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
   <article>
-    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.2 · oap.bitcoin-opreturn@0.6</span>
+    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.3 · oap.bitcoin-opreturn@0.6</span>
       <div class="sources"><a href="../../../../spec/drafts/v0.6/bitcoin.md">Raw Markdown</a>
       <a href="../../../../spec-v0.6.zip" download>Source ZIP</a><a href="https://github.com/OpenArchiveProtocol/spec/blob/main/drafts/v0.6/bitcoin.md">View source</a>
     <a href="https://github.com/OpenArchiveProtocol/spec/edit/main/drafts/v0.6/bitcoin.md">Edit on GitHub</a></div>
@@ -46,7 +46,7 @@
 <a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
 <a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/drafts/v0.6/bitcoin/index.html" aria-current="page">Bitcoin recovery</a>
-<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Historical · v0.5</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Core &amp; Profiles</small><a href="../../../../spec/core/index.html">Core specification</a>
 <a href="../../../../spec/profiles/discovery/nostr/index.html">Nostr</a>
 <a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
@@ -57,15 +57,15 @@
     <details class="mobile-toc"><summary>On this page</summary><a href="#1-envelope">1. Envelope</a>
 <a href="#2-commitment-preimages-for-all-four-modes">2. Commitment preimages for all four modes</a>
 <a href="#3-bundle-and-locator">3. Bundle and locator</a>
-<a href="#4-restore">4. Restore</a>
+<a href="#4-restore-and-baton-reset-tie-breaking">4. Restore and baton_reset tie-breaking</a>
 <a href="#5-explorer-integration">5. Explorer integration</a></details>
 
     <h1 id="bitcoin-recovery-and-independent-discovery">Bitcoin recovery and independent discovery</h1>
 <p><strong>Profile ID:</strong> <code>oap.bitcoin-opreturn@0.6</code><br>
-<strong>Status:</strong> Working Draft · v0.6-draft.2</p>
-<p>This wire format is open for testing before genesis. No production deployment is implied. The v0.5 anchoring profile supplies the base layout, baton spend rule and recursive digest.</p>
+<strong>Status:</strong> Working Draft · v0.6-draft.3</p>
+<p>This wire format is open for testing before genesis. No production deployment is implied. The <code>v0.5</code> anchoring profile supplies the base layout, baton spend rule and recursive digest.</p>
 <h2 id="1-envelope">1. Envelope <a class="anchor" href="#1-envelope" aria-label="Link to 1. Envelope">#</a></h2>
-<p>Dispatch by the first four bytes. Decode <code>4f415005</code> only as v0.5. The new magic <code>4f415006</code> selects the following rules. Never reinterpret an old slug as a locator.</p>
+<p>Dispatch by the first four bytes. Decode <code>4f415005</code> only as <code>v0.5</code>. The magic <code>4f415006</code> selects the following rules. Never reinterpret an old slug as a locator.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -76,11 +76,11 @@
 <tbody>
 <tr>
 <td>0–3</td>
-<td>New magic and envelope version (<code>4f415006</code>)</td>
+<td>Magic and envelope version (<code>4f415006</code>)</td>
 </tr>
 <tr>
 <td>4–22</td>
-<td>Inherit v0.5 mode, domain, namespace tag, sequence, count and hash selector</td>
+<td>Inherit <code>v0.5</code> mode, domain, namespace tag, sequence, count and hash selector</td>
 </tr>
 <tr>
 <td>23</td>
@@ -104,7 +104,10 @@
 <h2 id="2-commitment-preimages-for-all-four-modes">2. Commitment preimages for all four modes <a class="anchor" href="#2-commitment-preimages-for-all-four-modes" aria-label="Link to 2. Commitment preimages for all four modes">#</a></h2>
 <p>Every anchor at sequence <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span> computes its 32-byte recursive commitment over a 160-byte preimage using the hash function <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span> selected at byte 22:</p>
 <p><span class="equation" tabindex="0"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>D</mi><mi>N</mi></msub><mo>=</mo><mi>H</mi><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mrow><mtext>&quot;OAP-CHK-COMMIT-v0.5\</mtext><mrow></mrow><mtext>x00&quot;</mtext></mrow><mo>∥</mo><msub><mtext>ns</mtext><mn>8</mn></msub><mo>∥</mo><mtext>u32be</mtext><mo stretchy="false">(</mo><msub><mtext>seq</mtext><mi>N</mi></msub><mo stretchy="false">)</mo><mo>∥</mo><msub><mi>D</mi><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>∥</mo><msub><mtext>prev_chain_txid</mtext><mn>32</mn></msub><mo>∥</mo><msub><mi>R</mi><mi>N</mi></msub><mo>∥</mo><msub><mi>B</mi><mi>N</mi></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">D_N = H\big(\text{&quot;OAP-CHK-COMMIT-v0.5\textbackslash{}x00&quot;} \parallel \text{ns}_{8} \parallel \text{u32be}(\text{seq}_N) \parallel D_{N-1} \parallel \text{prev\_chain\_txid}_{32} \parallel R_N \parallel B_N\big)</annotation></semantics></math></span></span></p>
-<p>At genesis (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>seq</mtext><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\text{seq}_0 = 0</annotation></semantics></math></span>), <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">D_{-1}</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>prev_chain_txid</mtext><mn>32</mn></msub></mrow><annotation encoding="application/x-tex">\text{prev\_chain\_txid}_{32}</annotation></semantics></math></span> are 32 zero bytes each. On later steps, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>prev_chain_txid</mtext><mn>32</mn></msub></mrow><annotation encoding="application/x-tex">\text{prev\_chain\_txid}_{32}</annotation></semantics></math></span> is the 32-byte big-endian display hex decoding of the immediately preceding baton transaction ID. Count fields saturate at <code>0xFFFFFFFF</code>.</p>
+<ul>
+<li><strong>Genesis (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>seq</mtext><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\text{seq}_0 = 0</annotation></semantics></math></span>):</strong> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">D_{-1}</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>prev_chain_txid</mtext><mn>32</mn></msub></mrow><annotation encoding="application/x-tex">\text{prev\_chain\_txid}_{32}</annotation></semantics></math></span> are 32 zero bytes each (<code>0x00 * 32</code>).</li>
+<li><strong><code>prev_chain_txid</code> Byte Order:</strong> On steps <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N &gt; 0</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>prev_chain_txid</mtext><mn>32</mn></msub></mrow><annotation encoding="application/x-tex">\text{prev\_chain\_txid}_{32}</annotation></semantics></math></span> is ALWAYS the <strong>32-byte big-endian display hex decoding</strong> of the immediately preceding baton transaction's <code>txid</code> (<code>bytes.fromhex(txid_hex)</code>—the byte-reversed form of Bitcoin's internal little-endian 32-byte wire outpoint hash in <code>vin[0]</code>). Count fields saturate at <code>0xFFFFFFFF</code>.</li>
+</ul>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -156,17 +159,22 @@
 <li><code>transitions</code> <em>(optional; omitted when empty)</em>: Strictly ascending-sequence array proving every intervening 56-byte <code>Mode 0x03</code> (<code>{&quot;mode&quot;: &quot;batch&quot;, &quot;records&quot;: [...], &quot;sequence&quot;: k, &quot;txid&quot;: &quot;&lt;64-hex&gt;&quot;}</code>) or <code>Mode 0x04</code> (<code>{&quot;keyset&quot;: {...}, &quot;mode&quot;: &quot;key_lifecycle&quot;, &quot;sequence&quot;: k, &quot;txid&quot;: &quot;&lt;64-hex&gt;&quot;}</code>) baton step between the prior checkpoint and <code>header.sequence</code>.</li>
 </ul>
 <p><code>header.delta_bundle_blake3</code> always hashes the inner CBOR map (<code>{&quot;mode&quot;: header.mode, &quot;oap_version&quot;: &quot;0.5&quot;, &quot;records&quot;: records, &quot;sequence&quot;: header.sequence}</code>) with BLAKE3, while <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">B_N</annotation></semantics></math></span> inside <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">D_N</annotation></semantics></math></span> hashes those exact inner CBOR bytes with byte 22's selector <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span>.</p>
-<p>Package <code>checkpoint.oap.cbor</code> using the Canonical BitTorrent <code>1.1</code> hybrid multi-file dictionary layout (<code>forceMultiFile = true</code>, <code>meta version = 2</code>, <code>name = &quot;oap-checkpoint&quot;</code>, <code>path = [&quot;checkpoint.oap.cbor&quot;]</code>, <code>piece length</code> selected by the exact v0.6 core §6 ladder over the uncompressed file size). Because the torrent contains a single file, zero <code>.pad</code> entries are emitted in <code>info.files</code>. Compute the 20-byte <code>BTIH</code> locator as <code>SHA-1(bencode(info))</code>. The bundle MUST NOT include its own torrent locator or current transaction ID.</p>
+<p>Package <code>checkpoint.oap.cbor</code> using the Canonical BitTorrent <code>1.1</code> hybrid multi-file dictionary layout (<code>forceMultiFile = true</code>, <code>meta version = 2</code>, <code>name = &quot;oap-checkpoint&quot;</code>, <code>path = [&quot;checkpoint.oap.cbor&quot;]</code>, <code>piece length</code> selected by the exact <code>v0.6</code> core §6 ladder over the uncompressed file size). Because the torrent contains a single file, zero <code>.pad</code> entries are emitted in <code>info.files</code>. Compute the 20-byte <code>BTIH</code> locator as <code>SHA-1(bencode(info))</code>. The bundle MUST NOT include its own torrent locator or current transaction ID.</p>
 <p>Obtain metadata via the swarm using the v1 infohash. Verify that the info dictionary matches the locator and enforce the expected single-file <code>oap-checkpoint</code> layout and size budget. The locator assists discovery only. It does not authorize content. Alternative HTTPS or IPFS sources MAY supply the identical <code>checkpoint.oap.cbor</code> bytes.</p>
-<h2 id="4-restore">4. Restore <a class="anchor" href="#4-restore" aria-label="Link to 4. Restore">#</a></h2>
+<h2 id="4-restore-and-baton-reset-tie-breaking">4. Restore and <code>baton_reset</code> tie-breaking <a class="anchor" href="#4-restore-and-baton-reset-tie-breaking" aria-label="Link to 4. Restore and baton_reset tie-breaking">#</a></h2>
 <ol>
-<li>Begin with a trusted genesis transaction, namespace and publisher authority. Follow confirmed baton spends on the selected chain. Reject sequence gaps and unapproved resets.</li>
-<li>Locate the latest full checkpoint on that lineage and all later baton transactions. Require a new full snapshot after at most eleven incremental checkpoints. Stop if any required checkpoint bundle is unavailable.</li>
-<li>For each checkpoint bundle in order, decode <code>checkpoint.oap.cbor</code>, enforce contiguous non-empty authority <code>keysets</code>, replay any <code>transitions</code> step-by-step against the intervening on-chain <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>D</mi><mi>k</mi></msub><mo separator="true">,</mo><msub><mtext>txid</mtext><mi>k</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(D_k, \text{txid}_k)</annotation></semantics></math></span> anchors, recompute the inner <code>records</code> CBOR digest against <code>header.delta_bundle_blake3</code> (and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">B_N</annotation></semantics></math></span> under selector <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span>), and verify <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">D_N</annotation></semantics></math></span> against the on-chain commitment. Validate <code>header.signatures</code>, namespace, sequence and computed catalog Super-Roots. A snapshot lacking genesis-to-tip authority <code>keysets</code> requires a separately trusted key history.</li>
-<li>Apply only to staged state. Publish the restored catalog after the final root matches. This recovers catalog records. Model files still need reachable mirrors.</li>
+<li><strong>Lineage Continuity:</strong> Begin with a trusted <code>(network, genesis_txid)</code>, namespace, and publisher authority. Follow confirmed <code>vin[0] -&gt; prev_tip:vout[1]</code> baton spends on the selected chain. Reject sequence gaps and unapproved resets.</li>
+<li><strong><code>baton_reset</code> Finality &amp; Collision Tie-Breaking (<code>Flags Bit 3</code>):</strong> A transaction setting <code>baton_reset</code> at <code>sequence == prev_tip.sequence + 1</code> is a provisional claim until <strong>6 block confirmations</strong> and off-chain <code>checkpoint.oap.cbor</code> verification under the unbroken <code>TrustedAuthorityID</code> keyset chain. If two or more cryptographically valid <code>baton_reset</code> claims compete at the same <code>(lineage, sequence)</code>:
+<ul>
+<li><strong>Cold Recovery Precedence:</strong> A reset signed under an authority keyset rotated via the pre-committed cold <code>slh-dsa-sha2-128s</code> recovery key (<code>next_recovery_commitments</code>) overrides any reset signed by the superseded hot keyset.</li>
+<li><strong>Canonical Chain Order:</strong> At equal authority keyset precedence, the reset confirmed at the lowest <code>block_height</code> wins; within the same block, the lowest transaction index (<code>tx_index</code>) wins deterministically.</li>
+</ul>
+</li>
+<li><strong>Bounded Checkpoint Window:</strong> Locate the latest full checkpoint (<code>Mode 0x01</code>) on the canonical lineage and all later baton transactions. Require a new full snapshot after at most <strong>eleven incremental checkpoints (<code>&lt;= 11</code>)</strong>. Fail closed if the incremental window is exceeded or any required checkpoint bundle is unavailable across all mirrors.</li>
+<li><strong>Staged Replay &amp; Release Gate:</strong> Decode each <code>checkpoint.oap.cbor</code> in order, enforce contiguous non-empty authority <code>keysets</code>, replay <code>transitions</code> step-by-step against intervening on-chain <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>D</mi><mi>k</mi></msub><mo separator="true">,</mo><msub><mtext>txid</mtext><mi>k</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(D_k, \text{txid}_k)</annotation></semantics></math></span> anchors, recompute <code>header.delta_bundle_blake3</code> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">D_N</annotation></semantics></math></span>, and verify <code>header.signatures</code>, namespace, sequence, and dual BLAKE3 + SHA3-256 Catalog Super-Roots inside isolated staging state before publishing the restored catalog. Passing an automated end-to-end recovery test with the original website, database, and relay shut down is a mandatory <code>v1.0</code> release gate.</li>
 </ol>
 <h2 id="5-explorer-integration">5. Explorer integration <a class="anchor" href="#5-explorer-integration" aria-label="Link to 5. Explorer integration">#</a></h2>
-<p>An observer such as opreturn.xyz can index block hash, height, transaction ID, first input outpoint, baton output, header and locator. Validate the transaction layout before checking the v0.5 baton rule. Track tips by network and trusted genesis transaction ID, never by the 8-byte namespace tag alone. Roll back orphaned records and replay the replacement branch on reorganization.</p>
+<p>An observer such as opreturn.xyz can index block hash, height, transaction index, transaction ID, first input outpoint, baton output, header and locator. Validate the transaction layout (<code>OP_RETURN</code> at <code>vout[0]</code>) before checking the baton spend rule. Track tips strictly by <code>(network, trusted_genesis_txid)</code>, never by the 8-byte namespace tag alone. Roll back orphaned records and replay the replacement branch on reorganization.</p>
 <p>Expose chain continuity separately from bundle verification. An unfamiliar genesis is a candidate. A reset is a claim until independently authorized. A chain-only observer MUST NOT report a verified catalog or post-quantum signature based solely on flags. Suppress automatic recovery links for untrusted lineages.</p>
 
     <a href="#top">Back to top ↑</a>
@@ -174,7 +182,7 @@
   <nav class="rail toc" aria-label="On this page"><small>On this page</small><a href="#1-envelope">1. Envelope</a>
 <a href="#2-commitment-preimages-for-all-four-modes">2. Commitment preimages for all four modes</a>
 <a href="#3-bundle-and-locator">3. Bundle and locator</a>
-<a href="#4-restore">4. Restore</a>
+<a href="#4-restore-and-baton-reset-tie-breaking">4. Restore and baton_reset tie-breaking</a>
 <a href="#5-explorer-integration">5. Explorer integration</a></nav>
 </main>
 <footer>

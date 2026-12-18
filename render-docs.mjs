@@ -66,7 +66,8 @@ for (const [path, name] of docs) {
   const root = '../'.repeat(dir.split('/').length)
   const source = readFileSync(dir + '.md', 'utf8')
   const profile = source.match(/\*\*Profile ID:\*\* `([^`]+)`/)[1]
-  const status = !path.startsWith("drafts/") ? "Historical Draft · v0.5" : source.match(/\*\*Status:\*\* (.+)/)[1].trim()
+  const statusMatch = source.match(/\*\*Status:\*\* (.+)/)
+  const status = statusMatch ? statusMatch[1].replaceAll('`', '').trim() : 'Working Draft · v0.6-draft.3'
   const tokens = md.parse(source, {})
   const toc = []
   const ids = new Set()
@@ -90,7 +91,7 @@ for (const [path, name] of docs) {
   const group = items => items.map(([slug, label]) =>
     `<a href="${root}spec/${slug}/index.html"${path === slug ? ' aria-current="page"' : ''}>${label}</a>`
   ).join('\n')
-  const sidebar = `<small>Working Draft</small>${group(draft)}<small>Historical · v0.5</small>${group(baseline)}`
+  const sidebar = `<small>Working Draft</small>${group(draft)}<small>Core &amp; Profiles</small>${group(baseline)}`
   const sections = toc.join('\n')
   const github = repo ? `<a href="https://github.com/${repo}/blob/main/${path}.md">View source</a>
     <a href="https://github.com/${repo}/edit/main/${path}.md">Edit on GitHub</a>` : ''
@@ -99,11 +100,11 @@ for (const [path, name] of docs) {
   <article>
     <div class="doc-meta"><span class="status">${escape(status)} · ${escape(profile)}</span>
       <div class="sources"><a href="${root}${dir}.md">Raw Markdown</a>
-      <a href="${root}${draftPage ? "spec-v0.6.zip" : "spec.zip"}" download>Source ZIP</a>${github}</div>
+      <a href="${root}spec-v0.6.zip" download>Source ZIP</a>${github}</div>
     </div>
     <details class="mobile-docs"><summary>All documents</summary>${sidebar}</details>
     <details class="mobile-toc"><summary>On this page</summary>${sections}</details>
-${draftPage ? '' : `<p><a href="${root}spec/drafts/v0.6/core/index.html">Read the current v0.6 Working Draft →</a></p>`}
+${draftPage ? '' : `<p><a href="${root}spec/drafts/v0.6/core/index.html">Read the v0.6 Distribution &amp; Recovery delta →</a></p>`}
     ${content}
     <a href="#top">Back to top ↑</a>
   </article>

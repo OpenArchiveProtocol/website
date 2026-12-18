@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nostr · oap.nostr@1.0 · OAP</title>
-<meta name="description" content="Nostr · oap.nostr@1.0 · Historical Draft · v0.5 of the Open Archive Protocol.">
+<meta name="description" content="Nostr · oap.nostr@1.0 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
 <link rel="icon" href="../../../../mark.svg">
 <link rel="stylesheet" href="../../../../style.css">
 </head>
@@ -27,7 +27,7 @@
 <a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
 <a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
-<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Historical · v0.5</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Core &amp; Profiles</small><a href="../../../../spec/core/index.html">Core specification</a>
 <a href="../../../../spec/profiles/discovery/nostr/index.html" aria-current="page">Nostr</a>
 <a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
@@ -36,9 +36,9 @@
 <a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></nav>
   <article>
-    <div class="doc-meta"><span class="status">Historical Draft · v0.5 · oap.nostr@1.0</span>
+    <div class="doc-meta"><span class="status">Working Draft · v0.6-draft.3 · oap.nostr@1.0</span>
       <div class="sources"><a href="../../../../spec/profiles/discovery/nostr.md">Raw Markdown</a>
-      <a href="../../../../spec.zip" download>Source ZIP</a><a href="https://github.com/OpenArchiveProtocol/spec/blob/main/profiles/discovery/nostr.md">View source</a>
+      <a href="../../../../spec-v0.6.zip" download>Source ZIP</a><a href="https://github.com/OpenArchiveProtocol/spec/blob/main/profiles/discovery/nostr.md">View source</a>
     <a href="https://github.com/OpenArchiveProtocol/spec/edit/main/profiles/discovery/nostr.md">Edit on GitHub</a></div>
     </div>
     <details class="mobile-docs"><summary>All documents</summary><small>Working Draft</small><a href="../../../../spec/drafts/v0.6/core/index.html">Core · v0.6</a>
@@ -46,7 +46,7 @@
 <a href="../../../../spec/drafts/v0.6/https/index.html">HTTPS</a>
 <a href="../../../../spec/drafts/v0.6/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/drafts/v0.6/bitcoin/index.html">Bitcoin recovery</a>
-<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Historical · v0.5</small><a href="../../../../spec/core/index.html">Core specification</a>
+<a href="../../../../spec/drafts/v0.6/nostrface/index.html">NostrFace</a><small>Core &amp; Profiles</small><a href="../../../../spec/core/index.html">Core specification</a>
 <a href="../../../../spec/profiles/discovery/nostr/index.html" aria-current="page">Nostr</a>
 <a href="../../../../spec/profiles/discovery/http-sync/index.html">HTTP sync</a>
 <a href="../../../../spec/profiles/distribution/bittorrent-canonical/index.html">BitTorrent</a>
@@ -55,29 +55,29 @@
 <a href="../../../../spec/profiles/domains/ai-models/index.html">AI models</a>
 <a href="../../../../spec/profiles/domains/library/index.html">Digital libraries</a></details>
     <details class="mobile-toc"><summary>On this page</summary><a href="#1-scope">1. Scope</a>
-<a href="#2-event-kinds">2. Event Kinds</a>
-<a href="#3-kind-13420-append-only-catalog-records-keyset-manifest-event">3. Kind 13420: Append-Only Catalog Records (keyset, manifest, event)</a>
+<a href="#2-normative-event-kinds">2. Normative Event Kinds</a>
+<a href="#3-kind-3420-append-only-catalog-records-keyset-manifest-event">3. Kind 3420: Append-Only Catalog Records (keyset, manifest, event)</a>
 <a href="#4-kind-33420-parameterized-replaceable-location-heartbeats">4. Kind 33420: Parameterized Replaceable location Heartbeats</a>
 <a href="#5-zero-download-bridge-for-legacy-nostr-torrents-nip-35-kind-2003">5. Zero-Download Bridge for Legacy Nostr Torrents (NIP-35 kind:2003)</a>
 <a href="#6-protocol-identity-convention">6. Protocol Identity Convention</a></details>
-<p><a href="../../../../spec/drafts/v0.6/core/index.html">Read the current v0.6 Working Draft →</a></p>
-    <h1 id="oap-discovery-profile-nostr-kind-13420-kind-33420">OAP Discovery Profile: Nostr (<code>Kind 13420</code> &amp; <code>Kind 33420</code>)</h1>
+<p><a href="../../../../spec/drafts/v0.6/core/index.html">Read the v0.6 Distribution &amp; Recovery delta →</a></p>
+    <h1 id="oap-discovery-profile-nostr-kind-3420-kind-33420">OAP Discovery Profile: Nostr (<code>Kind 3420</code> &amp; <code>Kind 33420</code>)</h1>
 <p><strong>Profile ID:</strong> <code>oap.nostr@1.0</code><br>
 <strong>Requires:</strong> <code>oap.core@0.5</code><br>
-<strong>Status:</strong> Working Draft<br>
+<strong>Status:</strong> Working Draft · <code>v0.6-draft.3</code><br>
 <strong>Date:</strong> <code>2026-12-17</code><br>
 <strong>Author:</strong> <code>@xbtoshi</code></p>
 <hr>
 <h2 id="1-scope">1. Scope <a class="anchor" href="#1-scope" aria-label="Link to 1. Scope">#</a></h2>
-<p>This profile defines how OAP Core records (<code>keyset</code>, <code>manifest</code>, <code>event</code>, and <code>location</code>) are published, indexed, queried, and bridged over the Nostr relay protocol (NIP-01) without making Nostr a mandatory dependency of <code>oap.core@0.5</code>.</p>
+<p>This profile defines how OAP Core records (<code>keyset</code>, <code>manifest</code>, <code>event</code>, and <code>location</code>) are published, indexed, queried, and bridged over the Nostr relay protocol (NIP-01) without making Nostr a mandatory dependency of OAP Core.</p>
 <p>In accordance with the OAP Profile Guardrails:</p>
 <ul>
 <li>The Nostr event envelope (<code>pubkey</code>, <code>sig</code>, <code>tags</code>, <code>id</code>) acts purely as a <strong>transport carrier and relay-filtering index</strong>.</li>
 <li>Inner OAP records MUST still carry and be verified against their native OAP <code>publisher_id</code> (<code>oap-pub:blake3:...</code>) and OAP <code>signatures</code> per <code>oap.core@0.5</code> Section 7.2. Any Nostr relay operator or third-party courier MAY rebroadcast a valid signed OAP record under their own Nostr transport <code>pubkey</code> without altering publisher authenticity.</li>
 </ul>
 <hr>
-<h2 id="2-event-kinds">2. Event Kinds <a class="anchor" href="#2-event-kinds" aria-label="Link to 2. Event Kinds">#</a></h2>
-<p><code>oap.nostr@1.0</code> allocates two distinct NIP-01 event kinds matching OAP's mutability boundary:</p>
+<h2 id="2-normative-event-kinds">2. Normative Event Kinds <a class="anchor" href="#2-normative-event-kinds" aria-label="Link to 2. Normative Event Kinds">#</a></h2>
+<p><code>oap.nostr@1.0</code> allocates two normative NIP-01 event kinds aligned strictly with NIP-01 kind-range retention semantics and OAP's mutability boundary:</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -86,15 +86,17 @@
 <th style="text-align:left">Carried OAP Objects</th>
 <th style="text-align:left">Delivery Modes</th>
 <th style="text-align:left">Relay Retention Semantics</th>
+<th style="text-align:left">Status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align:left"><strong><code>13420</code></strong></td>
-<td style="text-align:left">Regular (Append-Only, <code>10000 &gt; k</code> or regular range <code>1000..9999</code> / <code>13420</code> check — see Section 2.1)</td>
+<td style="text-align:left"><strong><code>3420</code></strong></td>
+<td style="text-align:left">Regular (<code>1000 &lt;= k &lt; 10000</code>)</td>
 <td style="text-align:left"><code>keyset</code>, <code>manifest</code>, <code>event</code></td>
 <td style="text-align:left"><code>&quot;inline&quot;</code> or <code>&quot;ref&quot;</code> (<code>oap-ref</code>)</td>
-<td style="text-align:left">Immutable / append-only history</td>
+<td style="text-align:left">Immutable / append-only across all NIP-01 relays</td>
+<td style="text-align:left"><strong>NORMATIVE</strong></td>
 </tr>
 <tr>
 <td style="text-align:left"><strong><code>33420</code></strong></td>
@@ -102,18 +104,28 @@
 <td style="text-align:left"><code>location</code></td>
 <td style="text-align:left"><code>&quot;inline&quot;</code></td>
 <td style="text-align:left">Latest state per <code>(pubkey, kind, d-tag)</code></td>
+<td style="text-align:left"><strong>NORMATIVE</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>13420</code></td>
+<td style="text-align:left">Legacy OAP v0.5 (<code>10000..19999</code> replaceable range)</td>
+<td style="text-align:left"><code>keyset</code>, <code>manifest</code>, <code>event</code></td>
+<td style="text-align:left"><code>&quot;inline&quot;</code> or <code>&quot;ref&quot;</code></td>
+<td style="text-align:left">Deprecated; OAP-aware relays MAY accept read-only with <code>(kind, pubkey, x)</code> dedup</td>
+<td style="text-align:left"><strong>DEPRECATED (Read-Compat Only)</strong></td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="2-1-nip-01-range-note-for-kind-13420-vs-replaceable-kinds">2.1 NIP-01 Range Note for <code>Kind 13420</code> vs. Replaceable Kinds <a class="anchor" href="#2-1-nip-01-range-note-for-kind-13420-vs-replaceable-kinds" aria-label="Link to 2.1 NIP-01 Range Note for Kind 13420 vs. Replaceable Kinds">#</a></h3>
-<p>Note on NIP-01 kind ranges: in NIP-01, kinds <code>10000 &lt;= kind &lt; 20000</code> are treated by standard relays as <em>replaceable</em> (only latest per <code>pubkey</code> retained), whereas regular append-only events occupy <code>1000 &lt;= kind &lt; 10000</code> (or addressable <code>30000..39999</code> keyed by unique <code>d</code> tag). Therefore:</p>
+<h3 id="2-1-why-kind-3420-replaces-historical-kind-13420">2.1 Why <code>Kind 3420</code> Replaces Historical <code>Kind 13420</code> <a class="anchor" href="#2-1-why-kind-3420-replaces-historical-kind-13420" aria-label="Link to 2.1 Why Kind 3420 Replaces Historical Kind 13420">#</a></h3>
+<p>In NIP-01, kinds <code>10000 &lt;= kind &lt; 20000</code> are <em>replaceable</em> (standard relays retain only the single latest event per <code>pubkey</code>), whereas regular append-only events occupy <code>1000 &lt;= kind &lt; 10000</code>. Allocating <strong><code>Kind 3420</code></strong> guarantees that unmodified public NIP-01 relays store multiple <code>manifest</code>, <code>keyset</code>, and <code>event</code> releases from the same publisher <code>pubkey</code> without overwriting earlier catalog items.</p>
 <ul>
-<li>Relays and clients implementing <code>Kind 13420</code> MUST either configure <code>13420</code> with <strong>append-only retention</strong> on OAP-aware relays OR, when publishing through generic NIP-01 relays that enforce <code>10000..19999</code> per-pubkey replacement, publishers MUST check relay NIP-11 policy and SHOULD mirror records via <code>oap.http-sync@0.5</code> (or evaluate migrating to a <code>1000..9999</code> regular kind / <code>d</code>-tagged addressable kind before <code>1.0</code> freeze during registry verification).</li>
+<li><strong>Producer Rule:</strong> Conforming <code>oap.nostr@1.0</code> publishers MUST emit append-only catalog records exclusively as <strong><code>Kind 3420</code></strong> and MUST NOT emit new <code>Kind 13420</code> events.</li>
+<li><strong>Relay &amp; Indexer Migration Rule:</strong> During pre-1.0 migration, OAP-aware relays and indexers MAY continue accepting historical <code>Kind 13420</code> events, deduplicating them by <code>(kind, pubkey, x)</code> object digest rather than NIP-01 per-pubkey replacement.</li>
 </ul>
 <hr>
-<h2 id="3-kind-13420-append-only-catalog-records-keyset-manifest-event">3. <code>Kind 13420</code>: Append-Only Catalog Records (<code>keyset</code>, <code>manifest</code>, <code>event</code>) <a class="anchor" href="#3-kind-13420-append-only-catalog-records-keyset-manifest-event" aria-label="Link to 3. Kind 13420: Append-Only Catalog Records (keyset, manifest, event)">#</a></h2>
+<h2 id="3-kind-3420-append-only-catalog-records-keyset-manifest-event">3. <code>Kind 3420</code>: Append-Only Catalog Records (<code>keyset</code>, <code>manifest</code>, <code>event</code>) <a class="anchor" href="#3-kind-3420-append-only-catalog-records-keyset-manifest-event" aria-label="Link to 3. Kind 3420: Append-Only Catalog Records (keyset, manifest, event)">#</a></h2>
 <h3 id="3-1-payload-delivery-modes-m-tag">3.1 Payload Delivery Modes (<code>m</code> Tag) <a class="anchor" href="#3-1-payload-delivery-modes-m-tag" aria-label="Link to 3.1 Payload Delivery Modes (m Tag)">#</a></h3>
-<p>Because many public Nostr relays cap event sizes between <code>16 KiB</code> and <code>64 KiB</code>—and hybrid post-quantum signatures (<code>ml-dsa-65</code> = 6,618 hex chars) plus inline file trees can approach relay limits—<code>Kind 13420</code> supports two <code>.content</code> encodings indicated by the <code>[&quot;m&quot;, &quot;&lt;mode&gt;&quot;]</code> tag:</p>
+<p>Because many public Nostr relays cap event sizes between <code>16 KiB</code> and <code>64 KiB</code>—and hybrid post-quantum signatures (<code>ml-dsa-65</code> = 6,618 hex chars) plus inline file trees can approach relay limits—<code>Kind 3420</code> supports two <code>.content</code> encodings indicated by the <code>[&quot;m&quot;, &quot;&lt;mode&gt;&quot;]</code> tag:</p>
 <ol>
 <li><strong>Inline Mode (<code>[&quot;m&quot;, &quot;inline&quot;]</code>):</strong>
 <ul>
@@ -123,7 +135,7 @@
 </li>
 <li><strong>Reference Pointer Mode (<code>[&quot;m&quot;, &quot;ref&quot;]</code>):</strong>
 <ul>
-<li><code>.content</code> is a compact <code>&lt; 512 byte</code> JSON <code>oap-ref</code> object (<code>oap.core@0.5</code> Section 7.5):<pre><code class="language-json"><span class="hljs-punctuation">{</span>
+<li><code>.content</code> is a compact <code>&lt;= 512 byte</code> JSON <code>oap-ref</code> object (<code>oap.core@0.5</code> Section 7.5):<pre><code class="language-json"><span class="hljs-punctuation">{</span>
   <span class="hljs-attr">&quot;oap_version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;0.5&quot;</span><span class="hljs-punctuation">,</span>
   <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;oap-ref&quot;</span><span class="hljs-punctuation">,</span>
   <span class="hljs-attr">&quot;target_type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;manifest&quot;</span><span class="hljs-punctuation">,</span>
@@ -132,17 +144,17 @@
   <span class="hljs-attr">&quot;encoding&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;application/oap+cbor&quot;</span><span class="hljs-punctuation">,</span>
   <span class="hljs-attr">&quot;size&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">5120</span><span class="hljs-punctuation">,</span>
   <span class="hljs-attr">&quot;hints&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
-    <span class="hljs-string">&quot;/.well-known/open-archive/v0.5/objects/oap-manifest:blake3:&lt;64-char-hex&gt;&quot;</span>
+    <span class="hljs-string">&quot;/.well-known/open-archive/v0.6/objects/oap-manifest:blake3:&lt;64-char-hex&gt;&quot;</span>
   <span class="hljs-punctuation">]</span>
 <span class="hljs-punctuation">}</span>
 </code></pre>
 </li>
-<li>Indexers resolve one or more <code>hints</code> (via <code>oap.http-sync@0.5</code> or <code>oap.blossom@1.0</code>), decode CBOR/JCS, and verify that the fetched object hashes to <code>target_id</code> and passes full OAP keyset signature checks.</li>
+<li>Indexers resolve one or more <code>hints</code> (via <code>oap.http-sync@0.6</code> or <code>oap.blossom@1.0</code>), decode CBOR/JCS, and verify that the fetched object hashes to <code>target_id</code> and passes full OAP keyset signature checks.</li>
 </ul>
 </li>
 </ol>
-<h3 id="3-2-standard-indexable-tags-on-kind-13420">3.2 Standard Indexable Tags on <code>Kind 13420</code> <a class="anchor" href="#3-2-standard-indexable-tags-on-kind-13420" aria-label="Link to 3.2 Standard Indexable Tags on Kind 13420">#</a></h3>
-<p>Single-letter tags enable native NIP-01 <code>REQ</code> subscription filtering across unmodified Nostr relays, paired with descriptive OAP tags:</p>
+<h3 id="3-2-standard-indexable-tags-on-kind-3420">3.2 Standard Indexable Tags on <code>Kind 3420</code> <a class="anchor" href="#3-2-standard-indexable-tags-on-kind-3420" aria-label="Link to 3.2 Standard Indexable Tags on Kind 3420">#</a></h3>
+<p>Single-letter tags (<code>x</code>, <code>t</code>) enable native NIP-01 <code>REQ</code> subscription filtering across unmodified Nostr relays, paired with descriptive OAP tags:</p>
 <pre><code class="language-json"><span class="hljs-punctuation">[</span>
   <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;oap&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;0.5&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
   <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;t_oap&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;manifest&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
@@ -156,9 +168,10 @@
 <span class="hljs-punctuation">]</span>
 </code></pre>
 <ul>
-<li><code>[&quot;oap&quot;, &quot;0.5&quot;]</code> — Protocol version marker.</li>
+<li><code>[&quot;oap&quot;, &quot;0.5&quot;]</code> — Core Record Version marker (<code>oap_version</code>).</li>
 <li><code>[&quot;t_oap&quot;, &quot;&lt;keyset|manifest|event&gt;&quot;]</code> — OAP Core record type.</li>
 <li><code>[&quot;m&quot;, &quot;&lt;inline|ref&gt;&quot;]</code> — Inline payload vs. <code>oap-ref</code> pointer.</li>
+<li><code>[&quot;x&quot;, &quot;&lt;64-char-hex&gt;&quot;]</code> — Raw 64-char lowercase hex digest of the OAP object ID (<code>manifest_id</code>, <code>event_id</code>, or <code>publisher_id</code> keyset digest) for exact relay lookup and idempotent deduplication.</li>
 <li><code>[&quot;c_oap&quot;, &quot;&lt;content_id&gt;&quot;]</code> — Exact <code>oap:blob:...</code> or <code>oap:tree:...</code> identifier (present on <code>manifest</code> and content-bound <code>event</code> records).</li>
 <li><code>[&quot;i_oap&quot;, &quot;&lt;logical_item_id&gt;&quot;]</code> — Logical item stream (<code>oap-item:...</code>).</li>
 <li><code>[&quot;p_oap&quot;, &quot;&lt;publisher_id&gt;&quot;]</code> — Authoritative OAP <code>oap-pub:blake3:...</code> identifier.</li>
@@ -166,7 +179,7 @@
 </ul>
 <hr>
 <h2 id="4-kind-33420-parameterized-replaceable-location-heartbeats">4. <code>Kind 33420</code>: Parameterized Replaceable <code>location</code> Heartbeats <a class="anchor" href="#4-kind-33420-parameterized-replaceable-location-heartbeats" aria-label="Link to 4. Kind 33420: Parameterized Replaceable location Heartbeats">#</a></h2>
-<p>Third-party seeders, Blossom mirrors, institutional HTTP caches, and original publishers advertise live endpoints using NIP-01 addressable events (<code>Kind 33420</code>):</p>
+<p>Third-party seeders, Blossom mirrors, IPFS pinners, institutional HTTP caches, and original publishers advertise live endpoints using NIP-01 addressable events (<code>Kind 33420</code>):</p>
 <ul>
 <li><strong>Mandatory <code>d</code> Tag:</strong> <code>[&quot;d&quot;, &quot;&lt;content_id&gt;:&lt;announcer_id&gt;&quot;]</code><br>
 Relays automatically deduplicate older heartbeats from the same announcer for the same <code>content_id</code>, preventing relay database bloat while preserving multi-mirror diversity across distinct <code>announcer_id</code> seeders.</li>
@@ -183,12 +196,13 @@ Relays automatically deduplicate older heartbeats from the same announcer for th
 </ul>
 <hr>
 <h2 id="5-zero-download-bridge-for-legacy-nostr-torrents-nip-35-kind-2003">5. Zero-Download Bridge for Legacy Nostr Torrents (NIP-35 <code>kind:2003</code>) <a class="anchor" href="#5-zero-download-bridge-for-legacy-nostr-torrents-nip-35-kind-2003" aria-label="Link to 5. Zero-Download Bridge for Legacy Nostr Torrents (NIP-35 kind:2003)">#</a></h2>
-<p>Existing Nostr catalogs (such as <code>wss://relay.nostrface.co</code>) publish NIP-35 <code>kind:2003</code> torrent events signed by BIP-340 <code>secp256k1</code> <code>npub</code> keys and carrying file lists + <code>btih</code> / SHA-256 hashes.</p>
-<p>Bridge importers convert a <code>kind:2003</code> event into native OAP records with <strong>zero artifact re-downloading</strong>:</p>
+<p>Existing Nostr catalogs (such as <code>wss://relay.nostrface.co</code>) publish NIP-35 <code>kind:2003</code> torrent events signed by BIP-340 <code>secp256k1</code> <code>npub</code> keys and carrying file lists + <code>btih</code> / <code>btmh</code> / SHA-256 hashes.</p>
+<p>Bridge importers (<code>oap.nostrface@0.1</code>) convert a <code>kind:2003</code> event into native OAP records with <strong>zero artifact re-downloading</strong>:</p>
 <ol>
-<li><strong>Synthesize Deterministic <code>classical_witness</code> Genesis Keyset:</strong> Create a <code>sequence == 0</code> keyset with <code>&quot;policy&quot;: &quot;classical_witness&quot;</code> containing the Nostr author's 32-byte x-only BIP-340 public key (<code>&quot;alg&quot;: &quot;secp256k1-schnorr&quot;</code>), yielding a stable <code>oap-pub:blake3:&lt;digest&gt;</code>.</li>
-<li><strong>Map Content Identity:</strong> When per-file SHA-256 hashes or <code>canonical-v1.1</code> tree entries are available, compute <code>oap:tree:sha256:&lt;digest&gt;</code> (or <code>oap:blob:sha256:&lt;digest&gt;</code>) and label the ingested record <code>&quot;verification_tier&quot;: &quot;classical_verified&quot;</code> with <code>&quot;bridge_source&quot;: &quot;nostr:kind:2003:&lt;event_id&gt;&quot;</code> in <code>provenance</code>.</li>
-<li><strong>Separate Mutable Trackers/Magnets:</strong> Emit the <code>btih</code> / <code>btmh</code> magnet and tracker list as a linked <code>location</code> record rather than baking trackers into the immutable manifest.</li>
+<li><strong>Verify Original NIP-01 Event:</strong> Verify the 32-byte SHA-256 NIP-01 event ID and 64-byte BIP-340 Schnorr signature before importing.</li>
+<li><strong>Synthesize Deterministic <code>classical_witness</code> Genesis Keyset:</strong> Create a <code>sequence == 0</code>, <code>created_at == 0</code> keyset with <code>&quot;policy&quot;: &quot;classical_witness&quot;</code> containing the Nostr author's 32-byte x-only BIP-340 public key (<code>&quot;alg&quot;: &quot;secp256k1-schnorr&quot;</code>), yielding a stable <code>oap-pub:blake3:&lt;digest&gt;</code>.</li>
+<li><strong>Map Content Identity &amp; Guard Against Truncated File Lists:</strong> When complete per-file SHA-256 hashes are present (and declared total byte size equals the sum of inline file sizes), compute <code>oap:tree:sha256:&lt;digest&gt;</code> and embed the verbatim signed NIP-01 event under <code>provenance.nostr_event</code> (<code>&quot;sig_mode&quot;: &quot;bridged_nostr_nip01&quot;</code>, <code>&quot;verification_tier&quot;: &quot;classical_verified&quot;</code>). Events with missing file hashes or compacted partial file lists retain their legacy torrent entry with <code>content_id</code> unresolved.</li>
+<li><strong>Separate Mutable Trackers/Magnets:</strong> Emit <code>btih</code> / <code>btmh</code> magnets and trackers as linked <code>location</code> records rather than baking mutable trackers into the immutable manifest.</li>
 </ol>
 <hr>
 <h2 id="6-protocol-identity-convention">6. Protocol Identity Convention <a class="anchor" href="#6-protocol-identity-convention" aria-label="Link to 6. Protocol Identity Convention">#</a></h2>
@@ -197,8 +211,8 @@ Relays automatically deduplicate older heartbeats from the same announcer for th
     <a href="#top">Back to top ↑</a>
   </article>
   <nav class="rail toc" aria-label="On this page"><small>On this page</small><a href="#1-scope">1. Scope</a>
-<a href="#2-event-kinds">2. Event Kinds</a>
-<a href="#3-kind-13420-append-only-catalog-records-keyset-manifest-event">3. Kind 13420: Append-Only Catalog Records (keyset, manifest, event)</a>
+<a href="#2-normative-event-kinds">2. Normative Event Kinds</a>
+<a href="#3-kind-3420-append-only-catalog-records-keyset-manifest-event">3. Kind 3420: Append-Only Catalog Records (keyset, manifest, event)</a>
 <a href="#4-kind-33420-parameterized-replaceable-location-heartbeats">4. Kind 33420: Parameterized Replaceable location Heartbeats</a>
 <a href="#5-zero-download-bridge-for-legacy-nostr-torrents-nip-35-kind-2003">5. Zero-Download Bridge for Legacy Nostr Torrents (NIP-35 kind:2003)</a>
 <a href="#6-protocol-identity-convention">6. Protocol Identity Convention</a></nav>
