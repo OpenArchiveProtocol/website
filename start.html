@@ -38,7 +38,7 @@
   <div class="wrap mast">
     <small>Developer guide / Go v0.6-draft.3</small>
     <h1>Get started</h1>
-    <p class="lede">Compute a content ID, then inspect a signed NostrFace record offline.</p>
+    <p class="lede">Build the CLI, publish and fetch a verified folder, and inspect a signed NostrFace record offline.</p>
   </div>
   <section class="wrap step" id="setup">
     <p class="num" aria-hidden="true">1</p>
@@ -79,17 +79,17 @@ jq '.cases[0].event' &quot;$vectors&quot; &gt; event.json
       <p>Repeat with <code>.cases[1]</code>. The signature still verifies, but <code>missing_file_hashes</code> lists a missing digest and the content ID stays empty. The bridge reports what the event supports.</p>
     </div>
   </section>
-  <section class="wrap step">
+  <section class="wrap step" id="publish">
     <p class="num" aria-hidden="true">4</p>
     <div>
-      <h2>Connect two nodes</h2>
-      <p>Start a local catalog in one terminal.</p>
-      <pre>./bin/oap serve --db catalog.sqlite</pre>
-      <p>From the same directory in a second terminal, inspect its capabilities and sync to a separate SQLite database.</p>
-      <pre>curl http://127.0.0.1:8420/.well-known/open-archive/v0.5/node
+      <h2>Publish and fetch a folder</h2>
+      <p>Publish a directory (or single file) into a local SQLite catalog and serve it over HTTP. On first run, <code>oap publish</code> generates a hybrid post-quantum signing key (<code>publisher.key.json</code>), hashes the directory into a canonical FileTree, signs the manifest, lifecycle event and location record, and registers the files for resumable serving. Pass <code>--torrent-out archive.torrent</code> to emit a Canonical Packing v1.1 hybrid BitTorrent v1+v2 metainfo file alongside it.</p>
+      <pre>./bin/oap publish ./core --db catalog.sqlite --item oap-item:archive:oap-core
+./bin/oap serve --db catalog.sqlite</pre>
+      <p>In a second terminal, fetch and verify the folder by logical item ID (or by immutable <code>oap-manifest:...</code> or <code>oap:tree:...</code> ID), or mirror the full catalog stream into a replica database.</p>
+      <pre>./bin/oap fetch --peer http://127.0.0.1:8420 -o ./restored-core oap-item:archive:oap-core
 ./bin/oap sync --db replica.sqlite --peer http://127.0.0.1:8420</pre>
-      <p>A fresh catalog returns zero records. The bridge command above only prints a report. For a populated example, run the two-node integration test.</p>
-      <pre>go test -v ./adapters/discovery/httpsync -run TestTwoNode</pre>
+      <p>Re-running <code>oap publish</code> against an updated folder with the same <code>--item</code> automatically appends a signed <code>new_version</code> event so followers resolve the latest release while pinned manifest IDs continue resolving earlier versions.</p>
       <p><a href="reference.html">Specification, schemas and fixtures</a></p>
     </div>
   </section>
