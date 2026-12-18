@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NostrFace · oap.nostrface@0.1 · OAP</title>
 <meta name="description" content="NostrFace · oap.nostrface@0.1 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Open Archive Protocol">
+<meta property="og:title" content="NostrFace · oap.nostrface@0.1 · OAP">
+<meta property="og:description" content="NostrFace · oap.nostrface@0.1 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
+<meta property="og:image" content="/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open Archive Protocol — A shared standard for signed digital catalogs.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NostrFace · oap.nostrface@0.1 · OAP">
+<meta name="twitter:description" content="NostrFace · oap.nostrface@0.1 · Working Draft · v0.6-draft.3 of the Open Archive Protocol.">
+<meta name="twitter:image" content="/og.jpg">
 <link rel="icon" href="../../../../mark.svg">
 <link rel="stylesheet" href="../../../../style.css">
 </head>
@@ -62,7 +75,7 @@
     <h1 id="nostrface-onboarding-convention">NostrFace onboarding convention</h1>
 <p><strong>Profile ID:</strong> <code>oap.nostrface@0.1</code><br>
 <strong>Status:</strong> Working Draft · v0.6-draft.3</p>
-<p>NostrFace is the first proposed ecosystem adoption. This document describes a migration plan. The existing Go bridge validates legacy events. The full rollout and explorer integration remain proposed.</p>
+<p>NostrFace is the first production ecosystem deployment of OAP. Starting in NostrFace <code>0.4</code> (<code>nf-go</code> <code>v0.2.0</code> and <code>nf-rs</code> <code>v0.2.0</code>), publishers and relays support deterministic OAP Content IDs and dual-emitted native OAP records alongside legacy NIP-35 <code>kind:2003</code> torrents, while <code>opreturn.xyz</code> decodes <code>OAP\x05</code> and <code>OAP\x06</code> Bitcoin baton lineages. Production mainnet checkpoint anchoring remains gated on the final offline recovery drill.</p>
 <h2 id="1-compose-existing-profiles">1. Compose existing profiles <a class="anchor" href="#1-compose-existing-profiles" aria-label="Link to 1. Compose existing profiles">#</a></h2>
 <p>Use core 0.6, Nostr 1.0, AI models 0.5 and canonical BitTorrent 1.1. Enable HTTP sync 0.6, IPFS 1.0, HTTPS 1.0 and Blossom 1.0 independently where supported. Bitcoin anchoring 0.6 is optional. No application-specific rule changes the core ID algorithms.</p>
 <h2 id="2-import-without-republishing">2. Import without republishing <a class="anchor" href="#2-import-without-republishing" aria-label="Link to 2. Import without republishing">#</a></h2>
@@ -94,10 +107,10 @@
 </tbody>
 </table></div>
 <h2 id="3-run-both-indexes">3. Run both indexes <a class="anchor" href="#3-run-both-indexes" aria-label="Link to 3. Run both indexes">#</a></h2>
-<p>Index events idempotently by event ID. Keep existing relay feeds, torrent names, infohashes and clients operational. When dual-emitting native <code>oap.nostr@1.0</code> records, emit append-only catalog records (<code>manifest</code>, <code>keyset</code>, <code>event</code>) as NIP-01 regular <strong>Kind <code>3420</code></strong> (<code>1000..9999</code> range, so unmodified NIP-01 relays never collapse multiple releases per publisher key via <code>10000..19999</code> replacement) and parameterized replaceable <code>location</code> heartbeats as <strong>Kind <code>33420</code></strong>; OAP-aware relays SHOULD continue accepting historical <strong>Kind <code>13420</code></strong> catalog events without per-pubkey replacement. Compare publisher mappings, logical items, file counts and retrieval results before enabling native records. Do not collapse conflicting releases based on display names. Retain a reversible mapping to the original events.</p>
+<p>Index events idempotently by event ID. Keep existing relay feeds, torrent names, infohashes and clients operational. When dual-emitting native <code>oap.nostr@1.0</code> records, emit append-only catalog records (<code>manifest</code>, <code>keyset</code>, <code>event</code>) as NIP-01 regular <strong>Kind <code>3420</code></strong> (<code>1000..9999</code> range, so unmodified NIP-01 relays never collapse multiple releases per publisher key via <code>10000..19999</code> replacement) and parameterized replaceable <code>location</code> heartbeats as <strong>Kind <code>33420</code></strong>; OAP-aware relays SHOULD continue accepting historical <strong>Kind <code>13420</code></strong> catalog events without per-pubkey replacement. Compare publisher mappings, logical items, file counts and retrieval results across legacy and native indexes. Do not collapse conflicting releases based on display names. Retain a reversible mapping to the original events.</p>
 <p>A classical publisher can keep its key. A post-quantum signed checkpoint attests to the snapshot. It cannot replace the original publisher signature. Require independently authorized rotation for a stronger publisher policy.</p>
 <h2 id="4-cutover-criteria">4. Cutover criteria <a class="anchor" href="#4-cutover-criteria" aria-label="Link to 4. Cutover criteria">#</a></h2>
-<p>Replay all legacy fixtures, account for unresolved records, compare independent indexers and exercise rollback to the legacy feed. Restore a test snapshot from surviving peers without the original website or relay before enabling production anchoring. opreturn.xyz may provide discovery, but recovery MUST remain possible using an independent chain observer.</p>
+<p>Replay all legacy fixtures, account for unresolved records, compare independent indexers (<code>oap-go</code>, <code>nf-go</code>, <code>nf-rs</code>, and the TypeScript catalog) and keep rollback to the legacy feed lossless. Restore a full catalog snapshot from surviving peers without the original website or relay before enabling mainnet Bitcoin anchoring. <code>opreturn.xyz</code> indexes and decodes OAP baton lineages for explorer discovery, while recovery MUST remain possible using any independent chain observer.</p>
 
     <a href="#top">Back to top ↑</a>
   </article>

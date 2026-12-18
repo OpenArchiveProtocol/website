@@ -110,9 +110,15 @@ ${draftPage ? '' : `<p><a href="${root}spec/drafts/v0.6/core/index.html">Read th
   </article>
   <nav class="rail toc" aria-label="On this page"><small>On this page</small>${sections}</nav>
 </main>`
+  const pageTitle = `${name} · ${escape(profile)} · OAP`
+  const pageDesc = `${name} · ${escape(profile)} · ${escape(status)} of the Open Archive Protocol.`
   const html = shell.replace(/<body\b[^>]*>/, '<body class="docs" id="top">')
-    .replace(/<title>.*?<\/title>/, `<title>${name} · ${escape(profile)} · OAP</title>`)
-    .replace(/<meta name="description".*?>/, `<meta name="description" content="${name} · ${escape(profile)} · ${escape(status)} of the Open Archive Protocol.">`)
+    .replace(/<title>.*?<\/title>/, `<title>${pageTitle}</title>`)
+    .replace(/<meta name="description".*?>/, `<meta name="description" content="${pageDesc}">`)
+    .replace(/<meta property="og:title".*?>/, `<meta property="og:title" content="${pageTitle}">`)
+    .replace(/<meta property="og:description".*?>/, `<meta property="og:description" content="${pageDesc}">`)
+    .replace(/<meta name="twitter:title".*?>/, `<meta name="twitter:title" content="${pageTitle}">`)
+    .replace(/<meta name="twitter:description".*?>/, `<meta name="twitter:description" content="${pageDesc}">`)
     .replace(/(href|src)="(?![#/]|[a-z]+:)/gi, (_, attr) => attr + '="' + root)
     .replace('<!-- document -->', () => page)
   mkdirSync(dir, { recursive: true })

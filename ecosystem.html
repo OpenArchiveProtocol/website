@@ -4,7 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ecosystem · Open Archive Protocol</title>
-<meta name="description" content="How NostrFace plans to migrate existing catalogs, and how a Bitcoin baton keeps an anchor chain honest.">
+<meta name="description" content="How NostrFace 0.4 deploys OAP alongside existing catalogs, and how a Bitcoin baton keeps an anchor chain honest.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Open Archive Protocol">
+<meta property="og:title" content="Ecosystem · Open Archive Protocol">
+<meta property="og:description" content="How NostrFace 0.4 deploys OAP alongside existing catalogs, and how a Bitcoin baton keeps an anchor chain honest.">
+<meta property="og:image" content="/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open Archive Protocol — A shared standard for signed digital catalogs.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ecosystem · Open Archive Protocol">
+<meta name="twitter:description" content="How NostrFace 0.4 deploys OAP alongside existing catalogs, and how a Bitcoin baton keeps an anchor chain honest.">
+<meta name="twitter:image" content="/og.jpg">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -23,9 +36,9 @@
 </header>
 <main id="content">
   <div class="wrap mast">
-    <small>Ecosystem / Adoption roadmap</small>
+    <small>Ecosystem / Live adoption</small>
     <h1>Adopting OAP</h1>
-    <p class="lede">NostrFace is the first planned migration. Its existing torrent catalog lets us test how an archive can adopt OAP while its publishers and mirrors keep working.</p>
+    <p class="lede">NostrFace 0.4 is the first production deployment. Its torrent catalog adopts OAP Content IDs and native signed records while existing publishers and mirrors keep working.</p>
   </div>
   <div class="wrap">
     <section class="letter">
@@ -35,16 +48,16 @@
       <p><a href="start.html#bridge">Try the signed fixture</a></p>
     </section>
     <section class="letter">
-      <h2>The NostrFace migration</h2>
-      <p>A convention describes how one ecosystem uses several profiles together. The proposed <a href="spec/drafts/v0.6/nostrface/index.html">NostrFace convention</a> combines AI metadata, Nostr discovery and canonical BitTorrent packing.</p>
-      <p>The plan is to index existing events beside native OAP records, compare publisher identities and torrent hashes, then introduce signed catalog checkpoints. Publishers should be able to continue without republishing their collections or replacing their keys.</p>
-      <p><a href="spec/profiles/discovery/nostr/index.html">Nostr bridge rules</a></p>
+      <h2>The NostrFace 0.4 rollout</h2>
+      <p>A convention describes how one ecosystem uses several profiles together. The <a href="spec/drafts/v0.6/nostrface/index.html">NostrFace convention</a> combines AI metadata, Nostr discovery (<code>Kind 3420</code> and <code>Kind 33420</code>) and canonical BitTorrent packing across TypeScript, Go (<code>nf-go v0.2.0</code>) and Rust (<code>nf-rs v0.2.0</code>).</p>
+      <p>NostrFace 0.4 indexes existing <code>kind:2003</code> events beside native OAP records and verifies Content IDs before introducing mainnet signed catalog checkpoints. Publishers continue without republishing their collections or replacing their keys.</p>
+      <p><a href="spec/profiles/discovery/nostr/index.html">Nostr profile rules</a></p>
     </section>
     <section class="letter" id="explorer">
       <h2>Discovery through opreturn.xyz</h2>
-      <p><a href="https://opreturn.xyz/">opreturn.xyz</a> already indexes Bitcoin transactions. The proposed integration would let anyone find OAP anchors and follow a catalog’s history apart from the publisher’s website.</p>
-      <p>Starting from a trusted first transaction, an observer checks that each new anchor spends the designated output of its predecessor. Verifying the catalog itself still means obtaining the checkpoint bundle, checking its signatures and matching the commitment. The <a href="spec/drafts/v0.6/bitcoin/index.html">v0.6 recovery draft</a> adds a torrent locator beside the digest. Recovery still depends on surviving peers.</p>
-      <p><a href="spec/profiles/anchoring/bitcoin-opreturn/index.html">v0.5 anchoring draft</a></p>
+      <p><a href="https://opreturn.xyz/">opreturn.xyz</a> indexes Bitcoin transactions and decodes both <code>OAP\x05</code> and <code>OAP\x06</code> anchors, letting anyone inspect BTIH checkpoint locators and follow a catalog’s baton history apart from the publisher’s website.</p>
+      <p>Starting from a trusted genesis transaction, an observer checks that each new anchor spends <code>vout[1]</code> of its predecessor. Verifying the catalog itself still means obtaining the checkpoint bundle, checking its signatures and matching the commitment. The <a href="spec/drafts/v0.6/bitcoin/index.html">v0.6 recovery draft</a> pairs a 20-byte torrent locator with the digest, gated on full offline recovery testing prior to mainnet genesis.</p>
+      <p><a href="spec/profiles/anchoring/bitcoin-opreturn/index.html">Bitcoin anchoring profile</a></p>
       <details><summary>How an explorer checks a Bitcoin anchor</summary>
     <ol class="baton" aria-label="Fixture 04 baton chain, including a rejected copycat">
       <li>
